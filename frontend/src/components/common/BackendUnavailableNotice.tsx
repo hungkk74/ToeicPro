@@ -18,7 +18,7 @@ export default function BackendUnavailableNotice({ className = '', showBackHome 
         </div>
 
         <div className="space-y-1.5">
-          <h2 className="text-base sm:text-lg font-serif font-semibold text-slate-950 tracking-tight">
+          <h2 className="text-base sm:text-lg adm-font-serif font-bold leading-snug text-slate-900 tracking-tight">
             Đang đồng bộ dữ liệu đề thi
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xs mx-auto">
@@ -30,7 +30,7 @@ export default function BackendUnavailableNotice({ className = '', showBackHome 
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-medium rounded-lg shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-[4px] shadow-sm shadow-blue-600/20 transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Tải lại trang</span>
@@ -39,7 +39,7 @@ export default function BackendUnavailableNotice({ className = '', showBackHome 
           {showBackHome && (
             <Link
               href="/de-thi"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg transition-colors border border-slate-200"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-blue-50 hover:border-blue-600 hover:text-blue-600 text-slate-700 text-xs font-medium rounded-[4px] transition-colors border border-slate-300"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Kho đề thi</span>

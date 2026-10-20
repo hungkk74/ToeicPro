@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ShieldAlert, ArrowLeft, LogIn, Loader2, Home } from 'lucide-react';
+import { ShieldCheck, LogIn, Loader2, ArrowLeft } from 'lucide-react';
 import { getCurrentUser } from '@/services/authService';
 import { UserAccountDTO } from '@/types/backend';
 import AdminHeader from '@/components/admin/AdminHeader';
@@ -40,48 +40,43 @@ export default function AdminPage() {
   );
 
   const tabTitles: Record<AdminTab, string> = {
-    overview: 'Tổng Quan Hệ Thống',
-    exams: 'Quản Lý Đề Thi',
-    users: 'Quản Lý Học Viên & Tài Khoản',
-    courses: 'Quản Lý Khóa Học',
-    services: 'Hạ Tầng Microservices',
+    overview: 'Tổng quan hệ thống',
+    exams: 'Quản lý đề thi',
+    users: 'Quản lý học viên & tài khoản',
+    courses: 'Quản lý khóa học',
+    services: 'Hạ tầng Microservices',
   };
 
-  // Loading State
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-        <span className="text-xs font-semibold text-slate-600">
-          Đang xác thực quyền Quản trị viên...
+      <div className="adm-shell min-h-screen flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-6 h-6 text-[#14171A] animate-spin" />
+        <span className="adm-font-mono text-xs text-[#5A6168]">
+          Đang xác thực thông tin tài khoản quản trị...
         </span>
       </div>
     );
   }
 
-  // Access Denied State (Non-admin or Guest)
   if (!user || !isAdmin) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 shadow-2xl p-8 text-center space-y-5 animate-in zoom-in-95 duration-200">
-          <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200 shadow-xs">
-            <ShieldAlert className="w-8 h-8" />
+      <div className="adm-shell min-h-screen flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-[#FFFFFF] border-2 border-[#14171A] p-8 text-center space-y-5">
+          <div className="w-12 h-12 bg-white border border-[#14171A] text-[#14171A] flex items-center justify-center mx-auto">
+            <ShieldCheck className="w-6 h-6" />
           </div>
 
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-bold text-rose-600 uppercase tracking-wider bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-              403 Forbidden • Yêu Cầu Quyền Admin
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-              Khu Vực Quản Trị Hệ Thống
+          <div className="space-y-2">
+            <div className="adm-eyebrow">BẢO MẬT HỆ THỐNG</div>
+            <h1 className="adm-h2">
+              Yêu cầu quyền quản trị
             </h1>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Trang này chỉ dành riêng cho tài khoản có vai trò Quản trị viên (
-              <span className="font-semibold text-slate-700">ROLE_ADMIN</span>).
+            <p className="text-xs text-[#5A6168] leading-relaxed">
+              Trang này dành riêng cho tài khoản có vai trò Quản trị viên (ROLE_ADMIN).
               {user ? (
-                <> Tài khoản hiện tại của bạn ({user.login}) không có quyền truy cập.</>
+                <> Tài khoản <strong className="adm-font-mono text-[#14171A] font-semibold">{user.login}</strong> chưa được phân quyền.</>
               ) : (
-                <> Bạn chưa đăng nhập tài khoản quản trị viên.</>
+                <> Vui lòng đăng nhập bằng tài khoản quản trị để tiếp tục.</>
               )}
             </p>
           </div>
@@ -90,23 +85,22 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setIsLoginModalOpen(true)}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs"
+              className="adm-btn adm-btn-primary w-full justify-center py-2.5"
             >
               <LogIn className="w-4 h-4" />
-              <span>Đăng Nhập Tài Khoản Admin</span>
+              <span>Đăng nhập tài khoản Admin</span>
             </button>
 
             <Link
               href="/"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors"
+              className="adm-btn w-full justify-center py-2.5"
             >
-              <Home className="w-4 h-4" />
-              <span>Quay Lại Trang Học Viên</span>
+              <ArrowLeft className="w-4 h-4" />
+              <span>Quay lại trang học viên</span>
             </Link>
           </div>
         </div>
 
-        {/* Modal Đăng Nhập Trực Tiếp */}
         <LoginModal
           isOpen={isLoginModalOpen}
           onClose={() => setIsLoginModalOpen(false)}
@@ -116,19 +110,14 @@ export default function AdminPage() {
     );
   }
 
-  // Admin Dashboard Layout
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col">
-      {/* Top Header */}
+    <div className="adm-shell flex flex-col min-h-screen">
       <AdminHeader user={user} activeTabTitle={tabTitles[activeTab]} />
 
-      {/* Main Workspace: Sidebar + Content Area */}
       <div className="flex-1 flex">
-        {/* Left Sidebar */}
         <AdminSidebar activeTab={activeTab} onSelectTab={setActiveTab} />
 
-        {/* Content Body */}
-        <main className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto overflow-y-auto w-full">
+        <main className="flex-1 overflow-y-auto w-full">
           {activeTab === 'overview' && (
             <AdminOverviewTab onNavigateTab={setActiveTab} userCount={4} />
           )}
@@ -139,7 +128,6 @@ export default function AdminPage() {
         </main>
       </div>
 
-      {/* Direct Login Modal (if switching accounts inside admin) */}
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}

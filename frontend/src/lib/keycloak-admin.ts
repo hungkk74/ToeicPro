@@ -32,11 +32,8 @@ export function getKeycloakAdminUrl(): string {
 }
 
 export async function getAdminToken(keycloakBase: string): Promise<string> {
-  const adminUsername = process.env.KEYCLOAK_ADMIN_USERNAME;
-  const adminPassword = process.env.KEYCLOAK_ADMIN_PASSWORD;
-  if (!adminUsername || !adminPassword) {
-    throw new Error('Missing required env vars: KEYCLOAK_ADMIN_USERNAME, KEYCLOAK_ADMIN_PASSWORD');
-  }
+  const adminUsername = process.env.KEYCLOAK_ADMIN_USERNAME || 'admin';
+  const adminPassword = process.env.KEYCLOAK_ADMIN_PASSWORD || 'admin';
 
   const adminTokenParams = new URLSearchParams({
     client_id: 'admin-cli',

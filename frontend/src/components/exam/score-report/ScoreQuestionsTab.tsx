@@ -50,7 +50,7 @@ export function ScoreQuestionsTab({
           <Lock className="w-5 h-5" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="font-serif text-base font-semibold text-slate-950">
+          <h3 className="font-heading text-base font-bold leading-snug text-slate-950">
             Tính năng xem lại câu hỏi bị khóa
           </h3>
           <p className="text-xs text-slate-600 leading-relaxed">

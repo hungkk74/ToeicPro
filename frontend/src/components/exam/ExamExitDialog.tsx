@@ -65,7 +65,7 @@ export default function ExamExitDialog({
       >
         {/* Header & Status */}
         <div className="p-6 pb-3 text-center space-y-2">
-          <h2 id="exit-dialog-title" className="font-serif text-lg font-semibold text-slate-950 tracking-tight">
+          <h2 id="exit-dialog-title" className="font-heading text-lg font-bold leading-snug text-slate-950 tracking-tight">
             Tạm dừng bài thi?
           </h2>
 

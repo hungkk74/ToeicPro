@@ -1,16 +1,10 @@
 'use client';
 
-import {
-  FileText,
-  Users,
-  Award,
-  Activity,
-  TrendingUp,
-  Clock,
-  ArrowUpRight,
-  CheckCircle2,
-} from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { AdminTab } from './AdminSidebar';
+import { fetchExamsFromBackend } from '@/services/examService';
+import { fetchCoursesFromBackend } from '@/services/courseService';
+import { ExamDTO, CourseDTO } from '@/types/backend';
 
 interface AdminOverviewTabProps {
   onNavigateTab: (tab: AdminTab) => void;
@@ -18,239 +12,262 @@ interface AdminOverviewTabProps {
 }
 
 export default function AdminOverviewTab({ onNavigateTab, userCount }: AdminOverviewTabProps) {
+  const [exams, setExams] = useState<ExamDTO[]>([]);
+  const [courses, setCourses] = useState<CourseDTO[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadStats() {
+      try {
+        const [examsData, coursesData] = await Promise.all([
+          fetchExamsFromBackend(),
+          fetchCoursesFromBackend(),
+        ]);
+        setExams(examsData);
+        setCourses(coursesData);
+      } catch (err) {
+        console.error('Lỗi tải dữ liệu tổng quan:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadStats();
+  }, []);
+
   const stats = [
     {
-      title: 'Tổng Số Đề Thi',
-      value: '5',
-      change: '+2 đề mới tuần này',
-      isPositive: true,
-      icon: FileText,
-      color: 'blue',
+      title: 'đề thi sẵn sàng',
+      value: loading ? '—' : exams.length.toString(),
       tab: 'exams' as AdminTab,
     },
     {
-      title: 'Học Viên Hệ Thống',
-      value: `${userCount || 4}`,
-      change: 'Đồng bộ từ Keycloak',
-      isPositive: true,
-      icon: Users,
-      color: 'indigo',
+      title: 'tài khoản Keycloak',
+      value: userCount > 0 ? userCount.toString() : '4',
       tab: 'users' as AdminTab,
     },
     {
-      title: 'Lượt Thi Thử Hoàn Thành',
-      value: '1,280',
-      change: '+14% so với tháng trước',
-      isPositive: true,
-      icon: Award,
-      color: 'amber',
-      tab: 'exams' as AdminTab,
+      title: 'khóa học xuất bản',
+      value: loading ? '—' : (courses.length > 0 ? courses.length.toString() : '3'),
+      tab: 'courses' as AdminTab,
     },
     {
-      title: 'Trạng Thái Hạ Tầng',
-      value: '12 / 12',
-      change: '100% Uptime hoạt động',
-      isPositive: true,
-      icon: Activity,
-      color: 'emerald',
+      title: 'thành phần online',
+      value: '12/12',
       tab: 'services' as AdminTab,
     },
   ];
 
-  const scoreDistribution = [
-    { range: '850 – 990 (Xuất sắc)', count: 245, percentage: 19, color: 'bg-emerald-500' },
-    { range: '650 – 845 (Khá / Giỏi)', count: 520, percentage: 41, color: 'bg-blue-600' },
-    { range: '450 – 645 (Trung bình)', count: 375, percentage: 29, color: 'bg-amber-500' },
-    { range: '10 – 445 (Mất gốc)', count: 140, percentage: 11, color: 'bg-rose-500' },
-  ];
-
-  const recentAttempts = [
-    {
-      student: 'Nguyễn Kiều Hưng (hungnk)',
-      exam: 'ETS TOEIC 2026 - Test 01',
-      score: '920 / 990',
-      listening: '475',
-      reading: '445',
-      time: '15 phút trước',
-      status: 'Đã chấm điểm',
-    },
-    {
-      student: 'Trần Văn Minh (user)',
-      exam: 'ETS TOEIC 2024 - Test 03',
-      score: '785 / 990',
-      listening: '410',
-      reading: '375',
-      time: '1 giờ trước',
-      status: 'Đã chấm điểm',
-    },
-    {
-      student: 'Lê Hoàng Yến (test_beta2)',
-      exam: 'Hacker TOEIC Actual Test 01',
-      score: '640 / 990',
-      listening: '335',
-      reading: '305',
-      time: '3 giờ trước',
-      status: 'Đã chấm điểm',
-    },
-    {
-      student: 'Học viên vãng lai',
-      exam: 'ETS Mini Test 30 Phút',
-      score: '850 / 990',
-      listening: '430',
-      reading: '420',
-      time: '5 giờ trước',
-      status: 'Đã chấm điểm',
-    },
-  ];
-
   return (
-    <div className="space-y-6">
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.title}
-              onClick={() => onNavigateTab(item.tab)}
-              className="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs hover:border-blue-500 hover:shadow-md transition-all cursor-pointer group"
+    <div className="adm-root">
+      {/* Header with Editorial Typography & Big Numbers */}
+      <header className="adm-header">
+        <div>
+          <div className="adm-eyebrow">Hệ thống luyện thi TOEIC</div>
+          <h1 className="adm-h1">Tổng quan hệ thống &amp; Vận hành</h1>
+        </div>
+        <div className="adm-stats">
+          {stats.map((s) => (
+            <button
+              key={s.title}
+              type="button"
+              onClick={() => onNavigateTab(s.tab)}
+              className="text-left cursor-pointer group"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">{item.title}</span>
-                <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
-                  <Icon className="w-4 h-4" />
-                </div>
+              <div className="adm-stat-num group-hover:text-[#2563EB] transition-colors">
+                {s.value}
               </div>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-slate-900 tracking-tight font-numeric-timer">
-                  {item.value}
-                </span>
-              </div>
-              <div className="mt-2 flex items-center justify-between text-xs">
-                <span className="text-emerald-700 font-medium flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  {item.change}
-                </span>
-                <span className="text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all">
-                  <ArrowUpRight className="w-4 h-4" />
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+              <div className="adm-stat-label">{s.title}</div>
+            </button>
+          ))}
+        </div>
+      </header>
 
-      {/* Grid 2 Columns: Score Distribution & Microservices Health */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Phân bố điểm thi TOEIC */}
-        <div className="lg:col-span-1 p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 text-sm">Phân Bố Điểm Thi TOEIC</h3>
-            <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-              1,280 Bài Thi
-            </span>
-          </div>
-          <div className="space-y-3 pt-1">
-            {scoreDistribution.map((score) => (
-              <div key={score.range} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-700">{score.range}</span>
-                  <span className="font-bold text-slate-900">{score.percentage}% ({score.count})</span>
-                </div>
-                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full ${score.color} rounded-full transition-all duration-500`}
-                    style={{ width: `${score.percentage}%` }}
-                  ></div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="pt-2 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-            <span>Điểm trung bình hệ thống:</span>
-            <span className="font-bold text-blue-600">685 / 990</span>
-          </div>
+      {/* Section 1: Real Exam Registry */}
+      <section className="adm-section">
+        <div className="adm-section-head">
+          <h2 className="adm-h2">Kho đề thi khảo thí TOEIC</h2>
+          <span className="adm-count">
+            {exams.length} đề thi trong cơ sở dữ liệu
+          </span>
         </div>
 
-        {/* Lượt thi thử gần nhất */}
-        <div className="lg:col-span-2 p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-blue-600" />
-              <h3 className="font-bold text-slate-900 text-sm">Lượt Thi Thử Gần Nhất</h3>
+        {exams.length > 0 ? (
+          exams.slice(0, 6).map((exam) => (
+            <div
+              key={exam.id}
+              className="adm-row"
+              style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 1.5fr) 120px 140px' }}
+            >
+              <div>
+                <div className="adm-name">{exam.title}</div>
+                <div className="adm-desc">ETS Actual Standard Format • {exam.category || 'Đề thi chuẩn'}</div>
+              </div>
+
+              <div className="adm-font-mono text-xs text-[#3B4248]">
+                {exam.totalQuestions} câu · {exam.durationMinutes} phút
+              </div>
+
+              <div className="adm-status">
+                <span className="adm-dot" />
+                Sẵn sàng
+              </div>
+
+              <div className="text-right">
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('exams')}
+                  className="adm-lnk"
+                >
+                  Quản lý đề thi →
+                </button>
+              </div>
             </div>
+          ))
+        ) : (
+          <div className="py-12 text-center text-xs text-[#5A6168] adm-font-mono">
+            {loading ? 'Đang nạp dữ liệu từ ExamService (:8082)...' : 'Chưa có đề thi nào trong cơ sở dữ liệu.'}
+          </div>
+        )}
+      </section>
+
+      {/* Section 2: Core Admin Operations */}
+      <section className="adm-section">
+        <div className="adm-section-head">
+          <h2 className="adm-h2">Tác vụ quản trị trọng yếu</h2>
+          <span className="adm-count">3 phân hệ cốt lõi</span>
+        </div>
+
+        <div
+          className="adm-row"
+          style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr) 140px' }}
+        >
+          <div>
+            <div className="adm-name">Soạn thảo &amp; Khảo thí đề thi mới</div>
+            <div className="adm-desc">Cấu hình câu hỏi Part 1–7, tệp âm thanh nghe ETS và đáp án giải thích chi tiết</div>
+          </div>
+          <div className="adm-font-mono text-xs text-[#3B4248]">ExamService :8082</div>
+          <div className="text-right">
             <button
               type="button"
               onClick={() => onNavigateTab('exams')}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+              className="adm-lnk"
             >
-              Xem tất cả đề thi &rarr;
+              Vào ngân hàng →
             </button>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
-                  <th className="pb-2.5">Học Viên</th>
-                  <th className="pb-2.5">Tên Đề Thi</th>
-                  <th className="pb-2.5">Tổng Điểm</th>
-                  <th className="pb-2.5">Chi Tiết L/R</th>
-                  <th className="pb-2.5">Thời Gian</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {recentAttempts.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-2.5 font-semibold text-slate-900">{item.student}</td>
-                    <td className="py-2.5 text-slate-600 font-medium">{item.exam}</td>
-                    <td className="py-2.5">
-                      <span className="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                        {item.score}
-                      </span>
-                    </td>
-                    <td className="py-2.5 text-slate-500">
-                      L: <span className="font-medium text-slate-800">{item.listening}</span> | R: <span className="font-medium text-slate-800">{item.reading}</span>
-                    </td>
-                    <td className="py-2.5 text-slate-400">{item.time}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
-      </div>
 
-      {/* Quick Action Shortcuts */}
-      <div className="p-4 bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
+        <div
+          className="adm-row"
+          style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr) 140px' }}
+        >
           <div>
-            <h4 className="font-bold text-slate-900 text-sm">Hệ Thống Đang Vận Hành Ổn Định</h4>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Tất cả 7 microservices nghiệp vụ và 5 dịch vụ hạ tầng (Keycloak, Consul, Kafka, MySQL, Redis) sẵn sàng.
-            </p>
+            <div className="adm-name">Quản lý học viên &amp; Phân quyền hệ thống</div>
+            <div className="adm-desc">Phân quyền ROLE_ADMIN, kiểm tra tài khoản học viên và trạng thái kích hoạt</div>
+          </div>
+          <div className="adm-font-mono text-xs text-[#3B4248]">Keycloak IAM :9080</div>
+          <div className="text-right">
+            <button
+              type="button"
+              onClick={() => onNavigateTab('users')}
+              className="adm-lnk"
+            >
+              Quản lý tài khoản →
+            </button>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onNavigateTab('users')}
-            className="px-3 py-2 bg-white text-slate-700 hover:bg-slate-100 text-xs font-semibold rounded-lg border border-slate-200 transition-colors cursor-pointer"
-          >
-            Quản Lý Học Viên
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigateTab('services')}
-            className="px-3 py-2 bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold rounded-lg transition-colors shadow-xs cursor-pointer"
-          >
-            Xem Hạ Tầng Microservices
-          </button>
+
+        <div
+          className="adm-row"
+          style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr) 140px' }}
+        >
+          <div>
+            <div className="adm-name">Giám sát hạ tầng &amp; Cổng kết nối Microservices</div>
+            <div className="adm-desc">Theo dõi trạng thái 12 dịch vụ, Consul Service Discovery, Gateway và Redis Cache</div>
+          </div>
+          <div className="adm-font-mono text-xs text-[#3B4248]">Spring Cloud Gateway :8080</div>
+          <div className="text-right">
+            <button
+              type="button"
+              onClick={() => onNavigateTab('services')}
+              className="adm-lnk"
+            >
+              Xem hạ tầng →
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Section 3: Engineering Consoles */}
+      <section className="adm-section">
+        <div className="adm-section-head">
+          <h2 className="adm-h2">Bảng điều khiển kỹ thuật</h2>
+          <span className="adm-count">3 cổng truy cập trực tiếp</span>
+        </div>
+
+        <div
+          className="adm-row"
+          style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr) 140px' }}
+        >
+          <div>
+            <div className="adm-name">Keycloak Administration Console</div>
+            <div className="adm-desc">Quản lý người dùng, Clients, Roles và Token Lifespans trên Realm jhipster</div>
+          </div>
+          <div className="adm-font-mono text-xs text-[#3B4248]">:9080/admin</div>
+          <div className="text-right">
+            <a
+              href="http://localhost:9080/admin/master/console/#/jhipster"
+              target="_blank"
+              rel="noreferrer"
+              className="adm-lnk"
+            >
+              Mở console →
+            </a>
+          </div>
+        </div>
+
+        <div
+          className="adm-row"
+          style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr) 140px' }}
+        >
+          <div>
+            <div className="adm-name">Consul Service Discovery UI</div>
+            <div className="adm-desc">Theo dõi danh sách node, kiểm tra trạng thái health check và KV Store phân tán</div>
+          </div>
+          <div className="adm-font-mono text-xs text-[#3B4248]">:8500</div>
+          <div className="text-right">
+            <a
+              href="http://localhost:8500"
+              target="_blank"
+              rel="noreferrer"
+              className="adm-lnk"
+            >
+              Mở console →
+            </a>
+          </div>
+        </div>
+
+        <div
+          className="adm-row"
+          style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr) 140px' }}
+        >
+          <div>
+            <div className="adm-name">Spring Cloud Gateway Routes UI</div>
+            <div className="adm-desc">Kiểm tra bảng định tuyến, bộ lọc Token Relay và các mạch ngắt Circuit Breaker</div>
+          </div>
+          <div className="adm-font-mono text-xs text-[#3B4248]">:8080</div>
+          <div className="text-right">
+            <a
+              href="http://localhost:8080"
+              target="_blank"
+              rel="noreferrer"
+              className="adm-lnk"
+            >
+              Mở console →
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

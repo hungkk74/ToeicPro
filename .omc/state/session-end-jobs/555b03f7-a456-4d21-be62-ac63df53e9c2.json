@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "jobId": "58cd2a32-d2d1-4636-aad8-8e864fb0fc7d",
+  "sessionId": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+  "scopeKey": "673fbf3fa822ce4826fb1da34ffd3d157f38aa171c30837e5b20b0fcfe5cbebb",
+  "revision": 79,
+  "createdAt": "2026-10-19T09:59:43.453Z",
+  "updatedAt": "2026-10-19T10:00:19.782Z",
+  "producerGraceExpiresAt": "2026-10-19T10:00:13.454Z",
+  "bestEffortDeadlineAt": "2026-10-19T10:01:06.454Z",
+  "producers": {
+    "core": {
+      "state": "sealed",
+      "intentKey": "de187e8552b3a49f04c7c02c26423d359c2c11b279b0f7ed0d94675c1c685c0a",
+      "payloadDigest": "de187e8552b3a49f04c7c02c26423d359c2c11b279b0f7ed0d94675c1c685c0a",
+      "sealedAt": "2026-10-19T10:00:15.341Z",
+      "sealedBy": "recovery"
+    },
+    "wiki": {
+      "state": "no-op",
+      "sealedAt": "2026-10-19T09:59:43.535Z",
+      "sealedBy": "wiki-producer"
+    }
+  },
+  "actions": {
+    "foreground-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "f44ecfe56e308c6ca7bf161a32eac5127bd1be0af28fbc842f5b6cc436a3f11b",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "ended_at": "2026-10-19T10:00:14.520Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-10-19T10:00:13.914Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "67419049-a5da-43fb-98e0-05816ff69550",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-19T10:00:23.459Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-19T10:00:15.328Z"
+    },
+    "wiki-capture": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 0,
+      "idempotencyKey": "e574ca13ebb11d897ec3237fcab19bfdebeb4570cdc814ccb4c1254d96a52235",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "completedAt": "2026-10-19T09:59:43.535Z"
+    },
+    "team-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "f84a967167233699169bbcf246798c09f43b6db20ebba4e1f9ce8f9a5a17ec71",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "ended_at": "2026-10-19T10:00:14.520Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-10-19T10:00:15.390Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "6421e65f-73b2-4aa5-af69-0c7c7bb454f3",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-19T10:00:23.459Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-19T10:00:16.048Z"
+    },
+    "python-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "970df89c5bdba8e0d53ab1be383e5f85bfbc97a0a534d21ce9adbd255bcdf948",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "ended_at": "2026-10-19T10:00:14.520Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-10-19T10:00:16.076Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "9dc3b7ab-bdfc-41aa-b30c-fd54d345b70d",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-19T10:00:23.459Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-19T10:00:16.684Z"
+    },
+    "reply-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "fe973c9a99d0cb73d5cc45cd151575ef5204a3415edf59eea70f3b94ae49b18f",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-10-19T10:00:16.711Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "156e4c79-d048-4477-a69c-18d6f06ddfd7",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-19T10:00:23.459Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-19T10:00:17.392Z"
+    },
+    "callback": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "4ece15286d7e9acdabb304587a95028b72b0487dc22883e1353364f9890910e0",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "ended_at": "2026-10-19T10:00:14.520Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-10-19T10:00:17.423Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "32d16627-0aff-4c96-ac52-65445d8e4b12",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-19T10:00:23.459Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-19T10:00:18.025Z"
+    },
+    "notification": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "a80d557cd0430b0d846ff1859f8aabba3ac3e0c647c23e283d01406ff1bb4572",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "ended_at": "2026-10-19T10:00:14.520Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-10-19T10:00:18.046Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "758685d4-8605-45be-bd8a-3c3a77749a9e",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-19T10:00:23.459Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-19T10:00:18.577Z"
+    },
+    "openclaw": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "0ef721a270ff3aa7fee58bb948d5f0803482bbfb83a42ac60fdd269bca83f746",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "ended_at": "2026-10-19T10:00:14.520Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-10-19T10:00:18.598Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "f57128bc-95b8-4c6c-91c6-72d87672ac3d",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-19T10:00:23.459Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-19T10:00:19.141Z"
+    },
+    "spawn-next": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "aa18272d10b60e5af9c4d0dc46a838ad155bf3ef06ddbb853c0cb511b17ac451",
+      "payload": {
+        "transcriptPath": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+        "cwd": "d:\\Projects\\Toeic_Pro",
+        "reason": "other",
+        "input": {
+          "session_id": "555b03f7-a456-4d21-be62-ac63df53e9c2",
+          "transcript_path": "C:\\Users\\Hung\\.claude\\projects\\d--Projects-Toeic-Pro\\555b03f7-a456-4d21-be62-ac63df53e9c2.jsonl",
+          "cwd": "d:\\Projects\\Toeic_Pro",
+          "prompt_id": "59533753-cd4d-4242-b7b3-21348a9bbcdd",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-10-19T10:00:19.169Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "21069bf9-e5d8-499f-95f8-7301db25e489",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-19T10:00:23.459Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-19T10:00:19.747Z"
+    }
+  },
+  "owner": null,
+  "phase": "complete",
+  "recoverableFailure": {
+    "reason": "actions-settled",
+    "releasedAt": "2026-10-19T10:00:19.766Z",
+    "ownerNonce": "b2c1d7b9-62b2-4d14-974a-69a9b2c48193"
+  },
+  "completion": {
+    "completedAt": "2026-10-19T10:00:19.766Z",
+    "terminalDigest": "3ab587680e023db373abd40aaa8d67dba2a0d1782c9ba0009a015c96d7931d03",
+    "terminalRevision": 78
+  }
+}

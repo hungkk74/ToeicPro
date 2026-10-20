@@ -45,7 +45,7 @@ export default function TargetScoreForm() {
           <Target className="w-4 h-4" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-slate-950 font-serif">Xác Định Lộ Trình Mục Tiêu</h2>
+          <h2 className="text-lg font-bold leading-snug text-slate-950 font-heading">Xác Định Lộ Trình Mục Tiêu</h2>
           <p className="text-xs text-slate-500">Đối chiếu khoảng cách điểm số và gợi ý khối kiến thức trọng tâm cần tập trung</p>
         </div>
       </div>

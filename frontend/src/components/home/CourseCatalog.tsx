@@ -37,9 +37,12 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
   return (
     <section id="courses" className="space-y-6">
       {/* Header section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="pb-3 border-b border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-2">
         <div>
-          <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 font-semibold tracking-tight">
+          <div className="adm-font-mono text-[11px] font-semibold text-blue-600 tracking-wider uppercase">
+            Chương Trình Đào Tạo
+          </div>
+          <h2 className="adm-font-serif text-2xl sm:text-3xl text-slate-900 font-bold leading-snug tracking-tight mt-0.5">
             Khóa Học TOEIC Trọng Tâm
           </h2>
           <p className="text-slate-600 text-xs sm:text-sm mt-1">
@@ -49,7 +52,7 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
       </div>
 
       {/* Filter Box */}
-      <div className="relative z-20 bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 space-y-4">
+      <div className="relative z-20 bg-white rounded-[4px] p-4 sm:p-5 border border-slate-200 space-y-4 shadow-xs">
         {/* Search Bar */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -58,13 +61,13 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
             placeholder="Tìm kiếm khóa học..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors"
+            className="w-full bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-[4px] pl-9 pr-4 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors"
           />
         </div>
 
         {/* Top Row: Segmented Control Tabs + Counter */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="inline-flex p-1 bg-slate-100 rounded-lg flex-wrap gap-1 border border-slate-200/60">
+          <div className="inline-flex p-1 bg-slate-100 rounded-[4px] flex-wrap gap-1 border border-slate-200">
             {CATEGORY_TABS.map((tab) => {
               const isActive = activeCategory === tab.key;
               return (
@@ -72,10 +75,10 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveCategory(tab.key)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-[3px] text-xs transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                      ? 'bg-blue-600 text-white font-semibold shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 font-medium'
                   }`}
                 >
                   {tab.label}
@@ -86,7 +89,7 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
 
           <div className="flex items-center gap-2.5 text-xs text-slate-500">
             <span className="whitespace-nowrap">
-              Hiển thị: <strong className="font-semibold text-slate-900">{filteredCourses.length}</strong> khóa học
+              Hiển thị: <strong className="font-semibold text-slate-900 adm-font-mono">{filteredCourses.length}</strong> khóa học
             </span>
           </div>
         </div>
@@ -98,11 +101,11 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
           {filteredCourses.map((course) => (
             <article
               key={course.id}
-              className="bg-white rounded-xl p-5 border border-slate-200/80 hover:border-slate-400 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between shadow-xs"
+              className="bg-white rounded-[4px] p-5 border border-slate-200 hover:border-blue-600 hover:shadow-md hover:shadow-blue-600/5 transition-all flex flex-col justify-between shadow-xs"
             >
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200/80">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-[3px] adm-font-mono text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
                     {course.tag}
                   </span>
                   <span className="material-symbols-outlined text-slate-400 text-[18px]">
@@ -111,7 +114,7 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
                 </div>
 
                 <div>
-                  <h3 className="font-serif text-base text-slate-950 tracking-tight font-semibold">
+                  <h3 className="adm-font-serif text-base text-slate-900 tracking-tight font-bold leading-snug">
                     {course.title}
                   </h3>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
@@ -119,7 +122,7 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
                   </p>
                 </div>
 
-                <div className="space-y-1.5 p-2.5 rounded-lg bg-slate-50 text-xs text-slate-700 border border-slate-200/70">
+                <div className="space-y-1.5 p-2.5 rounded-[4px] bg-slate-50 text-xs text-slate-600 border border-slate-200">
                   <div className="flex items-center gap-2">
                     <span className="material-symbols-outlined text-[16px] text-slate-400">
                       video_library
@@ -130,22 +133,22 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
                     <span className="material-symbols-outlined text-[16px] text-slate-400">
                       assignment
                     </span>
-                    <span>{course.tests}</span>
+                    <span className="text-slate-600">{course.tests}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-3.5 mt-3.5 flex items-center justify-between gap-2 border-t border-slate-100">
+              <div className="pt-3.5 mt-3.5 flex items-center justify-between gap-2 border-t border-slate-200">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="font-serif text-base text-slate-950 font-bold tabular-nums">
+                  <span className="adm-font-mono text-base text-slate-900 font-bold tabular-nums">
                     {course.price}
                   </span>
-                  <span className="text-xs text-slate-400 line-through tabular-nums">
+                  <span className="adm-font-mono text-xs text-slate-400 line-through tabular-nums">
                     {course.originalPrice}
                   </span>
                 </div>
                 <button
-                  className="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-medium py-2 px-3.5 rounded-lg transition-colors cursor-pointer shadow-xs"
+                  className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 text-xs font-semibold py-2 px-3.5 rounded-[4px] transition-colors cursor-pointer"
                   type="button"
                 >
                   Đăng ký học
@@ -155,10 +158,10 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-12 px-4 bg-white rounded-xl border border-slate-200 text-center">
-          <Search className="w-8 h-8 text-slate-300 mb-3" />
-          <p className="text-slate-700 font-medium text-sm">Không tìm thấy khóa học nào phù hợp</p>
-          <p className="text-slate-400 text-xs mt-1">Vui lòng thử tìm kiếm bằng từ khóa khác</p>
+        <div className="flex flex-col items-center justify-center py-12 px-4 bg-white rounded-[4px] border border-slate-200 text-center shadow-xs">
+          <Search className="w-8 h-8 text-slate-400 mb-3" />
+          <p className="text-slate-900 font-semibold text-sm">Không tìm thấy khóa học nào phù hợp</p>
+          <p className="text-slate-500 text-xs mt-1">Vui lòng thử tìm kiếm bằng từ khóa khác</p>
         </div>
       )}
     </section>

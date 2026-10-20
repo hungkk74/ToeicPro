@@ -1,0 +1,345 @@
+/* ==========================================================================
+   Admin Editorial Design System (Anti-AI-Slop, High-Craft Editorial)
+   Harmonized 1:1 with AdminServicesTab & Fraunces / IBM Plex Typography
+   ========================================================================== */
+
+:root {
+  --adm-bg: #FFFFFF;
+  --adm-surface: #FFFFFF;
+  --adm-surface-dim: #EAECE6;
+  --adm-fg: #14171A;
+  --adm-muted: #5A6168;
+  --adm-tech: #3B4248;
+  --adm-rule: #D5D9D2;
+  --adm-rule-ink: #14171A;
+  --adm-pine: #0F6B5C;
+  --adm-amber: #8A5A00;
+  --adm-ochre-bg: #F5EEDB;
+  --adm-ochre-border: #DEC99F;
+  --adm-crimson: #9E2A2B;
+  --adm-crimson-bg: #F7E8E8;
+  --adm-crimson-border: #E5B8B9;
+  --adm-cobalt: #2563EB;
+}
+
+.adm-shell {
+  background-color: var(--adm-bg);
+  color: var(--adm-fg);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.adm-root {
+  max-width: 1280px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 36px 36px 64px;
+  background: var(--adm-bg);
+  color: var(--adm-fg);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+}
+
+.adm-font-serif {
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  line-height: 1.375;
+}
+
+.adm-font-sans {
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+}
+
+.adm-font-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* Header & Typography */
+.adm-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--adm-rule);
+}
+
+.adm-eyebrow {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--adm-muted);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.adm-h1 {
+  margin: 8px 0 0;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.375;
+  color: var(--adm-fg);
+  letter-spacing: -0.01em;
+}
+
+.adm-h2 {
+  margin: 0;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.375;
+  color: var(--adm-fg);
+}
+
+.adm-h3 {
+  margin: 0;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.375;
+  color: var(--adm-fg);
+}
+
+/* Stats */
+.adm-stats {
+  display: flex;
+  gap: 36px;
+  align-items: flex-end;
+}
+
+.adm-stat-num {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--adm-fg);
+  line-height: 1;
+}
+
+.adm-stat-label {
+  font-size: 12px;
+  color: var(--adm-muted);
+  margin-top: 4px;
+}
+
+/* Section Architecture */
+.adm-section {
+  margin-top: 36px;
+}
+
+.adm-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--adm-rule-ink);
+}
+
+.adm-count {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--adm-muted);
+}
+
+/* Row & Table */
+.adm-row {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--adm-rule);
+  transition: background-color 0.15s ease;
+}
+
+.adm-row:hover {
+  background-color: rgba(234, 236, 230, 0.45);
+}
+
+.adm-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--adm-fg);
+}
+
+.adm-desc {
+  font-size: 13px;
+  color: var(--adm-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* Status Indicators */
+.adm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-pine);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.adm-status.warn {
+  color: var(--adm-amber);
+}
+
+.adm-status.danger {
+  color: var(--adm-crimson);
+}
+
+.adm-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--adm-pine);
+  flex-shrink: 0;
+}
+
+.adm-status.warn .adm-dot {
+  background: var(--adm-amber);
+}
+
+.adm-status.danger .adm-dot {
+  background: var(--adm-crimson);
+}
+
+/* Badges */
+.adm-badge {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--adm-rule);
+  background: var(--adm-surface-dim);
+  color: var(--adm-tech);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.adm-badge-admin {
+  background: var(--adm-ochre-bg);
+  border-color: var(--adm-ochre-border);
+  color: var(--adm-amber);
+  font-weight: 600;
+}
+
+.adm-badge-user {
+  background: var(--adm-surface-dim);
+  border-color: var(--adm-rule);
+  color: var(--adm-muted);
+}
+
+/* Links & Buttons */
+.adm-lnk {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adm-cobalt);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.15s ease;
+  cursor: pointer;
+}
+
+.adm-lnk:hover {
+  text-decoration: underline;
+}
+
+.adm-btn {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--adm-rule);
+  background: var(--adm-surface);
+  color: var(--adm-fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.adm-btn:hover {
+  background: var(--adm-surface-dim);
+  border-color: var(--adm-rule-ink);
+}
+
+.adm-btn-primary {
+  background: #2563EB;
+  color: #FFFFFF;
+  border-color: #2563EB;
+}
+
+.adm-btn-primary:hover {
+  background: #1D4ED8;
+  border-color: #1D4ED8;
+}
+
+.adm-btn-danger {
+  color: var(--adm-crimson);
+  border-color: var(--adm-crimson-border);
+  background: var(--adm-crimson-bg);
+}
+
+.adm-btn-danger:hover {
+  background: #F1D4D4;
+}
+
+/* Inputs */
+.adm-input {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  padding: 7px 12px;
+  background: #EAECE6;
+  border: 1px solid var(--adm-rule);
+  border-radius: 4px;
+  color: var(--adm-fg);
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.adm-input:focus {
+  background: #FFFFFF;
+  border-color: var(--adm-rule-ink);
+}
+
+.adm-input::placeholder {
+  color: #8C949D;
+}
+
+/* ==========================================================================
+   AdminServicesTab (svc-*) CSS Mapping
+   ========================================================================== */
+.svc-root { max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 36px 36px 64px; background: var(--adm-bg); color: #14171A; font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+.svc-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.svc-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--adm-rule); }
+.svc-eyebrow { font-size: 12px; color: #5A6168; letter-spacing: .06em; text-transform: uppercase; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.svc-h1 { margin: 8px 0 0; font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 34px; line-height: 1.375; color: #14171A; letter-spacing: -0.01em; }
+.svc-stats { display: flex; gap: 36px; align-items: flex-end; }
+.svc-stat-num { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 30px; font-weight: 500; line-height: 1; color: #14171A; }
+.svc-stat-label { font-size: 12px; color: #5A6168; margin-top: 4px; }
+.svc-section { margin-top: 36px; }
+.svc-section-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 10px; border-bottom: 2px solid #14171A; }
+.svc-h2 { margin: 0; font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.375; color: #14171A; }
+.svc-count { font-size: 12px; color: #5A6168; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.svc-row { display: grid; grid-template-columns: minmax(0,2.4fr) minmax(0,1.7fr) 64px 72px 80px 112px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #D5D9D2; transition: background-color 0.15s ease; }
+.svc-row:hover { background-color: rgba(234, 236, 230, 0.45); }
+.svc-name { font-weight: 600; font-size: 15px; color: #14171A; }
+.svc-desc { font-size: 13px; color: #5A6168; margin-top: 2px; line-height: 1.4; }
+.svc-tech { font-size: 12px; color: #3B4248; }
+.svc-num { font-size: 13px; color: #14171A; }
+.svc-status { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #0F6B5C; font-family: 'IBM Plex Sans', sans-serif; }
+.svc-status.warn { color: #8A5A00; }
+.svc-dot { width: 8px; height: 8px; border-radius: 50%; background: #0F6B5C; flex-shrink: 0; }
+.svc-status.warn .svc-dot { background: #8A5A00; }
+.svc-lnk { font-size: 13px; font-weight: 600; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; justify-content: flex-end; cursor: pointer; }
+.svc-lnk:hover { text-decoration: underline; }
+.svc-internal { font-size: 12px; color: #5A6168; }
+@media(max-width:760px) {
+  .svc-row { grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .svc-row > div:first-child { grid-column: 1/3; }
+}

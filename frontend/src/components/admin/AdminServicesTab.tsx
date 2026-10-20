@@ -1,21 +1,17 @@
 'use client';
 
-import {
-  Server,
-  Activity,
-  CheckCircle2,
-  ExternalLink,
-  Shield,
-  Cpu,
-  Database,
-  Radio,
-  Layers,
-} from 'lucide-react';
+/**
+ * AdminServicesTab — bản code khớp 1:1 với demo trên canvas.
+ * CSS được giữ nguyên từ demo (scope bằng tiền tố "svc-"), font tải qua Google Fonts
+ * nên không cần cấu hình thêm trong layout.
+ */
+
+type Group = 'Gateway' | 'Business' | 'IAM' | 'Infra';
 
 interface ServiceItem {
   name: string;
-  category: 'Gateway' | 'Business Microservice' | 'Security & IAM' | 'Infrastructure';
-  port: number | string;
+  group: Group;
+  port: number;
   tech: string;
   status: 'online' | 'warning';
   uptime: string;
@@ -23,211 +19,190 @@ interface ServiceItem {
   description: string;
 }
 
+const GROUPS: { key: Group; title: string }[] = [
+  { key: 'Gateway', title: 'Cổng vào' },
+  { key: 'Business', title: 'Dịch vụ nghiệp vụ' },
+  { key: 'IAM', title: 'Bảo mật và định danh' },
+  { key: 'Infra', title: 'Hạ tầng' },
+];
+
 const SERVICES_DATA: ServiceItem[] = [
   {
     name: 'API Gateway',
-    category: 'Gateway',
+    group: 'Gateway',
     port: 8080,
-    tech: 'Spring Cloud Gateway • Reactive WebFlux',
+    tech: 'Spring Cloud Gateway · WebFlux',
     status: 'online',
     uptime: '99.98%',
     url: 'http://localhost:8080',
-    description: 'Cổng định tuyến trung tâm, Token Relay & Circuit Breaker',
+    description: 'Cổng định tuyến trung tâm, Token Relay và Circuit Breaker',
   },
   {
     name: 'User Service',
-    category: 'Business Microservice',
+    group: 'Business',
     port: 8081,
-    tech: 'Spring Boot 3.4 • MySQL • Redis',
+    tech: 'Spring Boot 3.4 · MySQL · Redis',
     status: 'online',
     uptime: '99.95%',
-    description: 'Quản lý thông tin học viên & hồ sơ cá nhân',
+    description: 'Thông tin học viên và hồ sơ cá nhân',
   },
   {
     name: 'Exam Service',
-    category: 'Business Microservice',
+    group: 'Business',
     port: 8082,
-    tech: 'Spring Boot 3.4 • MySQL • Audio Storage',
+    tech: 'Spring Boot 3.4 · MySQL · Audio Storage',
     status: 'online',
     uptime: '99.99%',
-    description: 'Ngân hàng đề thi TOEIC, âm thanh Part 1-4, chấm điểm tự động',
+    description: 'Ngân hàng đề TOEIC, âm thanh Part 1–4, chấm điểm tự động',
   },
   {
     name: 'Course Service',
-    category: 'Business Microservice',
+    group: 'Business',
     port: 8083,
-    tech: 'Spring Boot 3.4 • MySQL • Redis',
+    tech: 'Spring Boot 3.4 · MySQL · Redis',
     status: 'online',
     uptime: '99.92%',
-    description: 'Lộ trình bài giảng, chương học và tiến độ học viên',
+    description: 'Lộ trình bài giảng, chương học, tiến độ học viên',
   },
   {
     name: 'Subscription Service',
-    category: 'Business Microservice',
+    group: 'Business',
     port: 8084,
-    tech: 'Spring Boot 3.4 • MySQL',
+    tech: 'Spring Boot 3.4 · MySQL',
     status: 'online',
     uptime: '99.90%',
-    description: 'Quản lý gói thi thử VIP, thời hạn tài khoản học viên',
+    description: 'Gói thi thử VIP và thời hạn tài khoản',
   },
   {
     name: 'Payment Service',
-    category: 'Business Microservice',
+    group: 'Business',
     port: 8085,
-    tech: 'Spring Boot 3.4 • MySQL • Kafka Producer',
+    tech: 'Spring Boot 3.4 · MySQL · Kafka Producer',
     status: 'online',
     uptime: '99.95%',
-    description: 'Cổng thanh toán VnPay / Momo và xử lý giao dịch',
+    description: 'Thanh toán VnPay / Momo, xử lý giao dịch',
   },
   {
     name: 'Notification Service',
-    category: 'Business Microservice',
+    group: 'Business',
     port: 8086,
-    tech: 'Spring Boot 3.4 • Kafka Consumer • Mail',
+    tech: 'Spring Boot 3.4 · Kafka Consumer · Mail',
     status: 'online',
     uptime: '99.90%',
-    description: 'Thông báo kết quả thi, nhắc nhở học tập qua sự kiện Kafka',
+    description: 'Thông báo kết quả thi và nhắc học qua sự kiện Kafka',
   },
   {
     name: 'Keycloak IAM',
-    category: 'Security & IAM',
+    group: 'IAM',
     port: 9080,
-    tech: 'Keycloak 26.7.2 • OAuth2 / OpenID Connect',
+    tech: 'Keycloak 26.7.2 · OAuth2 / OIDC',
     status: 'online',
     uptime: '100.0%',
     url: 'http://localhost:9080/admin/master/console/#/jhipster',
-    description: 'Máy chủ định danh trung tâm, phân quyền Realm jhipster',
+    description: 'Máy chủ định danh trung tâm, Realm jhipster',
   },
   {
     name: 'Consul Service Discovery',
-    category: 'Infrastructure',
+    group: 'Infra',
     port: 8500,
     tech: 'HashiCorp Consul 2.0.3',
     status: 'online',
     uptime: '100.0%',
     url: 'http://localhost:8500',
-    description: 'Khám phá dịch vụ & quản lý cấu hình phân tán',
+    description: 'Khám phá dịch vụ và cấu hình phân tán',
   },
   {
     name: 'Kafka Message Broker',
-    category: 'Infrastructure',
+    group: 'Infra',
     port: 9092,
     tech: 'Apache Kafka 3.8.0',
     status: 'online',
     uptime: '100.0%',
     url: 'http://localhost:8989',
-    description: 'Hàng đợi sự kiện phi tập trung: payment-completed, exam-finished',
+    description: 'Hàng đợi sự kiện: payment-completed, exam-finished',
   },
   {
     name: 'MySQL Database Cluster',
-    category: 'Infrastructure',
+    group: 'Infra',
     port: 3306,
     tech: 'MySQL 8.4 Enterprise Container',
     status: 'online',
     uptime: '100.0%',
-    description: 'Cơ sở dữ liệu quan hệ lưu trữ đề thi, tài khoản, giao dịch',
+    description: 'Lưu trữ đề thi, tài khoản, giao dịch',
   },
   {
     name: 'Redis Cache Server',
-    category: 'Infrastructure',
+    group: 'Infra',
     port: 6379,
     tech: 'Redis 8.10.1 in-memory',
     status: 'online',
     uptime: '100.0%',
-    description: 'Bộ nhớ đệm phân tán L2 tăng tốc độ truy vấn đề thi & phiên',
+    description: 'Bộ nhớ đệm L2 tăng tốc truy vấn đề thi và phiên',
   },
 ];
 
 export default function AdminServicesTab() {
+  const online = SERVICES_DATA.filter((s) => s.status === 'online').length;
+  const lowestUptime = SERVICES_DATA.reduce(
+    (min, s) => (parseFloat(s.uptime) < parseFloat(min) ? s.uptime : min),
+    SERVICES_DATA[0].uptime,
+  );
+
   return (
-    <div className="space-y-5">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <Server className="w-5 h-5 text-blue-600" />
+    <div className="svc-root">
+        <header className="svc-header">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Giám Sát Hạ Tầng Microservices</h2>
-            <p className="text-[11px] text-slate-500">12 thành phần dịch vụ phân tán đang hoạt động</p>
+            <div className="svc-mono svc-eyebrow">Hệ thống luyện thi TOEIC</div>
+            <h1 className="svc-h1">Giám sát hạ tầng Microservices</h1>
           </div>
-        </div>
+          <div className="svc-stats">
+            <div>
+              <div className="svc-mono svc-stat-num">
+                {online}/{SERVICES_DATA.length}
+              </div>
+              <div className="svc-stat-label">thành phần online</div>
+            </div>
+            <div>
+              <div className="svc-mono svc-stat-num">{lowestUptime}</div>
+              <div className="svc-stat-label">uptime thấp nhất</div>
+            </div>
+          </div>
+        </header>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 font-semibold text-xs rounded-lg border border-emerald-200">
-            <Activity className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-            <span>Tất cả dịch vụ Online (100% Sẵn sàng)</span>
-          </span>
-        </div>
-      </div>
+        {GROUPS.map(({ key, title }) => {
+          const rows = SERVICES_DATA.filter((s) => s.group === key);
+          return (
+            <section key={key} className="svc-section">
+              <div className="svc-section-head">
+                <h2 className="svc-h2">{title}</h2>
+                <span className="svc-mono svc-count">{rows.length} dịch vụ</span>
+              </div>
 
-      {/* Services Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
-                <th className="py-3 px-4">Tên Dịch Vụ</th>
-                <th className="py-3 px-4">Phân Loại</th>
-                <th className="py-3 px-4">Cổng (Port)</th>
-                <th className="py-3 px-4">Công Nghệ / Nền Tảng</th>
-                <th className="py-3 px-4">Tình Trạng (Health)</th>
-                <th className="py-3 px-4 text-right">Bảng Điều Khiển</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {SERVICES_DATA.map((svc) => (
-                <tr key={svc.name} className="hover:bg-slate-50/60 transition-colors">
-                  <td className="py-3 px-4">
-                    <span className="font-bold text-slate-900 block">{svc.name}</span>
-                    <span className="text-[11px] text-slate-500">{svc.description}</span>
-                  </td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
-                        svc.category === 'Gateway'
-                          ? 'bg-purple-50 text-purple-700 border-purple-200'
-                          : svc.category === 'Business Microservice'
-                          ? 'bg-blue-50 text-blue-700 border-blue-200'
-                          : svc.category === 'Security & IAM'
-                          ? 'bg-amber-50 text-amber-700 border-amber-200'
-                          : 'bg-slate-100 text-slate-700 border-slate-200'
-                      }`}
-                    >
-                      {svc.category}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 font-mono font-bold text-slate-800">
-                    :{svc.port}
-                  </td>
-                  <td className="py-3 px-4 text-slate-600 font-medium">
-                    {svc.tech}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                      Online ({svc.uptime})
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    {svc.url ? (
-                      <a
-                        href={svc.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <span>Mở Console</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    ) : (
-                      <span className="text-slate-400 text-[11px]">Nội bộ (:8080 LB)</span>
-                    )}
-                  </td>
-                </tr>
+              {rows.map((svc) => (
+                <div key={svc.name} className="svc-row">
+                  <div>
+                    <div className="svc-name">{svc.name}</div>
+                    <div className="svc-desc">{svc.description}</div>
+                  </div>
+                  <div className="svc-mono svc-tech">{svc.tech}</div>
+                  <div className="svc-mono svc-num">:{svc.port}</div>
+                  <div className="svc-mono svc-num">{svc.uptime}</div>
+                  <div className={`svc-status${svc.status === 'warning' ? ' warn' : ''}`}>
+                    <span aria-hidden="true" className="svc-dot" />
+                    {svc.status === 'online' ? 'Online' : 'Cảnh báo'}
+                  </div>
+                  {svc.url ? (
+                    <a className="svc-lnk" href={svc.url} target="_blank" rel="noreferrer">
+                      Mở console →
+                    </a>
+                  ) : (
+                    <span className="svc-internal">Nội bộ</span>
+                  )}
+                </div>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </section>
+          );
+        })}
       </div>
-    </div>
   );
 }

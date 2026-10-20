@@ -54,7 +54,7 @@ export default function CourseCarousel() {
               Chương Trình Đào Tạo &amp; Lộ Trình Mục Tiêu
             </div>
 
-            <h1 className="font-serif text-[28px] sm:text-[36px] lg:text-[44px] font-semibold text-slate-950 tracking-normal leading-[38px] sm:leading-[48px] lg:leading-[56px]">
+            <h1 className="font-heading text-[28px] sm:text-[36px] lg:text-[44px] font-bold text-slate-950 tracking-tight leading-snug">
               Chinh phục mục tiêu TOEIC<br />
               với lộ trình tinh gọn, thực chiến.
             </h1>

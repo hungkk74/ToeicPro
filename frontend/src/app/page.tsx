@@ -71,7 +71,7 @@ export default async function HomePage() {
       ? backendCourses.map((c) => ({
         id: c.id,
         tag: 'TOEIC Pro Master',
-        tagClass: 'bg-blue-50 text-blue-700',
+        tagClass: 'bg-[#EAECE6] text-[#3B4248]',
         title: c.title,
         desc: c.description || 'Khóa học ôn luyện TOEIC chuẩn format quốc tế.',
         lessons: '36 bài giảng video',
@@ -79,28 +79,30 @@ export default async function HomePage() {
         price: c.price ? `${c.price.toLocaleString('vi-VN')}₫` : '1.890.000₫',
         originalPrice: '2.500.000₫',
       }))
-      : []; return (
-        <div className="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
-          <Navbar />
+      : [];
 
-          <main className="w-full pt-20 pb-20 flex-1">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
-              {/* Welcome Banner Carousel */}
-              <HomeCarousel />
+  return (
+    <div className="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
+      <Navbar />
 
-              <Suspense fallback={<div className="p-12 text-center text-slate-500 font-serif">Đang tải danh sách đề thi...</div>}>
-                <ExamListPage initialExams={examCards} />
-              </Suspense>
+      <main className="w-full pt-20 pb-20 flex-1">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
+          {/* Welcome Banner Carousel */}
+          <HomeCarousel />
 
-              {courses.length > 0 && (
-                <div className="pt-10 border-t border-slate-200/80">
-                  <CourseCatalog courses={courses} />
-                </div>
-              )}
+          <Suspense fallback={<div className="p-12 text-center text-xs text-slate-500 adm-font-mono">Đang tải danh sách đề thi...</div>}>
+            <ExamListPage initialExams={examCards} />
+          </Suspense>
+
+          {courses.length > 0 && (
+            <div className="pt-10 border-t border-slate-200">
+              <CourseCatalog courses={courses} />
             </div>
-          </main>
-
-          <Footer />
+          )}
         </div>
-      );
+      </main>
+
+      <Footer />
+    </div>
+  );
 }

@@ -12,7 +12,7 @@ export function ScorePartsTab({ reviewData, loadingReview }: ScorePartsTabProps)
   return (
     <div className="space-y-4 font-sans">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+        <h3 className="font-heading text-sm font-bold leading-snug text-slate-900 flex items-center gap-1.5">
           <BarChart3 className="w-4 h-4 text-slate-600" />
           <span>Độ chính xác chi tiết theo từng Part</span>
         </h3>

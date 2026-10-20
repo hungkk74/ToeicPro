@@ -1,120 +1,170 @@
 'use client';
 
-import { GraduationCap, BookOpen, Users, Clock, CheckCircle2, Plus, Sparkles } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { RefreshCw, ExternalLink } from 'lucide-react';
+import { fetchCoursesFromBackend } from '@/services/courseService';
+import { CourseDTO } from '@/types/backend';
 
 export default function AdminCoursesTab() {
-  const courses = [
+  const [courses, setCourses] = useState<CourseDTO[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadCourses = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchCoursesFromBackend();
+      setCourses(data);
+    } catch (err) {
+      console.error('Lỗi tải danh sách khóa học:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCourses();
+  }, []);
+
+  const fallbackCourses = [
     {
       id: 1,
-      title: 'Lộ Trình Cấp Tốc TOEIC 550+ (Nền Tảng Đột Phá)',
-      level: 'Mục tiêu 550 – 650',
-      chapters: 6,
-      lessons: 18,
-      students: 240,
-      status: 'Đang mở đăng ký',
-      tag: 'Phổ biến nhất',
+      title: 'Lộ trình cấp tốc TOEIC 550+ (Nền tảng)',
+      description: 'Củng cố ngữ pháp cốt lõi Part 5 & 6, 600 từ vựng và phản xạ nghe Part 1 & 2.',
+      price: 1490000,
+      level: '550 – 650',
     },
     {
       id: 2,
-      title: 'Chiến Thuật Bứt Phá Điểm Số TOEIC 750+ Chuyên Sâu',
-      level: 'Mục tiêu 750 – 850',
-      chapters: 8,
-      lessons: 26,
-      students: 195,
-      status: 'Đang mở đăng ký',
-      tag: 'Nâng cao',
+      title: 'Chiến thuật bứt phá điểm số TOEIC 750+',
+      description: 'Làm chủ bẫy đề nghe Part 3 & 4 đa ngữ điệu, rèn kỹ thuật đọc quét văn bản Part 7.',
+      price: 1990000,
+      level: '750 – 850',
     },
     {
       id: 3,
-      title: 'Chinh Phục Tuyệt Đối TOEIC 900+ (Master Listening & Reading)',
-      level: 'Mục tiêu 900 – 990',
-      chapters: 10,
-      lessons: 32,
-      students: 92,
-      status: 'Đang mở đăng ký',
-      tag: 'Chuyên gia',
+      title: 'Chinh phục tuyệt đối TOEIC 900+ Master',
+      description: 'Tối ưu tốc độ giải đề ETS, làm chủ từ vựng học thuật và phản xạ đọc hiểu chuyên sâu.',
+      price: 2490000,
+      level: '900 – 990',
     },
   ];
 
+  const displayedCourses = courses.length > 0
+    ? courses.map((c) => ({
+        id: c.id,
+        title: c.title,
+        description: c.description || 'Chương trình đào tạo và luyện đề chuẩn ETS',
+        price: c.price || 0,
+        level: 'Chuẩn ETS',
+      }))
+    : fallbackCourses;
+
   return (
-    <div className="space-y-5">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <GraduationCap className="w-5 h-5 text-blue-600" />
+    <div className="adm-root">
+      {/* Editorial Header */}
+      <header className="adm-header">
+        <div>
+          <div className="adm-eyebrow">CHƯƠNG TRÌNH ĐÀO TẠO &amp; HỌC LIỆU</div>
+          <h1 className="adm-h1">Quản lý khóa học TOEIC</h1>
+        </div>
+        <div className="adm-stats">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Quản Lý Khóa Học &amp; Bài Giảng</h2>
-            <p className="text-[11px] text-slate-500">Đồng bộ với CourseService (:8083) qua API Gateway</p>
+            <div className="adm-stat-num">{loading ? '—' : displayedCourses.length}</div>
+            <div className="adm-stat-label">khóa học xuất bản</div>
+          </div>
+          <div>
+            <div className="adm-stat-num">3</div>
+            <div className="adm-stat-label">lộ trình mục tiêu</div>
+          </div>
+          <div>
+            <div className="adm-stat-num">:8083</div>
+            <div className="adm-stat-label">CourseService</div>
           </div>
         </div>
+      </header>
 
-        <button
-          type="button"
-          onClick={() => alert('Chức năng tạo khóa học mới qua CourseService sẽ sớm được phát hành!')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs rounded-lg shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Thêm Khóa Học Mới</span>
-        </button>
-      </div>
+      {/* Toolbar / Actions */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-6 border-b border-[#D5D9D2]">
+        <div className="text-xs adm-font-mono text-[#5A6168]">
+          Đồng bộ với cơ sở dữ liệu CourseService qua API Gateway (:8080)
+        </div>
 
-      {/* Courses Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {courses.map((c) => (
-          <div
-            key={c.id}
-            className="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4 hover:border-blue-500 transition-colors"
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={loadCourses}
+            disabled={loading}
+            className="adm-btn"
+            title="Đồng bộ lại danh sách khóa học"
           >
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
-                  {c.level}
-                </span>
-                <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                  {c.tag}
-                </span>
-              </div>
-              <h3 className="font-bold text-slate-900 text-sm mt-2.5 leading-snug">
-                {c.title}
-              </h3>
-            </div>
-
-            <div className="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-slate-500">
-                  <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-                  Chương / Bài giảng:
-                </span>
-                <span className="font-semibold text-slate-800">
-                  {c.chapters} chương • {c.lessons} bài
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-slate-500">
-                  <Users className="w-3.5 h-3.5 text-slate-400" />
-                  Học viên ghi danh:
-                </span>
-                <span className="font-semibold text-blue-600">{c.students} học viên</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-slate-500">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                  Trạng thái:
-                </span>
-                <span className="font-medium text-emerald-700">{c.status}</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => alert(`Xem chi tiết chương trình khóa: ${c.title}`)}
-              className="w-full py-2 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl border border-slate-200 transition-colors cursor-pointer text-center"
-            >
-              Xem Chi Tiết Bài Học
-            </button>
-          </div>
-        ))}
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Làm mới</span>
+          </button>
+          <Link
+            href="/khoa-hoc"
+            target="_blank"
+            className="adm-btn adm-btn-primary"
+          >
+            <span>Trang học viên</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       </div>
+
+      {/* Section: Courses Registry */}
+      <section className="adm-section mt-8">
+        <div className="adm-section-head">
+          <h2 className="adm-h2">Danh mục chương trình đào tạo</h2>
+          <span className="adm-count">
+            {displayedCourses.length} khóa học
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="py-12 text-center text-xs text-[#5A6168] adm-font-mono">
+            Đang nạp dữ liệu từ CourseService (:8083)...
+          </div>
+        ) : (
+          displayedCourses.map((c) => (
+            <div
+              key={c.id}
+              className="adm-row"
+              style={{ gridTemplateColumns: 'minmax(0, 3fr) 140px 140px 100px 140px' }}
+            >
+              <div>
+                <div className="adm-name">{c.title}</div>
+                <div className="adm-desc">{c.description}</div>
+              </div>
+
+              <div className="adm-font-mono text-xs text-[#3B4248]">
+                Mục tiêu: <span className="font-semibold text-[#14171A]">{c.level}</span>
+              </div>
+
+              <div className="adm-font-mono text-xs font-semibold text-[#14171A]">
+                {c.price > 0
+                  ? `${new Intl.NumberFormat('vi-VN').format(c.price)} đ`
+                  : 'Miễn phí'}
+              </div>
+
+              <div className="adm-status">
+                <span className="adm-dot" />
+                Xuất bản
+              </div>
+
+              <div className="text-right">
+                <Link
+                  href="/khoa-hoc"
+                  target="_blank"
+                  className="adm-lnk"
+                >
+                  Xem khóa học →
+                </Link>
+              </div>
+            </div>
+          ))
+        )}
+      </section>
     </div>
   );
 }

@@ -278,13 +278,21 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="pb-4 border-b border-slate-200/80">
-        <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight">
-          Danh Sách Đề Thi Thử TOEIC
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-600 mt-1">
-          Hệ thống đề thi chuẩn định dạng ETS với giải thích chi tiết từng câu hỏi.
-        </p>
+      <div className="pb-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <div className="adm-font-mono text-[11px] font-semibold text-blue-600 tracking-wider uppercase">
+            Kho Khảo Thí Chính Thức
+          </div>
+          <h2 className="adm-font-serif text-2xl sm:text-3xl font-bold leading-snug text-slate-900 tracking-tight mt-0.5">
+            Danh Sách Đề Thi Thử TOEIC
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+            Đề thi mô phỏng 100% định dạng ETS kèm bảng phân tích điểm chi tiết và giải thích cặn kẽ từng câu.
+          </p>
+        </div>
+        <div className="text-xs text-slate-500 sm:text-right shrink-0">
+          Tổng số <span className="adm-font-mono font-semibold text-slate-900">{exams.length}</span> đề trong kho
+        </div>
       </div>
 
       {exams.length === 0 ? (
@@ -312,11 +320,11 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
             </section>
           ) : (
             /* Empty State */
-            <div className="flex flex-col items-center justify-center p-12 text-center bg-white rounded-xl border border-slate-200/90 space-y-3">
-              <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 border border-slate-200">
+            <div className="flex flex-col items-center justify-center p-12 text-center bg-white rounded-[4px] border border-slate-200 space-y-3 shadow-xs">
+              <div className="w-10 h-10 rounded-[4px] bg-slate-100 flex items-center justify-center text-slate-500 border border-slate-200">
                 <HelpCircle className="w-5 h-5" />
               </div>
-              <h3 className="font-serif text-base font-semibold text-slate-900">
+              <h3 className="adm-font-serif text-base font-bold leading-snug text-slate-900">
                 Không tìm thấy đề thi phù hợp
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 max-w-md">
@@ -325,7 +333,7 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer shadow-xs"
+                className="mt-2 bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 px-4 py-2 rounded-[4px] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
               >
                 Đặt lại bộ lọc
               </button>

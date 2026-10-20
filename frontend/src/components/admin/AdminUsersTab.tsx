@@ -2,18 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getStoredToken } from '@/lib/api-client';
-import {
-  Users,
-  Search,
-  RefreshCw,
-  ShieldCheck,
-  ShieldAlert,
-  User,
-  Mail,
-  CheckCircle2,
-  Loader2,
-  AlertCircle,
-} from 'lucide-react';
+import { Search, RefreshCw, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface KeycloakUserItem {
   id: string;
@@ -85,7 +74,6 @@ export default function AdminUsersTab() {
 
       if (data.success) {
         setMessage({ type: 'success', text: data.message });
-        // Cập nhật trạng thái ngay trên UI
         setUsers((prev) =>
           prev.map((u) =>
             u.id === user.id
@@ -116,174 +104,166 @@ export default function AdminUsersTab() {
       u.fullName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const adminCount = users.filter((u) => u.isAdmin).length;
+
   return (
-    <div className="space-y-5">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <Users className="w-5 h-5 text-blue-600" />
+    <div className="adm-root">
+      {/* Editorial Header */}
+      <header className="adm-header">
+        <div>
+          <div className="adm-eyebrow">IDENTITY &amp; ACCESS MANAGEMENT</div>
+          <h1 className="adm-h1">Quản lý học viên &amp; Phân quyền</h1>
+        </div>
+        <div className="adm-stats">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Quản Lý Tài Khoản &amp; Học Viên</h2>
-            <p className="text-[11px] text-slate-500">
-              Đồng bộ dữ liệu thời gian thực từ Keycloak Realm &#39;jhipster&#39;
-            </p>
+            <div className="adm-stat-num">{isLoading ? '—' : users.length}</div>
+            <div className="adm-stat-label">tổng tài khoản</div>
+          </div>
+          <div>
+            <div className="adm-stat-num">{isLoading ? '—' : adminCount}</div>
+            <div className="adm-stat-label">quản trị viên</div>
+          </div>
+          <div>
+            <div className="adm-stat-num">jhipster</div>
+            <div className="adm-stat-label">realm keycloak</div>
           </div>
         </div>
+      </header>
 
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo username, email..."
-              className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg w-52 sm:w-64 focus:bg-white focus:outline-none focus:border-blue-600 transition-colors"
-            />
-          </div>
+      {/* Toolbar / Search & Actions */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-6 border-b border-[#D5D9D2]">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-3.5 h-3.5 text-[#5A6168] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Lọc theo username, họ tên hoặc email..."
+            className="adm-input pl-8 w-full"
+          />
+        </div>
 
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={fetchUsers}
             disabled={isLoading}
-            className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg border border-slate-200 transition-colors cursor-pointer disabled:opacity-50"
-            title="Làm mới danh sách"
+            className="adm-btn"
+            title="Đồng bộ lại danh sách từ Keycloak"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <span>Làm mới dữ liệu</span>
           </button>
         </div>
       </div>
 
-      {/* Message feedback */}
+      {/* Feedback banner */}
       {message && (
         <div
-          className={`p-3 rounded-xl border flex items-center gap-2 text-xs animate-in fade-in ${
+          className={`mt-4 p-3 border flex items-center gap-2 text-xs adm-font-mono ${
             message.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
+              ? 'bg-[#E6F4F1] border-[#0F6B5C] text-[#0F6B5C]'
+              : 'bg-[#F7E8E8] border-[#9E2A2B] text-[#9E2A2B]'
           }`}
         >
           {message.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0" />
           )}
           <span className="font-medium">{message.text}</span>
         </div>
       )}
 
-      {/* Users Data Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      {/* Section: User Registry */}
+      <section className="adm-section mt-8">
+        <div className="adm-section-head">
+          <h2 className="adm-h2">Danh sách tài khoản Keycloak IAM</h2>
+          <span className="adm-count">
+            {filteredUsers.length} tài khoản hiển thị
+          </span>
+        </div>
+
         {isLoading ? (
-          <div className="p-12 flex flex-col items-center justify-center gap-3 text-slate-500">
-            <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
-            <span className="text-xs font-medium">Đang tải danh sách người dùng từ Keycloak...</span>
+          <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-[#5A6168] adm-font-mono">
+            <Loader2 className="w-5 h-5 animate-spin text-[#14171A]" />
+            <span>Đang nạp danh sách tài khoản từ Keycloak Master (:9080)...</span>
           </div>
         ) : filteredUsers.length === 0 ? (
-          <div className="p-12 text-center text-slate-500 text-xs">
-            Không tìm thấy người dùng nào phù hợp với từ khóa tìm kiếm.
+          <div className="py-12 text-center text-xs text-[#5A6168] adm-font-mono">
+            Không tìm thấy tài khoản phù hợp với từ khóa tìm kiếm.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
-                  <th className="py-3 px-4">Tài Khoản / Họ Tên</th>
-                  <th className="py-3 px-4">Địa Chỉ Email</th>
-                  <th className="py-3 px-4">Vai Trò Hệ Thống</th>
-                  <th className="py-3 px-4">Trạng Thái</th>
-                  <th className="py-3 px-4 text-right">Phân Quyền Admin</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredUsers.map((u) => {
-                  const isUpdating = updatingUserId === u.id;
-                  return (
-                    <tr key={u.id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 ${
-                              u.isAdmin ? 'bg-amber-600' : 'bg-slate-800'
-                            }`}
-                          >
-                            {(u.firstName?.[0] || u.username[0] || 'U').toUpperCase()}
-                          </div>
-                          <div>
-                            <span className="font-bold text-slate-900 block">{u.username}</span>
-                            <span className="text-[11px] text-slate-500">{u.fullName}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-slate-600">
-                        <div className="flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-slate-400" />
-                          <span>{u.email}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          {u.isAdmin ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300 px-2 py-0.5 rounded shadow-2xs">
-                              <ShieldCheck className="w-3 h-3 text-amber-600" />
-                              Quản trị viên (Admin)
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded">
-                              <User className="w-3 h-3 text-slate-500" />
-                              Học viên (User)
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                          Hoạt động
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          disabled={isUpdating || u.username === 'admin'}
-                          onClick={() => handleToggleAdmin(u)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                            u.isAdmin
-                              ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
-                              : 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200'
-                          }`}
-                          title={
-                            u.username === 'admin'
-                              ? 'Tài khoản Root Admin mặc định không thể hạ quyền'
-                              : u.isAdmin
-                              ? 'Hạ quyền xuống học viên thông thường'
-                              : 'Cấp quyền Quản trị viên'
-                          }
-                        >
-                          {isUpdating ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : u.isAdmin ? (
-                            <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
-                          ) : (
-                            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                          )}
-                          <span>
-                            {isUpdating
-                              ? 'Đang lưu...'
-                              : u.isAdmin
-                              ? 'Hạ quyền Admin'
-                              : 'Cấp quyền Admin'}
-                          </span>
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          filteredUsers.map((u) => {
+            const isUpdating = updatingUserId === u.id;
+            const initial = (u.firstName?.[0] || u.username[0] || 'U').toUpperCase();
+            return (
+              <div
+                key={u.id}
+                className="adm-row"
+                style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr) 140px 100px 160px' }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-7 h-7 flex items-center justify-center adm-font-mono text-xs font-semibold shrink-0 ${
+                      u.isAdmin
+                        ? 'bg-[#14171A] text-[#FFFFFF]'
+                        : 'bg-[#EAECE6] text-[#14171A] border border-[#D5D9D2]'
+                    }`}
+                  >
+                    {initial}
+                  </div>
+                  <div>
+                    <div className="adm-name">{u.username}</div>
+                    <div className="adm-desc">{u.fullName || 'Học viên'}</div>
+                  </div>
+                </div>
+
+                <div className="adm-font-mono text-xs text-[#3B4248] truncate">
+                  {u.email || '—'}
+                </div>
+
+                <div>
+                  {u.isAdmin ? (
+                    <span className="adm-badge adm-badge-admin">ROLE_ADMIN</span>
+                  ) : (
+                    <span className="adm-badge">ROLE_USER</span>
+                  )}
+                </div>
+
+                <div className="adm-status">
+                  <span className="adm-dot" />
+                  {u.enabled ? 'Kích hoạt' : 'Khóa'}
+                </div>
+
+                <div className="text-right">
+                  {isUpdating ? (
+                    <span className="adm-font-mono text-xs text-[#5A6168]">Đang lưu...</span>
+                  ) : u.username === 'admin' ? (
+                    <span className="adm-font-mono text-[11px] text-[#5A6168]">Root Admin</span>
+                  ) : u.isAdmin ? (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAdmin(u)}
+                      className="adm-font-mono text-xs text-[#9E2A2B] hover:underline cursor-pointer"
+                    >
+                      Hạ quyền Admin
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAdmin(u)}
+                      className="adm-lnk"
+                    >
+                      Cấp quyền Admin →
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
         )}
-      </div>
+      </section>
     </div>
   );
 }

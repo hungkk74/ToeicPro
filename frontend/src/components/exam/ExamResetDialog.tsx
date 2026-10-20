@@ -59,7 +59,7 @@ export default function ExamResetDialog({
             <RotateCcw className="w-5 h-5 stroke-[1.75]" />
           </div>
 
-          <h2 className="font-serif text-base sm:text-lg font-semibold text-slate-950 tracking-tight">
+          <h2 className="font-heading text-base sm:text-lg font-bold leading-snug text-slate-950 tracking-tight">
             Làm lại bài thi từ đầu?
           </h2>
 

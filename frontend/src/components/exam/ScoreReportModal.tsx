@@ -150,7 +150,7 @@ export default function ScoreReportModal({
         <div className="bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between shrink-0">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-serif text-base sm:text-lg font-semibold text-slate-950 tracking-tight">
+              <h2 className="font-heading text-base sm:text-lg font-bold leading-snug text-slate-950 tracking-tight">
                 Nộp bài thành công
               </h2>
               <span className="text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">
