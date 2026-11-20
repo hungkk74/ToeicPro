@@ -15,3 +15,7 @@ node_modules
 *.iml
 .vscode/
 scripts_cleanup.cjs
+
+# Next.js / TypeScript build & cache
+.next/
+*.tsbuildinfo
