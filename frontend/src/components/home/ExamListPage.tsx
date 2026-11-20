@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Search } from 'lucide-react';
 import { ExamItem, FilterState } from '@/types/examList';
 
 import { getCurrentUser } from '@/services/authService';
@@ -277,21 +277,37 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="pb-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      {/* Header Row */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="adm-font-mono text-[11px] font-semibold text-blue-600 tracking-wider uppercase">
+          <div className="text-xs font-semibold uppercase text-blue-600 mb-1.5 tracking-wider">
             Kho Khảo Thí Chính Thức
           </div>
-          <h2 className="adm-font-serif text-2xl sm:text-3xl font-bold leading-snug text-slate-900 tracking-tight mt-0.5">
-            Danh Sách Đề Thi Thử TOEIC
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              Danh Sách Đề Thi Thử TOEIC
+            </h2>
+            <span className="bg-slate-200/70 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-full">
+              Tổng số {exams.length} đề trong kho
+            </span>
+          </div>
+          <p className="mt-2 text-sm text-slate-600 max-w-xl">
             Đề thi mô phỏng 100% định dạng ETS kèm bảng phân tích điểm chi tiết và giải thích cặn kẽ từng câu.
           </p>
         </div>
-        <div className="text-xs text-slate-500 sm:text-right shrink-0">
-          Tổng số <span className="adm-font-mono font-semibold text-slate-900">{exams.length}</span> đề trong kho
+
+        {/* Thanh tìm kiếm bên phải */}
+        <div className="w-full md:w-80 shrink-0">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Tìm kiếm đề thi (VD: ETS 2026, Test 1)..."
+              value={filterState.searchQuery}
+              onChange={(e) => handleFilterChange({ searchQuery: e.target.value })}
+              className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors shadow-2xs"
+            />
+          </div>
         </div>
       </div>
 

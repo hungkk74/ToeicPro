@@ -71,7 +71,7 @@ export default async function HomePage() {
       ? backendCourses.map((c) => ({
         id: c.id,
         tag: 'TOEIC Pro Master',
-        tagClass: 'bg-[#EAECE6] text-[#3B4248]',
+        tagClass: 'bg-slate-100 text-slate-700',
         title: c.title,
         desc: c.description || 'Khóa học ôn luyện TOEIC chuẩn format quốc tế.',
         lessons: '36 bài giảng video',
@@ -82,24 +82,29 @@ export default async function HomePage() {
       : [];
 
   return (
-    <div className="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
+    <div className="bg-white text-slate-900 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950 font-sans">
       <Navbar />
 
-      <main className="w-full pt-20 pb-20 flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
-          {/* Welcome Banner Carousel */}
-          <HomeCarousel />
+      <main className="w-full flex-1">
+        {/* Hero Section */}
+        <HomeCarousel />
 
-          <Suspense fallback={<div className="p-12 text-center text-xs text-slate-500 adm-font-mono">Đang tải danh sách đề thi...</div>}>
-            <ExamListPage initialExams={examCards} />
-          </Suspense>
+        {/* Danh Sách Đề Thi Thử TOEIC Section */}
+        <section className="bg-slate-50/70 py-16">
+          <div className="max-w-7xl mx-auto px-6">
+            <Suspense fallback={<div className="p-12 text-center text-xs text-slate-500 font-mono">Đang tải danh sách đề thi...</div>}>
+              <ExamListPage initialExams={examCards} />
+            </Suspense>
+          </div>
+        </section>
 
-          {courses.length > 0 && (
-            <div className="pt-10 border-t border-slate-200">
+        {courses.length > 0 && (
+          <section className="bg-white border-t border-slate-200 py-16">
+            <div className="max-w-7xl mx-auto px-6">
               <CourseCatalog courses={courses} />
             </div>
-          )}
-        </div>
+          </section>
+        )}
       </main>
 
       <Footer />

@@ -136,45 +136,50 @@ export default function UserAccountMenu({ compact = false, onRoleResolved }: Use
   return (
     <>
       <div className="relative flex items-center gap-2" ref={dropdownRef}>
-        {/* Nút Đăng ký nhanh khi chưa đăng nhập (desktop view) */}
-        {!user && !compact && (
+        {!user ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSwitchAccount}
+              className="text-slate-600 hover:text-slate-900 text-sm font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+            >
+              Đăng nhập
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenRegister}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors cursor-pointer shadow-xs"
+            >
+              Đăng ký
+            </button>
+          </div>
+        ) : (
           <button
             type="button"
-            onClick={handleOpenRegister}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium text-xs rounded-[4px] transition-colors shadow-sm shadow-blue-600/20 cursor-pointer"
-            title="Đăng ký tài khoản học viên mới"
+            onClick={() => setIsDropdownOpen((prev) => !prev)}
+            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 transition-colors focus:outline-none text-left cursor-pointer group"
+            title="Tài khoản học viên - Bấm để mở menu quản lý"
+            aria-expanded={isDropdownOpen}
+            aria-haspopup="true"
           >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>Đăng ký</span>
+            <div className="w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center shrink-0 group-hover:border-blue-600 transition-all">
+              <CircleUserRound className="w-5 h-5 text-slate-600" />
+            </div>
+            {!compact && (
+              <div className="hidden lg:flex flex-col text-left">
+                <span className="text-xs font-semibold text-slate-800 group-hover:text-blue-600 transition-colors leading-tight">
+                  {displayName}
+                </span>
+                <span className="text-[10px] text-slate-500 leading-tight">
+                  {user?.email || 'Target: 950+'}
+                </span>
+              </div>
+            )}
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-transform ${isDropdownOpen ? 'rotate-180 text-blue-600' : ''}`}
+            />
           </button>
         )}
-
-        {/* Nút người dùng mở menu thao tác */}
-        <button
-          type="button"
-          onClick={() => setIsDropdownOpen((prev) => !prev)}
-          className="flex items-center gap-2 p-1.5 rounded-[4px] hover:bg-slate-100 transition-colors focus:outline-none text-left cursor-pointer group"
-          title="Tài khoản học viên - Bấm để mở menu quản lý"
-          aria-expanded={isDropdownOpen}
-          aria-haspopup="true"
-        >
-          <div className="w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center shrink-0 group-hover:border-blue-600 transition-all">
-              <CircleUserRound className="w-5 h-5 text-slate-600" />
-          </div>
-          {!compact && (
-            <div className="hidden lg:flex flex-col text-left">
-              <span className="text-xs font-semibold text-slate-800 group-hover:text-blue-600 transition-colors leading-tight">
-                {displayName}
-              </span>
-              <span className="text-[10px] text-slate-500 leading-tight">
-                {user?.email || (user ? 'Target: 950+' : 'Bấm để đăng nhập')}
-              </span>
-            </div>
-          )}
-          <ChevronDown
-            className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-transform ${isDropdownOpen ? 'rotate-180 text-blue-600' : ''}`}
-          />
-        </button>
 
         {/* Dropdown Menu */}
         {isDropdownOpen && (
