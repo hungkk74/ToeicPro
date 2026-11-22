@@ -6,7 +6,7 @@ import type { LeaderboardEntryDTO, LeaderboardMetric } from '@/services/leaderbo
 
 const METRICS: { key: LeaderboardMetric; label: string; caption: string; unit: string }[] = [
   { key: 'EXAM_SCORE', label: 'Điểm thi', caption: 'Điểm Full Test cao nhất', unit: 'điểm' },
-  { key: 'COURSES_COMPLETED', label: 'Khoá học', caption: 'Số khoá học đã hoàn thành', unit: 'khoá' },
+  { key: 'COURSES_COMPLETED', label: 'Khóa học', caption: 'Số khóa học đã hoàn thành', unit: 'khóa' },
 ];
 const ROW_COUNT = 5;
 

@@ -59,11 +59,9 @@ export default function ExamRoomPage() {
   return (
     <div className="bg-slate-50 text-slate-900 antialiased min-h-screen selection:bg-blue-100 selection:text-blue-950 font-sans">
       <ExamHeader
+        examTitle={runner.examData?.title}
         timeRemaining={runner.timeRemaining}
         formatTime={runner.formatTime}
-        currentQuestion={runner.currentQuestion}
-        isFlagged={Boolean(runner.flaggedQuestions[runner.currentQuestion])}
-        onToggleFlag={() => runner.toggleFlag(runner.currentQuestion)}
         isSubmitting={runner.isSubmitting}
         onSubmit={runner.handleSubmitExam}
         onExit={() => {
@@ -76,10 +74,6 @@ export default function ExamRoomPage() {
         onResetExam={() => runner.setShowResetDialog(true)}
         answeredCount={runner.answeredCount}
         totalQuestions={runner.totalQuestions}
-        isPlaying={audio.isPlaying}
-        onTogglePlay={audio.togglePlay}
-        playbackSpeed={audio.playbackSpeed}
-        onChangeSpeed={audio.setPlaybackSpeed}
         isReviewMode={runner.isReviewMode}
         onOpenScoreModal={() => runner.setShowResultModal(true)}
         reviewScore={runner.examResult?.totalScore ?? runner.reviewDetails?.totalScore}
@@ -99,14 +93,9 @@ export default function ExamRoomPage() {
         } bg-slate-50 min-h-screen`}
       >
         <ExamWorkspace
-          examId={examId}
-          examTitle={runner.examData?.title}
           currentQData={runner.currentQData}
           currentQuestion={runner.currentQuestion}
           totalQuestions={runner.totalQuestions}
-          activeAudioUrl={audio.activeAudioUrl}
-          playbackSpeed={audio.playbackSpeed}
-          onChangeSpeed={audio.setPlaybackSpeed}
           currentOptions={runner.currentOptions}
           isFlagged={Boolean(runner.flaggedQuestions[runner.currentQuestion])}
           onToggleFlag={() => runner.toggleFlag(runner.currentQuestion)}

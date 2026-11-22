@@ -7,7 +7,7 @@ export interface LeaderboardEntryDTO {
   userId: string;
   /** Tên hiển thị công khai do backend rút gọn, ví dụ "Minh Anh H.". */
   displayName: string;
-  /** EXAM_SCORE: điểm Full Test cao nhất (thang 990). COURSES_COMPLETED: số khoá đã học xong. */
+  /** EXAM_SCORE: điểm Full Test cao nhất (thang 990). COURSES_COMPLETED: số khóa đã học xong. */
   value: number;
 }
 

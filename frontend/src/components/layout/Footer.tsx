@@ -1,76 +1,73 @@
 import Link from 'next/link';
-import { BookOpen, ShieldCheck, Mail, MapPin, Phone, User } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
+
+const INFO_LINKS = [
+  { href: '/quy-che-khao-thi', label: 'Quy chế khảo thí' },
+  { href: '/quy-doi-diem-ets', label: 'Quy đổi điểm ETS' },
+  { href: '/chinh-sach-bao-hanh', label: 'Chính sách bảo hành' },
+  { href: '/tac-gia', label: 'Tác giả' },
+];
+
+const LINK_CLASS =
+  'rounded text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-900 text-slate-300 py-12 mt-auto border-t border-slate-900">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 pb-8 border-b border-slate-800">
-          {/* Cột 1: Branding */}
-          <div className="space-y-3.5">
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-bold text-white tracking-tight adm-font-serif">
-                Toeic<span className="text-blue-500">Pro</span>
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xs">
-              Hệ thống đào tạo và thi thử TOEIC trực tuyến chuẩn format ETS. Lộ trình cá nhân hóa và báo cáo phân tích chi tiết.
-            </p>
-          </div>
-
-          {/* Cột 2: Liên kết nhanh */}
-          <div className="space-y-3">
-            <h3 className="adm-font-mono text-[11px] font-semibold text-white uppercase tracking-wider">Liên Kết Nhanh</h3>
-            <ul className="space-y-2.5 text-xs sm:text-sm">
-              <li>
-                <Link href="/tac-gia" className="hover:text-white transition-colors flex items-center gap-2 text-slate-400">
-                  <User className="w-3.5 h-3.5 text-slate-500" /> Tác Giả
-                </Link>
-              </li>
-              <li>
-                <Link href="/chinh-sach-bao-hanh" className="hover:text-white transition-colors flex items-center gap-2 text-slate-400">
-                  <ShieldCheck className="w-3.5 h-3.5 text-slate-500" /> Chính Sách Bảo Hành
-                </Link>
-              </li>
-              <li>
-                <Link href="/quy-che-khao-thi" className="hover:text-white transition-colors flex items-center gap-2 text-slate-400">
-                  <ShieldCheck className="w-3.5 h-3.5 text-slate-500" /> Quy Chế Khảo Thí
-                </Link>
-              </li>
-              <li>
-                <Link href="/quy-doi-diem-ets" className="hover:text-white transition-colors flex items-center gap-2 text-slate-400">
-                  <BookOpen className="w-3.5 h-3.5 text-slate-500" /> Quy Đổi Điểm ETS
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Cột 3: Liên hệ */}
-          <div className="space-y-3">
-            <h3 className="adm-font-mono text-[11px] font-semibold text-white uppercase tracking-wider">Liên Hệ</h3>
-            <ul className="space-y-2.5 text-xs sm:text-sm">
-              <li className="flex items-start gap-2 text-slate-400">
-                <MapPin className="w-3.5 h-3.5 mt-0.5 text-slate-500 shrink-0" />
-                <span>132 Cầu Diễn, Bắc Từ Liêm, Hà Nội</span>
-              </li>
-              <li className="flex items-center gap-2 text-slate-400">
-                <Phone className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                <span>+84 123 456 789</span>
-              </li>
-              <li className="flex items-center gap-2 text-slate-400">
-                <Mail className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                <span>support@toeicpro.vn</span>
-              </li>
-            </ul>
-          </div>
+    <footer className="mt-auto border-t border-slate-200 bg-slate-50">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <p className="text-lg font-bold tracking-tight text-slate-900">
+            Toeic<span className="text-blue-600">Pro</span>
+          </p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600">
+            Thi thử TOEIC Listening &amp; Reading trực tuyến, chấm điểm theo thang ETS.
+          </p>
         </div>
 
-        {/* Bottom */}
-        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p className="adm-font-mono">© 2026 ToeicPro. Chuẩn format ETS.</p>
-          <div className="flex gap-4">
-            <Link href="/dieu-khoan-su-dung" className="hover:text-white transition-colors">Điều Khoản Sử Dụng</Link>
-            <Link href="/bao-mat-thong-tin" className="hover:text-white transition-colors">Bảo Mật Thông Tin</Link>
+        <nav aria-labelledby="footer-info">
+          <h2 id="footer-info" className="text-sm font-semibold text-slate-900">
+            Thông tin
+          </h2>
+          <ul className="mt-3 space-y-2.5 text-sm">
+            {INFO_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={LINK_CLASS}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900">Liên hệ</h2>
+          <ul className="mt-3 space-y-2.5 text-sm text-slate-600">
+            <li className="flex items-start gap-2">
+              <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+              132 Cầu Diễn, Bắc Từ Liêm, Hà Nội
+            </li>
+            <li className="flex items-center gap-2">
+              <Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" />
+              +84 123 456 789
+            </li>
+            <li className="flex items-center gap-2">
+              <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" />
+              support@toeicpro.vn
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-slate-200">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-5 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
+          <p>© 2026 ToeicPro</p>
+          <div className="flex gap-5">
+            <Link href="/dieu-khoan-su-dung" className={LINK_CLASS}>
+              Điều khoản sử dụng
+            </Link>
+            <Link href="/bao-mat-thong-tin" className={LINK_CLASS}>
+              Bảo mật thông tin
+            </Link>
           </div>
         </div>
       </div>

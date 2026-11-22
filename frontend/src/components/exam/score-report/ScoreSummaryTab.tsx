@@ -52,7 +52,7 @@ export function ScoreSummaryTab({
             Tổng Điểm TOEIC
           </span>
           <div className="flex items-baseline justify-center sm:justify-start gap-1.5 pt-1">
-            <span className="text-4xl sm:text-5xl font-serif font-bold text-slate-950 tabular-nums tracking-tight">
+            <span className="text-4xl sm:text-5xl font-bold text-slate-950 tabular-nums tracking-tight">
               {examResult.totalScore}
             </span>
             <span className="text-sm font-semibold text-slate-400">/ {maxTotalScore}</span>
@@ -67,7 +67,7 @@ export function ScoreSummaryTab({
           {hasListening && (
             <div className="text-center px-2">
               <span className="text-xs text-slate-500 font-medium block">Listening</span>
-              <span className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tabular-nums">
+              <span className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
                 {examResult.listeningScore}
               </span>
               <span className="text-[11px] text-slate-400 block font-mono">/ 495</span>
@@ -79,7 +79,7 @@ export function ScoreSummaryTab({
           {hasReading && (
             <div className="text-center px-2">
               <span className="text-xs text-slate-500 font-medium block">Reading</span>
-              <span className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tabular-nums">
+              <span className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
                 {examResult.readingScore}
               </span>
               <span className="text-[11px] text-slate-400 block font-mono">/ 495</span>
@@ -133,7 +133,7 @@ export function ScoreSummaryTab({
               <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
               <span>Đúng</span>
             </div>
-            <span className="text-base sm:text-lg font-serif font-bold text-slate-900 tabular-nums block mt-0.5">
+            <span className="text-base sm:text-lg font-bold text-slate-900 tabular-nums block mt-0.5">
               {correctAnswers}
             </span>
           </div>
@@ -143,7 +143,7 @@ export function ScoreSummaryTab({
               <span className="w-2 h-2 rounded-full bg-rose-600 shrink-0" />
               <span>Sai</span>
             </div>
-            <span className="text-base sm:text-lg font-serif font-bold text-slate-900 tabular-nums block mt-0.5">
+            <span className="text-base sm:text-lg font-bold text-slate-900 tabular-nums block mt-0.5">
               {wrongAnswers}
             </span>
           </div>
@@ -153,7 +153,7 @@ export function ScoreSummaryTab({
               <span className="w-2 h-2 rounded-full bg-slate-300 shrink-0" />
               <span>Chưa làm</span>
             </div>
-            <span className="text-base sm:text-lg font-serif font-bold text-slate-900 tabular-nums block mt-0.5">
+            <span className="text-base sm:text-lg font-bold text-slate-900 tabular-nums block mt-0.5">
               {skippedAnswers}
             </span>
           </div>
@@ -177,7 +177,7 @@ export function ScoreSummaryTab({
             <Lock className="w-3.5 h-3.5" />
           </div>
           <div className="space-y-0.5 flex-1 min-w-0">
-            <strong className="font-semibold text-slate-900 block text-xs sm:text-sm font-serif">
+            <strong className="font-semibold text-slate-900 block text-xs sm:text-sm font-heading">
               Chưa mở khóa đáp án và lời giải chi tiết
             </strong>
             <p className="text-slate-600 leading-relaxed text-[11px] sm:text-xs">

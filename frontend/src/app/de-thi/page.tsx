@@ -59,7 +59,7 @@ export default async function ExamsPage() {
       : [];
 
   return (
-    <div className="bg-slate-50/70 text-slate-900 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950 font-sans">
+    <div className="bg-white text-slate-900 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950 font-sans">
       <Navbar />
 
       <main className="w-full py-16 flex-1">

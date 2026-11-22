@@ -149,7 +149,7 @@ export function QuestionReviewCard({
       {/* Transcript for Listening (Notion-style Callout) */}
       {q.transcript && (
         <div className="mt-2.5 p-3.5 rounded-r-lg bg-slate-50 border border-slate-200 border-l-[3px] border-l-amber-500 text-xs space-y-1">
-          <span className="font-semibold text-slate-800 block font-serif">Transcript / Lời thoại:</span>
+          <span className="font-semibold text-slate-800 block">Transcript / Lời thoại:</span>
           <p className="text-slate-600 whitespace-pre-line leading-relaxed italic">
             {q.transcript}
           </p>
@@ -170,7 +170,7 @@ export function QuestionReviewCard({
 
           {isExpanded && (
             <div className="mt-2.5 p-3.5 rounded-r-lg bg-slate-50 border border-slate-200 border-l-[3px] border-l-blue-600 text-xs text-slate-700 leading-relaxed whitespace-pre-line">
-              <span className="font-semibold text-slate-900 block mb-1 font-serif">Giải thích chi tiết:</span>
+              <span className="font-semibold text-slate-900 block mb-1">Giải thích chi tiết:</span>
               {q.explanation}
             </div>
           )}

@@ -13,9 +13,9 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { label: 'Trang Chủ', href: '/', exact: true },
-    { label: 'Kho Đề Thi', href: '/de-thi', pattern: /^\/(de-thi|exam)/ },
-    { label: 'Khóa Học', href: '/khoa-hoc', pattern: /^\/khoa-hoc/ },
+    { label: 'Trang chủ', href: '/', exact: true },
+    { label: 'Đề thi', href: '/de-thi', pattern: /^\/(de-thi|exam)/ },
+    { label: 'Khóa học', href: '/khoa-hoc', pattern: /^\/khoa-hoc/ },
   ];
 
   const isItemActive = (item: { href: string; exact?: boolean; pattern?: RegExp }) => {

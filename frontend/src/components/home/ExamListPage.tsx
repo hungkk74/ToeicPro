@@ -2,19 +2,21 @@
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { HelpCircle, Search } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronRight, Search } from 'lucide-react';
 import { ExamItem, FilterState } from '@/types/examList';
 
 import { getCurrentUser } from '@/services/authService';
 import { fetchMyExamHistory } from '@/services/examService';
 import ExamCard from './ExamCard';
 
-import TopPromotionBanner from './TopPromotionBanner';
 import FilterSection from './FilterSection';
 import BackendUnavailableNotice from '@/components/common/BackendUnavailableNotice';
 
 interface ExamListPageProps {
   initialExams: ExamItem[];
+  /** Home page teaser: newest exams only, no filters, links to the full list. */
+  preview?: boolean;
 }
 
 const DEFAULT_FILTER_STATE: FilterState = {
@@ -51,7 +53,9 @@ function UrlQueryReader({ onQuery }: { onQuery: (query: string) => void }) {
   return null;
 }
 
-export default function ExamListPage({ initialExams }: ExamListPageProps) {
+const PREVIEW_COUNT = 6;
+
+export default function ExamListPage({ initialExams, preview = false }: ExamListPageProps) {
   // Mặc định ban đầu luôn là untaken (Vào thi) khi chưa đăng nhập
   const [exams, setExams] = useState<ExamItem[]>(() =>
     initialExams.map((e) => ({
@@ -312,40 +316,46 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
       });
   }, [exams, filterState]);
 
+  const visibleExams = preview ? filteredExams.slice(0, PREVIEW_COUNT) : filteredExams;
+
   return (
     <div className="space-y-6">
-      <Suspense fallback={null}>
-        <UrlQueryReader onQuery={applyUrlQuery} />
-      </Suspense>
-      {/* Header Row */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {!preview && (
+        <Suspense fallback={null}>
+          <UrlQueryReader onQuery={applyUrlQuery} />
+        </Suspense>
+      )}
+
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <div className="text-xs font-semibold uppercase text-blue-600 mb-1.5 tracking-wider">
-            Kho Khảo Thí Chính Thức
-          </div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-              Danh Sách Đề Thi Thử TOEIC
-            </h2>
-            <span className="bg-slate-200/70 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-full">
-              Tổng số {exams.length} đề trong kho
-            </span>
-          </div>
-          <p className="mt-2 text-sm text-slate-600 max-w-xl">
-            Đề thi mô phỏng 100% định dạng ETS kèm bảng phân tích điểm chi tiết và giải thích cặn kẽ từng câu.
+          <h2 className="text-[28px] font-bold leading-9 tracking-tight text-slate-900">
+            {preview ? 'Đề thi mới' : 'Đề thi thử TOEIC'}
+          </h2>
+          <p className="mt-1.5 text-[15px] text-slate-600">
+            Chấm điểm theo thang ETS ngay khi nộp bài, xem lại đáp án từng câu.
           </p>
         </div>
 
-        {exams.length > 0 && (
-          <div className="relative w-full md:w-80 shrink-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        {preview && exams.length > 0 && (
+          <Link
+            href="/de-thi"
+            className="inline-flex shrink-0 items-center gap-1 rounded text-sm font-semibold text-blue-700 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Xem tất cả {exams.length} đề
+            <ChevronRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        )}
+
+        {!preview && exams.length > 0 && (
+          <div className="relative w-full shrink-0 md:w-80">
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
-              aria-label="Tìm kiếm đề thi"
-              placeholder="Tìm kiếm đề thi (VD: ETS 2026, Test 1)..."
+              aria-label="Tìm đề thi"
+              placeholder="Tìm theo tên đề"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors shadow-2xs"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
         )}
@@ -355,43 +365,34 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
         <BackendUnavailableNotice />
       ) : (
         <>
-          {/* Top Promotion Banner */}
-          <TopPromotionBanner />
+          {!preview && (
+            <FilterSection
+              filterState={filterState}
+              onFilterChange={handleFilterChange}
+              onResetFilters={handleResetFilters}
+              totalFiltered={filteredExams.length}
+            />
+          )}
 
-          {/* Filter Section */}
-          <FilterSection
-            filterState={filterState}
-            onFilterChange={handleFilterChange}
-            onResetFilters={handleResetFilters}
-            totalFiltered={filteredExams.length}
-            totalAll={exams.length}
-          />
-
-          {/* Exam Grid */}
-          {filteredExams.length > 0 ? (
-            <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-              {filteredExams.map((exam) => (
+          {visibleExams.length > 0 ? (
+            <section
+              aria-label="Danh sách đề thi"
+              className={`grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 ${preview ? 'max-md:[&>*:nth-child(n+4)]:hidden' : ''}`}
+            >
+              {visibleExams.map((exam) => (
                 <ExamCard key={`exam-${exam.id}`} card={exam} />
               ))}
             </section>
           ) : (
-            /* Empty State */
-            <div className="flex flex-col items-center justify-center p-12 text-center bg-white rounded-[4px] border border-slate-200 space-y-3 shadow-xs">
-              <div className="w-10 h-10 rounded-[4px] bg-slate-100 flex items-center justify-center text-slate-500 border border-slate-200">
-                <HelpCircle className="w-5 h-5" />
-              </div>
-              <h3 className="adm-font-serif text-base font-bold leading-snug text-slate-900">
-                Không tìm thấy đề thi phù hợp
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-md">
-                Hiện tại không có đề thi nào thỏa mãn tiêu chí lọc. Vui lòng thử lại với bộ lọc khác.
-              </p>
+            <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 px-6 py-14 text-center">
+              <h3 className="text-base font-semibold text-slate-900">Không có đề nào khớp bộ lọc</h3>
+              <p className="mt-1 text-sm text-slate-600">Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm.</p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-2 bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 px-4 py-2 rounded-[4px] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                className="mt-4 inline-flex h-10 items-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-900 transition-colors hover:border-primary hover:text-primary-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                Đặt lại bộ lọc
+                Bỏ lọc
               </button>
             </div>
           )}

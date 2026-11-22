@@ -20,7 +20,7 @@ export default async function CoursesPage() {
           desc: c.description || 'Khóa học ôn luyện TOEIC chuẩn format quốc tế.',
           lessons: '36 bài giảng video',
           tests: '10 bài test thực hành',
-          price: c.price ? `${c.price.toLocaleString('vi-VN')}₫` : '1.890.000₫',
+          price: c.price ? `${Math.round(c.price).toLocaleString('vi-VN')}₫` : '1.890.000₫',
           originalPrice: '2.500.000₫',
         }))
       : [];

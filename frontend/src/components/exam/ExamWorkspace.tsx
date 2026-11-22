@@ -2,21 +2,15 @@
 
 import { useState, useEffect } from 'react';
 import { LayoutGrid, X } from 'lucide-react';
-import ExamBreadcrumb from '@/components/exam/ExamBreadcrumb';
 import ExamDirections from '@/components/exam/ExamDirections';
 import QuestionCard from '@/components/exam/QuestionCard';
 import QuestionMatrix, { MatrixPartItem } from '@/components/exam/QuestionMatrix';
 import { FlattenedQuestion, ReviewMapItem } from '@/types/examTaking';
 
 interface ExamWorkspaceProps {
-  examId: string;
-  examTitle?: string;
   currentQData?: FlattenedQuestion;
   currentQuestion: number;
   totalQuestions: number;
-  activeAudioUrl?: string;
-  playbackSpeed: string;
-  onChangeSpeed: (s: string) => void;
   currentOptions?: Array<{ key: string; text: string }>;
   isFlagged: boolean;
   onToggleFlag: () => void;
@@ -43,14 +37,9 @@ interface ExamWorkspaceProps {
 }
 
 export function ExamWorkspace({
-  examId,
-  examTitle,
   currentQData,
   currentQuestion,
   totalQuestions,
-  activeAudioUrl,
-  playbackSpeed,
-  onChangeSpeed,
   currentOptions,
   isFlagged,
   onToggleFlag,
@@ -141,32 +130,14 @@ export function ExamWorkspace({
   ]);
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-space-lg">
-      <ExamBreadcrumb
-        examId={examId}
-        examTitle={examTitle}
-        partName={currentQData?.partName}
-        partNumber={currentQData?.partNumber}
-      />
-
-      <div className="flex flex-col lg:flex-row items-start gap-space-lg w-full">
-        <section className="w-full lg:flex-1 min-w-0 flex flex-col gap-space-lg">
-          <ExamDirections
-            currentQuestion={currentQuestion}
-            totalQuestions={totalQuestions}
-            partNumber={currentQData?.partNumber}
-            partName={currentQData?.partName}
-            hasAudio={Boolean(activeAudioUrl)}
-            audioUrl={activeAudioUrl}
-            playbackSpeed={playbackSpeed}
-            onChangeSpeed={onChangeSpeed}
-          />
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="flex w-full flex-col items-start gap-6 lg:flex-row lg:gap-8">
+        <section className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
+          <ExamDirections partNumber={currentQData?.partNumber} partName={currentQData?.partName} />
 
           <QuestionCard
             currentQuestion={currentQuestion}
-            totalQuestions={totalQuestions}
             partNumber={currentQData?.partNumber}
-            partName={currentQData?.partName}
             content={currentQData?.content}
             passageText={currentQData?.passageText}
             imageUrl={currentQData?.imageUrl || currentQData?.groupImageUrl}
@@ -208,11 +179,10 @@ export function ExamWorkspace({
         <button
           type="button"
           onClick={() => setIsMobileMatrixOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-semibold cursor-pointer border border-blue-400/40"
-          title="Mở danh sách câu hỏi"
+          className="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <LayoutGrid className="w-4 h-4" />
-          <span>Danh sách câu ({answeredCount}/{totalQuestions})</span>
+          <LayoutGrid aria-hidden="true" className="h-4 w-4" />
+          <span className="tabular-nums">Câu hỏi {answeredCount}/{totalQuestions}</span>
         </button>
       </div>
 
@@ -227,10 +197,7 @@ export function ExamWorkspace({
           <div className="bg-white rounded-t-2xl max-h-[82vh] flex flex-col overflow-hidden border-t border-slate-200 shadow-xl animate-in slide-in-from-bottom duration-200">
             <div className="p-4 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <LayoutGrid className="w-4 h-4 text-blue-600" />
-                <span className="font-semibold text-sm text-slate-900">
-                  Danh sách câu hỏi ({answeredCount}/{totalQuestions})
-                </span>
+                <span className="text-sm font-semibold text-slate-900">Câu hỏi</span>
               </div>
               <button
                 type="button"
