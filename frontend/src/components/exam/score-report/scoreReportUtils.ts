@@ -14,6 +14,11 @@ export function formatTimeSpent(sec?: number): string {
   return `${m} phút ${s} giây`;
 }
 
+/** Thang tổng điểm: 990 khi đề có cả Listening và Reading (từ 100 câu) hoặc từ 150 câu trở lên, còn lại 495. */
+export function getMaxTotalScore(hasListening: boolean, hasReading: boolean, totalQuestions: number): 495 | 990 {
+  return (hasListening && hasReading && totalQuestions >= 100) || totalQuestions >= 150 ? 990 : 495;
+}
+
 export function getCefrBadge(score: number, max: number): CefrInfo {
   const normalized = max > 0 ? (score / max) * 990 : score;
   if (normalized >= 850) {

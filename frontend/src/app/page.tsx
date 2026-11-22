@@ -5,9 +5,9 @@ import ExamListPage from '@/components/home/ExamListPage';
 import CourseCatalog from '@/components/home/CourseCatalog';
 import { fetchExamsFromBackend } from '@/services/examService';
 import { fetchCoursesFromBackend } from '@/services/courseService';
-import { Suspense } from 'react';
 import { CourseItem } from '@/constants/mockCourses';
 import { ExamItem } from '@/types/examList';
+import type { ExamMetaMap } from '@/hooks/useLatestResult';
 
 export const revalidate = 60; // ISR cache for 60 seconds
 
@@ -66,6 +66,10 @@ export default async function HomePage() {
       })
       : [];
 
+  const examMeta: ExamMetaMap = Object.fromEntries(
+    backendExams.map((e) => [e.id, { category: e.category, totalQuestions: e.totalQuestions }]),
+  );
+
   const courses: CourseItem[] =
     backendCourses && backendCourses.length > 0
       ? backendCourses.map((c) => ({
@@ -87,14 +91,12 @@ export default async function HomePage() {
 
       <main className="w-full flex-1">
         {/* Hero Section */}
-        <HomeHero />
+        <HomeHero examMeta={examMeta} />
 
         {/* Danh Sách Đề Thi Thử TOEIC Section */}
         <section className="bg-slate-50/70 py-16">
           <div className="max-w-7xl mx-auto px-6">
-            <Suspense fallback={<div className="p-12 text-center text-xs text-slate-500 font-mono">Đang tải danh sách đề thi...</div>}>
-              <ExamListPage initialExams={examCards} />
-            </Suspense>
+            <ExamListPage initialExams={examCards} />
           </div>
         </section>
 

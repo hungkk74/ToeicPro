@@ -1,0 +1,41 @@
+<svg width="164" height="210" viewBox="0 0 164 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="flame/level-7" filter="url(#filter0_d_2_153)">
+<g id="halo">
+<path d="M82 184C112.928 184 138 154.451 138 118C138 81.5492 112.928 52 82 52C51.0721 52 26 81.5492 26 118C26 154.451 51.0721 184 82 184Z" fill="#A78BFA" fill-opacity="0.22"/>
+</g>
+<g id="flame-outer">
+<path d="M82.0001 40C86.0001 64 114 78 120 116C126 154 106 180 82.0001 180C58.0001 180 38.0001 156 44.0001 120C47.0001 100 58.0001 90 62.0001 74C68.0001 86 72.0001 92 76.0001 94C74.0001 74 76.0001 56 82.0001 40Z" fill="#7C3AED" stroke-width="4" stroke-linejoin="round" stroke="#5B21B6"/>
+</g>
+<g id="flame-mid">
+<path d="M84.0001 74C88.0001 94 106 106 108 132C110 158 98.0001 172 82.0001 172C66.0001 172 54.0001 160 56.0001 138C57.0001 124 66.0001 116 68.0001 104C72.0001 114 76.0001 118 80.0001 120C79.0001 104 80.0001 88 84.0001 74Z" fill="#2563EB"/>
+</g>
+<g id="flame-core">
+<path d="M82 114C89 129 100 138 100 153C100 166 92 172 82 172C72 172 64 166 64 153C64 139 75 130 82 114Z" fill="white"/>
+</g>
+<g id="face">
+<path d="M75 148.5C76.933 148.5 78.5 146.933 78.5 145C78.5 143.067 76.933 141.5 75 141.5C73.067 141.5 71.5 143.067 71.5 145C71.5 146.933 73.067 148.5 75 148.5Z" fill="#1E293B"/>
+<path d="M89 148.5C90.933 148.5 92.5 146.933 92.5 145C92.5 143.067 90.933 141.5 89 141.5C87.067 141.5 85.5 143.067 85.5 145C85.5 146.933 87.067 148.5 89 148.5Z" fill="#1E293B"/>
+<path d="M76.2 145C76.8627 145 77.4 144.463 77.4 143.8C77.4 143.137 76.8627 142.6 76.2 142.6C75.5373 142.6 75 143.137 75 143.8C75 144.463 75.5373 145 76.2 145Z" fill="white"/>
+<path d="M90.2 145C90.8627 145 91.4 144.463 91.4 143.8C91.4 143.137 90.8627 142.6 90.2 142.6C89.5373 142.6 89 143.137 89 143.8C89 144.463 89.5373 145 90.2 145Z" fill="white"/>
+<path d="M78 152C80.6667 154.667 83.3333 154.667 86 152" stroke-width="2.2" stroke-linecap="round" stroke="#1E293B"/>
+</g>
+<g id="sparks">
+<path id="spark-0" d="M40 54L41.6 58.4L46 60L41.6 61.6L40 66L38.4 61.6L34 60L38.4 58.4L40 54Z" fill="#7C3AED"/>
+<path id="spark-1" d="M124 48L125.6 52.4L130 54L125.6 55.6L124 60L122.4 55.6L118 54L122.4 52.4L124 48Z" fill="#2563EB"/>
+<path id="spark-2" d="M118 86L119.6 90.4L124 92L119.6 93.6L118 98L116.4 93.6L112 92L116.4 90.4L118 86Z" fill="#7C3AED"/>
+<path id="spark-3" d="M46 92L47.6 96.4L52 98L47.6 99.6L46 104L44.4 99.6L40 98L44.4 96.4L46 92Z" fill="#2563EB"/>
+<path id="spark-4" d="M82 22L83.6 26.4L88 28L83.6 29.6L82 34L80.4 29.6L76 28L80.4 26.4L82 22Z" fill="#7C3AED"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_2_153" x="-4" y="-6" width="172" height="222" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="13"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.486275 0 0 0 0 0.227451 0 0 0 0 0.929412 0 0 0 0.55 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_2_153"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_2_153" result="shape"/>
+</filter>
+</defs>
+</svg>

@@ -1,4 +1,4 @@
-import { fetchApi } from '@/lib/api-client';
+import { fetchApi, PUBLIC_LIST_CACHE } from '@/lib/api-client';
 import {
   ExamDTO,
   ExamTakeDTO,
@@ -12,7 +12,7 @@ import {
  */
 export async function fetchExamsFromBackend(): Promise<ExamDTO[]> {
   try {
-    const data = await fetchApi<ExamDTO[]>('/api/exams?page=0&size=50&sort=id,desc', { skipAuth: true });
+    const data = await fetchApi<ExamDTO[]>('/api/exams?page=0&size=50&sort=id,desc', { skipAuth: true, ...PUBLIC_LIST_CACHE });
     if (Array.isArray(data) && data.length > 0) {
       return data;
     }
@@ -108,19 +108,33 @@ export interface MyExamHistoryItem {
   completedAt: string;
 }
 
+let myExamHistoryRequest: Promise<MyExamHistoryItem[]> | null = null;
+
+/**
+ * Lịch sử bài đã nộp của tài khoản đang đăng nhập, mới nhất trước (/api/exam-attempts/my-history).
+ * Ném lỗi khi backend lỗi; các lần gọi trùng thời điểm dùng chung một request.
+ */
+export function requestMyExamHistory(): Promise<MyExamHistoryItem[]> {
+  if (!myExamHistoryRequest) {
+    myExamHistoryRequest = fetchApi<MyExamHistoryItem[]>('/api/exam-attempts/my-history')
+      .then((data) => (Array.isArray(data) ? data : []))
+      .finally(() => {
+        myExamHistoryRequest = null;
+      });
+  }
+  return myExamHistoryRequest;
+}
+
 /**
  * Lấy lịch sử làm bài và điểm số của tài khoản đang đăng nhập (/api/exam-attempts/my-history)
  */
 export async function fetchMyExamHistory(): Promise<MyExamHistoryItem[]> {
   try {
-    const data = await fetchApi<MyExamHistoryItem[]>('/api/exam-attempts/my-history');
-    if (Array.isArray(data)) {
-      return data;
-    }
+    return await requestMyExamHistory();
   } catch {
     // Chưa đăng nhập hoặc offline
+    return [];
   }
-  return [];
 }
 
 /**

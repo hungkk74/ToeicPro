@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, usePathname } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { HelpCircle, Search } from 'lucide-react';
 import { ExamItem, FilterState } from '@/types/examList';
 
@@ -26,6 +26,31 @@ const DEFAULT_FILTER_STATE: FilterState = {
   searchQuery: '',
 };
 
+function filtersFromSearch(search: string): FilterState {
+  const params = new URLSearchParams(search);
+  return {
+    category: (params.get('category') as FilterState['category']) || DEFAULT_FILTER_STATE.category,
+    source: params.get('source') || DEFAULT_FILTER_STATE.source,
+    targetScore: params.get('targetScore') || DEFAULT_FILTER_STATE.targetScore,
+    status: params.get('status') || DEFAULT_FILTER_STATE.status,
+    sortBy: (params.get('sortBy') as FilterState['sortBy']) || DEFAULT_FILTER_STATE.sortBy,
+    searchQuery: params.get('search') || DEFAULT_FILTER_STATE.searchQuery,
+  };
+}
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/**
+ * Reads the query string for ExamListPage. Kept in its own Suspense boundary: on the ISR prerender only this
+ * renderless reader bails out to the client, so the exam list itself stays in the server HTML.
+ * The layout effect applies the filters before paint, so a client-side navigation shows no unfiltered frame.
+ */
+function UrlQueryReader({ onQuery }: { onQuery: (query: string) => void }) {
+  const query = useSearchParams().toString();
+  useIsomorphicLayoutEffect(() => onQuery(query), [query, onQuery]);
+  return null;
+}
+
 export default function ExamListPage({ initialExams }: ExamListPageProps) {
   // Mặc định ban đầu luôn là untaken (Vào thi) khi chưa đăng nhập
   const [exams, setExams] = useState<ExamItem[]>(() =>
@@ -36,21 +61,24 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
       userScore: undefined,
     }))
   );
-  const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const [filterState, setFilterState] = useState<FilterState>(() => {
-    return {
-      category: (searchParams.get('category') as any) || DEFAULT_FILTER_STATE.category,
-      source: searchParams.get('source') || DEFAULT_FILTER_STATE.source,
-      targetScore: searchParams.get('targetScore') || DEFAULT_FILTER_STATE.targetScore,
-      status: searchParams.get('status') || DEFAULT_FILTER_STATE.status,
-      sortBy: (searchParams.get('sortBy') as any) || DEFAULT_FILTER_STATE.sortBy,
-      searchQuery: searchParams.get('search') || DEFAULT_FILTER_STATE.searchQuery,
-    };
-  });
+  // Server HTML (prerendered without a query string) starts from the default filters; UrlQueryReader then applies
+  // the URL's filters. Until it has, the URL is the source of truth and must not be overwritten.
+  const [filterState, setFilterState] = useState<FilterState>(DEFAULT_FILTER_STATE);
+  const [urlFiltersApplied, setUrlFiltersApplied] = useState(false);
+  const lastWrittenQuery = useRef<string | null>(null);
 
   const [searchInput, setSearchInput] = useState(filterState.searchQuery);
+
+  const applyUrlQuery = useCallback((query: string) => {
+    // Our own replaceState below echoes back through useSearchParams; only outside changes reset the filters.
+    if (query === lastWrittenQuery.current) return;
+    const fromUrl = filtersFromSearch(query);
+    setFilterState(fromUrl);
+    setSearchInput(fromUrl.searchQuery);
+    setUrlFiltersApplied(true);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -61,6 +89,7 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
 
   // Filtering is client-side, so sync the URL without an RSC navigation (Next >= 14.1 keeps useSearchParams in sync).
   useEffect(() => {
+    if (!urlFiltersApplied) return;
     const params = new URLSearchParams();
 
     const setOrDelete = (key: string, value: string, defaultVal: string) => {
@@ -75,13 +104,14 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
     setOrDelete('sortBy', filterState.sortBy, DEFAULT_FILTER_STATE.sortBy);
     setOrDelete('search', filterState.searchQuery, DEFAULT_FILTER_STATE.searchQuery);
 
-    const currentQuery = searchParams.toString();
+    const currentQuery = window.location.search.replace(/^\?/, '');
     const newQuery = params.toString();
 
     if (newQuery !== currentQuery) {
+      lastWrittenQuery.current = newQuery;
       window.history.replaceState(null, '', newQuery ? `${pathname}?${newQuery}` : pathname);
     }
-  }, [filterState, pathname, searchParams]);
+  }, [filterState, pathname, urlFiltersApplied]);
 
   // Tải trạng thái và tiến độ bài thi chuẩn xác theo từng tài khoản đăng nhập
   useEffect(() => {
@@ -284,6 +314,9 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <UrlQueryReader onQuery={applyUrlQuery} />
+      </Suspense>
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>

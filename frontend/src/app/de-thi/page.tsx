@@ -2,7 +2,6 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import ExamListPage from '@/components/home/ExamListPage';
 import { fetchExamsFromBackend } from '@/services/examService';
-import { Suspense } from 'react';
 import { ExamItem } from '@/types/examList';
 
 export const revalidate = 60;
@@ -65,9 +64,7 @@ export default async function ExamsPage() {
 
       <main className="w-full py-16 flex-1">
         <div className="max-w-7xl mx-auto px-6">
-          <Suspense fallback={<div className="p-12 text-center text-slate-500 font-serif">Đang tải danh sách đề thi...</div>}>
-            <ExamListPage initialExams={examCards} />
-          </Suspense>
+          <ExamListPage initialExams={examCards} />
         </div>
       </main>
 

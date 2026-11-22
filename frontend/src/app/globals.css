@@ -1,4 +1,5 @@
 @import './admin.css';
+@import './mascot.css';
 
 @tailwind base;
 @tailwind components;
@@ -45,61 +46,4 @@
   direction: ltr;
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
-}
-
-/* Home hero showcase: CSS drives every cell; HeroShowcase only swaps the run (one React update per cycle). */
-@keyframes hero-answer {
-  to { background-color: #2563eb; border-color: #2563eb; color: #fff; }
-}
-@keyframes hero-correct {
-  to { background-color: #059669; border-color: #059669; color: #fff; }
-}
-@keyframes hero-wrong {
-  to { background-color: #e11d48; border-color: #e11d48; color: #fff; }
-}
-@keyframes hero-progress {
-  from { transform: scaleX(0); }
-}
-@keyframes hero-fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes hero-fade-out {
-  to { opacity: 0; }
-}
-
-.hero-cell-correct {
-  animation: hero-answer 200ms ease-out var(--answer-delay) forwards, hero-correct 300ms ease-out var(--grade-delay) forwards;
-}
-.hero-cell-wrong {
-  animation: hero-answer 200ms ease-out var(--answer-delay) forwards, hero-wrong 300ms ease-out var(--grade-delay) forwards;
-}
-.hero-progress {
-  transform-origin: left;
-  animation: hero-progress 2100ms linear 300ms both;
-}
-.hero-answering {
-  animation: hero-fade-out 200ms ease-out 2500ms forwards;
-}
-.hero-graded {
-  animation: hero-fade-in 300ms ease-out 3000ms both;
-}
-.hero-slide-in {
-  animation: hero-fade-in 200ms ease-out both;
-}
-.hero-day-done {
-  animation: hero-answer 250ms ease-out var(--answer-delay) forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-cell-correct,
-  .hero-cell-wrong,
-  .hero-progress,
-  .hero-answering,
-  .hero-graded,
-  .hero-slide-in,
-  .hero-day-done {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-  }
 }
