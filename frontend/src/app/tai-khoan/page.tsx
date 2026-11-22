@@ -118,7 +118,7 @@ export default function AccountProfilePage() {
 
           <div className="bg-surface rounded-xl p-space-lg sm:p-space-xl shadow-sm border border-border-subtle">
             <div className="flex items-center gap-space-md mb-space-lg pb-space-lg border-b border-border-subtle">
-              <div className="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline-md text-headline-md font-bold">
+              <div className="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-heading text-headline-lg font-bold">
                 {firstName?.charAt(0) || user.login.charAt(0).toUpperCase()}
               </div>
               <div>

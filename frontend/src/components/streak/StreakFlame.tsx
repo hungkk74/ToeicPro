@@ -74,7 +74,7 @@ export default function StreakFlame({ level, scale = 1, dimmed = false, flare = 
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !onScreen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || !onScreen) return;
 
     const amplitude = FLICKER_AMPLITUDE[level];
     const layers = LAYER_SEQUENCES.flatMap(([id, sequence]) => {

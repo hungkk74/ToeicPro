@@ -15,16 +15,18 @@
   overflow: visible;
   transform-origin: 50% 96%;
 }
-.owl-mascot g {
+/* Only the animated layers get a pivot: transform-origin also re-centres an SVG transform="" attribute,
+   so a blanket rule would shift any layer that carries one (the pencil keeps its pose on an inner group). */
+.owl-mascot :is(#wing-left, #pencil, #eye-left, #eye-right, #pupil-left, #pupil-right, #beak, #cheeks) {
   transform-box: fill-box;
   transform-origin: center;
 }
 .owl-mascot #wing-left {
   transform-origin: 85% 8%;
 }
-/* Pivot on the wing that holds it (≈ the grip at 206,160 inside the pencil's box). */
+/* Pivot where #wing-wrap holds the pencil (≈ 180,189 in the 240×260 viewBox, inside the pencil's box). */
 .owl-mascot #pencil {
-  transform-origin: 30% 76%;
+  transform-origin: 25% 73%;
 }
 .owl-mascot[data-blink='single'] :is(#eye-left, #eye-right) {
   animation: owl-blink 220ms ease-in-out;
@@ -105,14 +107,13 @@
   65% { translate: 0 2px; }
 }
 
+/* Grows out of the owl's head (or feet when it opens below). */
 .owl-bubble {
-  transform-origin: top center;
+  transform-origin: bottom center;
   animation: owl-bubble-in 180ms ease-out 120ms both;
 }
-@media (min-width: 640px) {
-  .owl-bubble {
-    transform-origin: left center;
-  }
+.owl-bubble[data-placement='bottom'] {
+  transform-origin: top center;
 }
 @keyframes owl-bubble-in {
   from { opacity: 0; scale: 0.94; }
@@ -168,11 +169,9 @@
   from { opacity: 0; translate: 0 6px; }
 }
 
+/* The owl and the flame keep moving even under reduced motion (product decision); only UI transitions are dropped. */
 @media (prefers-reduced-motion: reduce) {
-  .owl-mascot,
-  .owl-mascot *,
   .owl-bubble,
-  .streak-flame *,
   .streak-toast,
   .achievement-slide-in,
   .hero-achievements-in {

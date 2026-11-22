@@ -2,193 +2,108 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  Timer,
-  Flag,
-  RotateCcw,
-  LogOut,
-  ArrowLeft,
-  Award,
-  BarChart3,
-} from 'lucide-react';
+import { Timer } from 'lucide-react';
 import UserAccountMenu from '@/components/account/UserAccountMenu';
 
 interface ExamHeaderProps {
+  examTitle?: string;
   timeRemaining: number;
   formatTime: (sec: number) => string;
-  currentQuestion: number;
-  isFlagged: boolean;
-  onToggleFlag: () => void;
   isSubmitting: boolean;
   onSubmit: () => void;
   onExit: () => void;
   onResetExam?: () => void;
   answeredCount: number;
   totalQuestions: number;
-  isPlaying?: boolean;
-  onTogglePlay?: () => void;
-  playbackSpeed?: string;
-  onChangeSpeed?: (speed: string) => void;
   isReviewMode?: boolean;
   onOpenScoreModal?: () => void;
   reviewScore?: number;
 }
 
+const GHOST =
+  'inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const OUTLINE =
+  'inline-flex h-9 items-center rounded-lg border border-slate-200 px-3.5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const PRIMARY =
+  'inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-container disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+
 export default function ExamHeader({
+  examTitle,
   timeRemaining,
   formatTime,
-  currentQuestion: _currentQuestion,
-  isFlagged,
-  onToggleFlag,
   isSubmitting,
   onSubmit,
   onExit,
   onResetExam,
   answeredCount,
   totalQuestions,
-  isPlaying: _isPlaying,
-  onTogglePlay: _onTogglePlay,
-  playbackSpeed: _playbackSpeed,
-  onChangeSpeed: _onChangeSpeed,
   isReviewMode = false,
   onOpenScoreModal,
   reviewScore,
 }: ExamHeaderProps) {
-  const isTimeCritical = timeRemaining > 0 && timeRemaining < 300; // < 5 mins
+  const isTimeCritical = timeRemaining > 0 && timeRemaining < 300;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
-      <div className="h-14 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex items-center justify-between gap-3">
-        {/* Logo & Subtitle */}
-        <div className="flex items-center gap-3 shrink-0">
-          <Link className="flex items-center gap-2 group" href="/">
-            <div className="w-6 h-6 flex items-center justify-center shrink-0">
-              <Image
-                src="/logo.png"
-                alt="ToeicPro Logo"
-                width={24}
-                height={24}
-                className="w-full h-full object-contain"
-                priority
-              />
-            </div>
-            <span className="font-serif font-bold text-slate-950 text-base tracking-tight">
-              TOEIC<span className="text-blue-600">Pro</span>
-            </span>
-          </Link>
-          <div className="h-4 w-px bg-slate-200 hidden lg:block" />
-          <div className="hidden lg:flex items-center">
-            <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[11px] font-medium tracking-wide border border-slate-200/80 whitespace-nowrap">
-              Phòng khảo thí trực tuyến
-            </span>
-          </div>
-        </div>
+    <header className="fixed left-0 right-0 top-0 z-50 border-b border-slate-200 bg-white">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <Image src="/logo.png" alt="" width={24} height={24} className="h-6 w-6 object-contain" priority />
+          <span className="text-base font-bold tracking-tight text-slate-900">
+            Toeic<span className="text-blue-600">Pro</span>
+          </span>
+        </Link>
 
-        {/* Center Spacer */}
-        <div className="flex-1 min-w-0" />
+        {examTitle && (
+          <>
+            <span aria-hidden="true" className="hidden h-5 w-px bg-slate-200 md:block" />
+            <p className="hidden min-w-0 truncate text-sm font-medium text-slate-600 md:block">{examTitle}</p>
+          </>
+        )}
 
-        {/* Right Toolbar */}
-        <div className="flex items-center justify-end gap-2 shrink-0 flex-nowrap">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           {isReviewMode ? (
             <>
               {reviewScore !== undefined && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 text-slate-900 border border-slate-300 text-xs font-semibold shrink-0">
-                  <Award className="w-3.5 h-3.5 text-slate-700" />
-                  <span className="font-serif tabular-nums">{reviewScore} điểm</span>
-                </div>
+                <p className="mr-1 hidden text-sm text-slate-600 sm:block">
+                  <strong className="font-semibold text-slate-900 tabular-nums">{reviewScore}</strong> điểm
+                </p>
               )}
-
-              {onOpenScoreModal && (
-                <button
-                  type="button"
-                  onClick={onOpenScoreModal}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer"
-                >
-                  <BarChart3 className="w-3.5 h-3.5 text-slate-600" />
-                  <span>Bảng điểm</span>
-                </button>
-              )}
-
               {onResetExam && (
-                <button
-                  className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-colors text-xs sm:text-sm font-medium cursor-pointer shrink-0"
-                  type="button"
-                  onClick={onResetExam}
-                  title="Làm lại bài thi từ đầu"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="hidden md:inline">Thi lại</span>
+                <button type="button" onClick={onResetExam} className={GHOST}>
+                  Thi lại
                 </button>
               )}
-
-              <button
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs sm:text-sm font-medium transition-colors cursor-pointer shrink-0 shadow-xs"
-                type="button"
-                onClick={onExit}
-                title="Về danh sách đề thi"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Danh sách đề</span>
+              <button type="button" onClick={onExit} className={GHOST}>
+                Danh sách đề
               </button>
+              {onOpenScoreModal && (
+                <button type="button" onClick={onOpenScoreModal} className={OUTLINE}>
+                  Bảng điểm
+                </button>
+              )}
             </>
           ) : (
             <>
-              <div
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border shrink-0 transition-colors ${
-                  isTimeCritical
-                    ? 'bg-amber-50 border-amber-300 text-amber-900'
-                    : 'bg-slate-100 border-slate-200 text-slate-900'
+              <p
+                role="timer"
+                aria-label="Thời gian còn lại"
+                className={`mr-1 inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold tabular-nums ${
+                  isTimeCritical ? 'bg-amber-50 text-amber-800' : 'bg-blue-50 text-blue-800'
                 }`}
               >
-                <Timer className={`w-3.5 h-3.5 ${isTimeCritical ? 'text-amber-700' : 'text-slate-600'}`} />
-                <span className="font-mono text-xs sm:text-sm tabular-nums tracking-tight font-semibold">
-                  {formatTime(timeRemaining)}
-                </span>
-              </div>
-
+                <Timer aria-hidden="true" className={`h-4 w-4 ${isTimeCritical ? 'text-amber-600' : 'text-blue-600'}`} />
+                <span className="font-mono">{formatTime(timeRemaining)}</span>
+              </p>
               {onResetExam && (
-                <button
-                  className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-colors text-xs sm:text-sm font-medium cursor-pointer shrink-0"
-                  type="button"
-                  onClick={onResetExam}
-                  title="Làm lại bài thi từ đầu"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="hidden md:inline">Làm lại</span>
+                <button type="button" onClick={onResetExam} className={`${GHOST} hidden sm:inline-flex`}>
+                  Làm lại
                 </button>
               )}
-
-              <button
-                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors text-xs sm:text-sm font-medium cursor-pointer shrink-0"
-                type="button"
-                onClick={onExit}
-                title="Thoát phòng thi"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Thoát</span>
+              <button type="button" onClick={onExit} className={GHOST}>
+                Thoát
               </button>
-
-              <button
-                className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg border transition-colors text-xs sm:text-sm font-medium cursor-pointer shrink-0 ${
-                  isFlagged
-                    ? 'text-amber-900 bg-amber-50 border-amber-300 font-semibold'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-                type="button"
-                onClick={onToggleFlag}
-                title={isFlagged ? 'Đã đặt cờ (Click để bỏ)' : 'Đặt cờ câu này'}
-              >
-                <Flag className={`w-3.5 h-3.5 ${isFlagged ? 'text-amber-600 fill-amber-600' : 'text-slate-400'}`} />
-                <span className="hidden md:inline">{isFlagged ? 'Đã đặt cờ' : 'Đặt cờ'}</span>
-              </button>
-
-              <button
-                className="bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 text-xs sm:text-sm px-3.5 sm:px-4 py-1.5 rounded-lg transition-colors font-medium disabled:opacity-50 cursor-pointer shrink-0 shadow-xs"
-                disabled={isSubmitting}
-                type="button"
-                onClick={onSubmit}
-              >
-                {isSubmitting ? 'Đang nộp...' : 'Nộp bài'}
+              <button type="button" disabled={isSubmitting} onClick={onSubmit} className={PRIMARY}>
+                {isSubmitting ? 'Đang nộp…' : 'Nộp bài'}
               </button>
             </>
           )}
@@ -197,10 +112,9 @@ export default function ExamHeader({
         </div>
       </div>
 
-      {/* Subtle Progress Track */}
-      <div className="w-full h-[2px] bg-slate-100 relative">
+      <div className="h-1 w-full bg-blue-50">
         <div
-          className="absolute left-0 top-0 bottom-0 bg-blue-600 transition-all duration-300"
+          className="h-full bg-primary transition-[width] duration-300"
           style={{ width: `${totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0}%` }}
         />
       </div>

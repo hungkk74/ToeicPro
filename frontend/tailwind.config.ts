@@ -85,10 +85,9 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['Lora', 'Georgia', 'serif'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
         heading: ['Be Vietnam Pro', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
         'headline-lg': ['Be Vietnam Pro', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        'body-reading': ['Lora', 'Georgia', 'serif'],
         'numeric-timer': ['Plus Jakarta Sans', 'monospace'],
         'headline-xl-mobile': ['Be Vietnam Pro', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
         'label-md': ['Plus Jakarta Sans', 'sans-serif'],

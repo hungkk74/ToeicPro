@@ -1,21 +1,32 @@
 import Link from 'next/link';
 import type { LatestResult, LatestResultState } from '@/hooks/useLatestResult';
 
+export type BubblePlacement = 'top' | 'bottom';
+
 interface OwlResultBubbleProps {
   id: string;
   state: LatestResultState;
+  /** Side of the owl the bubble sits on; the tail points back at the owl. */
+  placement: BubblePlacement;
   className?: string;
 }
 
 const CTA_CLASS =
   'w-full inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-container text-white text-sm font-semibold px-4 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
-export default function OwlResultBubble({ id, state, className = '' }: OwlResultBubbleProps) {
+export default function OwlResultBubble({ id, state, placement, className = '' }: OwlResultBubbleProps) {
   return (
     <div
       id={id}
-      className={`owl-bubble w-[18.5rem] max-w-[calc(100vw-3rem)] rounded-[18px] border-2 border-blue-200 bg-white px-5 py-[18px] shadow-lg shadow-blue-800/10 ${className}`}
+      data-placement={placement}
+      className={`owl-bubble relative w-full rounded-[18px] border-2 border-blue-200 bg-white px-5 py-[18px] shadow-lg shadow-blue-800/10 ${className}`}
     >
+      <span
+        aria-hidden="true"
+        className={`absolute left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-blue-200 bg-white ${
+          placement === 'top' ? '-bottom-[8px] border-b-2 border-r-2' : '-top-[8px] border-l-2 border-t-2'
+        }`}
+      />
       {state.status === 'loading' && <BubbleSkeleton />}
       {state.status === 'error' && (
         <BubbleMessage text="Chưa tải được kết quả gần nhất." ctaHref="/de-thi" ctaLabel="Vào kho đề thi →" />

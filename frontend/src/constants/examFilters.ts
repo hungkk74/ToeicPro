@@ -6,10 +6,10 @@ export interface DropdownOption {
 }
 
 export const CATEGORY_TABS: { key: ExamCategory; label: string }[] = [
-  { key: 'all', label: 'Tất cả đề' },
-  { key: 'full', label: 'Đề đầy đủ (200 câu)' },
-  { key: 'listening', label: 'Nghe (Part 1–4)' },
-  { key: 'reading', label: 'Đọc (Part 5–7)' },
+  { key: 'all', label: 'Tất cả' },
+  { key: 'full', label: 'Full Test' },
+  { key: 'listening', label: 'Listening (Part 1–4)' },
+  { key: 'reading', label: 'Reading (Part 5–7)' },
 ];
 
 export const SORT_OPTIONS: { value: FilterState['sortBy']; label: string }[] = [

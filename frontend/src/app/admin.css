@@ -249,13 +249,9 @@
   }
 }
 
-/* Legacy font helpers still used by client components (Footer, CourseCatalog, ...); admin no longer uses them. */
+/* Legacy heading helper still used by BackendUnavailableNotice; admin no longer uses it. */
 .adm-font-serif {
   font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
   font-weight: 700;
   line-height: 1.375;
-}
-
-.adm-font-mono {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
 }

@@ -1,86 +1,85 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
+import { ChevronRight, ClipboardList, PlayCircle, Search } from 'lucide-react';
 import { CourseItem } from '@/constants/mockCourses';
-import { Search } from 'lucide-react';
 
 interface CourseCatalogProps {
   courses: CourseItem[];
+  /** Home page teaser: first courses only, no search or tabs, links to the catalogue. */
+  preview?: boolean;
 }
 
 const CATEGORY_TABS = [
-  { key: 'all', label: 'Tất cả khóa học' },
+  { key: 'all', label: 'Tất cả' },
   { key: 'Nền tảng 500–650+', label: 'Nền tảng' },
   { key: 'Bứt phá 750–850+', label: 'Bứt phá' },
   { key: 'Luyện đề 30 ngày', label: 'Luyện đề' },
   { key: 'TOEIC Pro Master', label: 'Chuyên sâu' },
 ];
+const PREVIEW_COUNT = 3;
 
-export default function CourseCatalog({ courses }: CourseCatalogProps) {
+export default function CourseCatalog({ courses, preview = false }: CourseCatalogProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
 
   const filteredCourses = useMemo(() => {
-    return courses.filter((c) => {
-      if (activeCategory !== 'all' && c.tag !== activeCategory) {
-        return false;
-      }
-      if (!searchQuery) return true;
-      const lowerQuery = searchQuery.toLowerCase();
-      return (
-        c.title.toLowerCase().includes(lowerQuery) ||
-        c.desc.toLowerCase().includes(lowerQuery)
-      );
-    });
-  }, [courses, searchQuery, activeCategory]);
+    if (preview) return courses.slice(0, PREVIEW_COUNT);
+    const query = searchQuery.toLowerCase();
+    return courses.filter(
+      (c) =>
+        (activeCategory === 'all' || c.tag === activeCategory) &&
+        (!query || c.title.toLowerCase().includes(query) || c.desc.toLowerCase().includes(query)),
+    );
+  }, [courses, searchQuery, activeCategory, preview]);
 
   return (
     <section id="courses" className="space-y-6">
-      {/* Header section */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <div className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1.5">
-            Chương Trình Đào Tạo
-          </div>
-          <h2 className="text-2xl sm:text-3xl text-slate-900 font-bold tracking-tight">
-            Khóa Học TOEIC Trọng Tâm
-          </h2>
-          <p className="text-slate-600 text-sm mt-2 max-w-xl">
-            Lộ trình bài giảng video chuyên sâu, bài tập thực hành theo từng dạng câu hỏi và ngân hàng đề thi.
+          <h2 className="text-[28px] font-bold leading-9 tracking-tight text-slate-900">Khóa học TOEIC</h2>
+          <p className="mt-1.5 text-[15px] text-slate-600">
+            Bài giảng video và bài tập theo từng dạng câu hỏi, đi kèm đề luyện.
           </p>
         </div>
 
-        {/* Search Bar */}
-        <div className="w-full md:w-80 shrink-0">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        {preview ? (
+          <Link
+            href="/khoa-hoc"
+            className="inline-flex shrink-0 items-center gap-1 rounded text-sm font-semibold text-blue-700 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Xem tất cả khóa học
+            <ChevronRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        ) : (
+          <div className="relative w-full shrink-0 md:w-80">
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
-              type="text"
-              placeholder="Tìm kiếm khóa học..."
+              type="search"
+              aria-label="Tìm khóa học"
+              placeholder="Tìm theo tên khóa học"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors shadow-2xs"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Filter Box */}
-      <div className="relative z-20 bg-white rounded-lg p-4 sm:p-5 border border-slate-200 space-y-4 shadow-2xs">
-        {/* Top Row: Segmented Control Tabs + Counter */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="inline-flex p-1 bg-slate-100 rounded-lg flex-wrap gap-1 border border-slate-200">
+      {!preview && (
+        <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div role="group" aria-label="Nhóm khóa học" className="flex flex-wrap gap-1">
             {CATEGORY_TABS.map((tab) => {
               const isActive = activeCategory === tab.key;
               return (
                 <button
                   key={tab.key}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => setActiveCategory(tab.key)}
-                  className={`px-3 py-1.5 rounded-md text-xs sm:text-sm transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-blue-600 text-white font-medium shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 font-medium'
+                  className={`h-9 rounded-lg px-3 text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    isActive ? 'bg-blue-50 font-semibold text-blue-800' : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   {tab.label}
@@ -88,70 +87,41 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
               );
             })}
           </div>
-
-          <div className="flex items-center gap-2.5 text-xs text-slate-500">
-            <span className="whitespace-nowrap">
-              Hiển thị: <strong className="font-semibold text-slate-900 adm-font-mono">{filteredCourses.length}</strong> khóa học
-            </span>
-          </div>
+          <span aria-live="polite" className="text-sm text-slate-500">
+            <strong className="font-semibold text-slate-900 tabular-nums">{filteredCourses.length}</strong> khóa học
+          </span>
         </div>
-      </div>
+      )}
 
-      {/* Grid */}
       {filteredCourses.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredCourses.map((course) => (
             <article
               key={course.id}
-              className="bg-white rounded-[4px] p-5 border border-slate-200 hover:border-blue-600 hover:shadow-md hover:shadow-blue-600/5 transition-all flex flex-col justify-between shadow-xs"
+              className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
             >
-              <div className="space-y-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-[3px] adm-font-mono text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-                    {course.tag}
-                  </span>
-                  <span className="material-symbols-outlined text-slate-400 text-[18px]">
-                    school
-                  </span>
-                </div>
+              <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-slate-900">{course.title}</h3>
+              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">{course.desc}</p>
 
-                <div>
-                  <h3 className="adm-font-serif text-base text-slate-900 tracking-tight font-bold leading-snug">
-                    {course.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    {course.desc}
-                  </p>
-                </div>
-
-                <div className="space-y-1.5 p-2.5 rounded-[4px] bg-slate-50 text-xs text-slate-600 border border-slate-200">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[16px] text-slate-400">
-                      video_library
-                    </span>
-                    <span className="font-medium text-slate-900">{course.lessons}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[16px] text-slate-400">
-                      assignment
-                    </span>
-                    <span className="text-slate-600">{course.tests}</span>
-                  </div>
-                </div>
+              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-slate-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <PlayCircle aria-hidden="true" className="h-4 w-4 text-slate-400" />
+                  {course.lessons}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ClipboardList aria-hidden="true" className="h-4 w-4 text-slate-400" />
+                  {course.tests}
+                </span>
               </div>
 
-              <div className="pt-3.5 mt-3.5 flex items-center justify-between gap-2 border-t border-slate-200">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="adm-font-mono text-base text-slate-900 font-bold tabular-nums">
-                    {course.price}
-                  </span>
-                  <span className="adm-font-mono text-xs text-slate-400 line-through tabular-nums">
-                    {course.originalPrice}
-                  </span>
-                </div>
+              <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                <p className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-lg font-bold text-slate-900 tabular-nums">{course.price}</span>
+                  <s className="text-sm text-slate-400 tabular-nums">{course.originalPrice}</s>
+                </p>
                 <button
-                  className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 text-xs font-semibold py-2 px-3.5 rounded-[4px] transition-colors cursor-pointer"
                   type="button"
+                  className="inline-flex h-10 shrink-0 items-center rounded-lg bg-blue-50 px-4 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 hover:text-blue-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   Đăng ký học
                 </button>
@@ -160,10 +130,9 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-12 px-4 bg-white rounded-[4px] border border-slate-200 text-center shadow-xs">
-          <Search className="w-8 h-8 text-slate-400 mb-3" />
-          <p className="text-slate-900 font-semibold text-sm">Không tìm thấy khóa học nào phù hợp</p>
-          <p className="text-slate-500 text-xs mt-1">Vui lòng thử tìm kiếm bằng từ khóa khác</p>
+        <div className="rounded-xl border border-dashed border-slate-300 px-6 py-14 text-center">
+          <h3 className="text-base font-semibold text-slate-900">Không có khóa học nào khớp</h3>
+          <p className="mt-1 text-sm text-slate-600">Thử từ khóa khác hoặc chọn nhóm &ldquo;Tất cả&rdquo;.</p>
         </div>
       )}
     </section>

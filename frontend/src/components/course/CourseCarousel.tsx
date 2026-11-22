@@ -67,15 +67,15 @@ export default function CourseCarousel() {
           {/* Key Specs in Minimalist Hairline Columns */}
           <div className="grid grid-cols-3 gap-4 pt-2 border-t border-slate-200/80 max-w-lg">
             <div className="space-y-0.5">
-              <span className="font-serif text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">4 Chặng</span>
+              <span className="text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">4 Chặng</span>
               <p className="text-xs text-slate-500 font-medium">Lộ trình cá nhân hóa</p>
             </div>
             <div className="space-y-0.5 border-l border-slate-200/80 pl-4">
-              <span className="font-serif text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">36+</span>
+              <span className="text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">36+</span>
               <p className="text-xs text-slate-500 font-medium">Chuyên đề video</p>
             </div>
             <div className="space-y-0.5 border-l border-slate-200/80 pl-4">
-              <span className="font-serif text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">850+</span>
+              <span className="text-xl sm:text-2xl font-bold text-slate-950 tabular-nums">850+</span>
               <p className="text-xs text-slate-500 font-medium">Cam kết đầu ra</p>
             </div>
           </div>

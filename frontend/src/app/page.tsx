@@ -80,7 +80,7 @@ export default async function HomePage() {
         desc: c.description || 'Khóa học ôn luyện TOEIC chuẩn format quốc tế.',
         lessons: '36 bài giảng video',
         tests: '10 bài test thực hành',
-        price: c.price ? `${c.price.toLocaleString('vi-VN')}₫` : '1.890.000₫',
+        price: c.price ? `${Math.round(c.price).toLocaleString('vi-VN')}₫` : '1.890.000₫',
         originalPrice: '2.500.000₫',
       }))
       : [];
@@ -94,16 +94,16 @@ export default async function HomePage() {
         <HomeHero examMeta={examMeta} />
 
         {/* Danh Sách Đề Thi Thử TOEIC Section */}
-        <section className="bg-slate-50/70 py-16">
+        <section className="bg-white py-16 lg:py-20">
           <div className="max-w-7xl mx-auto px-6">
-            <ExamListPage initialExams={examCards} />
+            <ExamListPage initialExams={examCards} preview />
           </div>
         </section>
 
         {courses.length > 0 && (
-          <section className="bg-white border-t border-slate-200 py-16">
+          <section className="border-t border-slate-100 bg-white py-16 lg:py-20">
             <div className="max-w-7xl mx-auto px-6">
-              <CourseCatalog courses={courses} />
+              <CourseCatalog courses={courses} preview />
             </div>
           </section>
         )}

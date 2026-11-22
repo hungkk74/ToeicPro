@@ -32,7 +32,7 @@ export default function OwlMascot({ size = 200, active = false, className = '' }
   // Idle flags are written straight to data-* attributes: CSS reacts to them and React never re-renders.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !onScreen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || !onScreen) return;
 
     const flags = root.dataset;
     const timers = new Set<number>();
