@@ -29,7 +29,7 @@ export default async function CoursesPage() {
     <div className="bg-slate-50 font-body-default text-slate-800 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-700">
       <Navbar />
 
-      <main className="w-full pt-20 pb-16 flex-1">
+      <main className="w-full py-16 flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Hero Banner Carousel */}
           <CourseCarousel />

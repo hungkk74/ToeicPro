@@ -4,12 +4,13 @@ import com.toeic.payment.config.KafkaTopicConstants;
 import com.toeic.payment.domain.PaymentTransaction;
 import com.toeic.payment.domain.enumeration.PaymentStatus;
 import com.toeic.payment.service.dto.PaymentCompletedEvent;
-import com.toeic.payment.service.dto.PaymentTransactionDTO;
 import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Service chịu trách nhiệm xuất bản (publish) các sự kiện thanh toán qua Kafka Broker.
@@ -45,6 +46,22 @@ public class PaymentEventPublisher {
             event.amount()
         );
 
+        // Publishing before commit would activate a subscription for a payment that may still roll back.
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        send(event);
+                    }
+                }
+            );
+        } else {
+            send(event);
+        }
+    }
+
+    private void send(PaymentCompletedEvent event) {
         kafkaTemplate
             .send(KafkaTopicConstants.PAYMENT_COMPLETED_TOPIC, event.orderCode(), event)
             .whenComplete((result, ex) -> {
@@ -75,25 +92,6 @@ public class PaymentEventPublisher {
                 transaction.getAmount(),
                 transaction.getGateway() != null ? transaction.getGateway().name() : null,
                 transaction.getPaymentTime() != null ? transaction.getPaymentTime() : Instant.now()
-            );
-            publishPaymentCompleted(event);
-        }
-    }
-
-    /**
-     * Tiện ích chuyển đổi và xuất bản từ PaymentTransactionDTO nếu trạng thái là SUCCESS.
-     *
-     * @param dto đối tượng DTO giao dịch thanh toán
-     */
-    public void publishIfSuccess(PaymentTransactionDTO dto) {
-        if (dto != null && dto.getStatus() == PaymentStatus.SUCCESS) {
-            PaymentCompletedEvent event = new PaymentCompletedEvent(
-                dto.getOrderCode(),
-                dto.getUserId(),
-                dto.getSubscriptionId(),
-                dto.getAmount(),
-                dto.getGateway() != null ? dto.getGateway().name() : null,
-                dto.getPaymentTime() != null ? dto.getPaymentTime() : Instant.now()
             );
             publishPaymentCompleted(event);
         }

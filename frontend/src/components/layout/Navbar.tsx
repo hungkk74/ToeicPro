@@ -27,7 +27,7 @@ export default function Navbar() {
   const isAdminActive = pathname.startsWith('/admin');
 
   return (
-    <header className="sticky top-0 z-50 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200">
+    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
       <div className="h-16 max-w-7xl mx-auto px-6 flex items-center justify-between">
         {/* Brand Logo & Navigation */}
         <div className="flex items-center">
@@ -95,10 +95,7 @@ export default function Navbar() {
 
           <div className="h-4 w-px bg-slate-200 hidden sm:block" />
 
-          {/* User Account Cluster */}
-          <div className="flex items-center">
-            <UserAccountMenu onRoleResolved={setShowAdminNav} />
-          </div>
+          <UserAccountMenu onRoleResolved={setShowAdminNav} />
 
           {/* Mobile Menu Button */}
           <button

@@ -14,7 +14,7 @@ export default function AuthorPage() {
     <div className="bg-slate-50 font-body-default text-slate-800 antialiased min-h-screen flex flex-col">
       <Navbar />
 
-      <main className="w-full pt-32 pb-20 flex-1 flex items-center justify-center">
+      <main className="w-full py-20 flex-1 flex items-center justify-center">
         <div className="max-w-md w-full mx-auto px-4 text-center">
           <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-lg shadow-slate-200/60 border border-slate-200/80 flex flex-col items-center space-y-4">
             <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">

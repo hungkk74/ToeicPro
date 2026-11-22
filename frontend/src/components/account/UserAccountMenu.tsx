@@ -23,7 +23,8 @@ interface UserAccountMenuProps {
 }
 
 export default function UserAccountMenu({ compact = false, onRoleResolved }: UserAccountMenuProps) {
-  const [user, setUser] = useState<UserAccountDTO | null>(null);
+  // undefined = auth check still pending; rendering guest buttons then would flash for signed-in users.
+  const [user, setUser] = useState<UserAccountDTO | null | undefined>(undefined);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -31,20 +32,16 @@ export default function UserAccountMenu({ compact = false, onRoleResolved }: Use
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    getCurrentUser().then((userData) => {
-      if (userData) {
-        setUser(userData);
-        onRoleResolved?.(hasPrivilegedRole(userData.authorities));
-      } else {
-        onRoleResolved?.(false);
-      }
-    });
-
-    const handleAuthChange = (e: Event) => {
-      const customEvent = e as CustomEvent<{ user: UserAccountDTO | null }>;
-      const newUser = customEvent.detail?.user || null;
+    const applyUser = (newUser: UserAccountDTO | null) => {
       setUser(newUser);
       onRoleResolved?.(hasPrivilegedRole(newUser?.authorities));
+    };
+
+    getCurrentUser().then(applyUser);
+
+    // authService dispatches this on login, register and logout.
+    const handleAuthChange = (e: Event) => {
+      applyUser((e as CustomEvent<{ user: UserAccountDTO | null }>).detail?.user || null);
     };
 
     window.addEventListener('auth-state-changed', handleAuthChange);
@@ -54,7 +51,6 @@ export default function UserAccountMenu({ compact = false, onRoleResolved }: Use
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Đóng dropdown khi click ra ngoài
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -67,24 +63,19 @@ export default function UserAccountMenu({ compact = false, onRoleResolved }: Use
     };
   }, []);
 
-  // Đăng xuất trực tiếp ngay trên trang (Không redirect sang Keycloak)
   const handleLogout = async () => {
-    await performLogout();
-    setUser(null);
     setIsDropdownOpen(false);
     setIsModalOpen(false);
-    onRoleResolved?.(false);
+    await performLogout();
   };
 
-  // Mở modal đăng nhập trực tiếp (Không redirect sang Keycloak)
-  const handleSwitchAccount = () => {
+  const handleOpenLogin = () => {
     setIsDropdownOpen(false);
     setIsModalOpen(false);
     setIsRegisterModalOpen(false);
     setIsLoginModalOpen(true);
   };
 
-  // Mở modal đăng ký trực tiếp
   const handleOpenRegister = () => {
     setIsDropdownOpen(false);
     setIsModalOpen(false);
@@ -97,129 +88,113 @@ export default function UserAccountMenu({ compact = false, onRoleResolved }: Use
     setIsModalOpen(true);
   };
 
-  const handleLoginSuccess = (newUser: UserAccountDTO) => {
-    setUser(newUser);
+  const closeAuthModals = () => {
     setIsLoginModalOpen(false);
-    onRoleResolved?.(hasPrivilegedRole(newUser.authorities));
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { user: newUser } }));
-    }
-  };
-
-  const handleRegisterSuccess = (newUser: UserAccountDTO) => {
-    setUser(newUser);
     setIsRegisterModalOpen(false);
-    onRoleResolved?.(hasPrivilegedRole(newUser.authorities));
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { user: newUser } }));
+  };
+
+  const displayName = user ? [user.firstName, user.lastName].filter(Boolean).join(' ') || user.login : '';
+
+  const renderTrigger = () => {
+    if (user === undefined) {
+      return <div className="w-8 h-8 rounded-full bg-slate-100 animate-pulse" aria-hidden="true" />;
     }
+
+    if (!user) {
+      if (compact) {
+        return (
+          <button
+            type="button"
+            onClick={handleOpenLogin}
+            aria-label="Đăng nhập"
+            title="Đăng nhập"
+            className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            <LogIn className="w-4 h-4" />
+          </button>
+        );
+      }
+      return (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleOpenLogin}
+            className="text-slate-600 hover:text-slate-900 text-sm font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Đăng nhập
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenRegister}
+            className="hidden sm:inline-flex bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+          >
+            Đăng ký
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() => setIsDropdownOpen((prev) => !prev)}
+        className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 transition-colors focus:outline-none text-left cursor-pointer group"
+        title="Tài khoản học viên - Bấm để mở menu quản lý"
+        aria-expanded={isDropdownOpen}
+        aria-haspopup="true"
+      >
+        <div className="w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center shrink-0 group-hover:border-blue-600 transition-all">
+          <CircleUserRound className="w-5 h-5 text-slate-600" />
+        </div>
+        {!compact && (
+          <div className="hidden lg:flex flex-col text-left">
+            <span className="text-xs font-semibold text-slate-800 group-hover:text-blue-600 transition-colors leading-tight">
+              {displayName}
+            </span>
+            <span className="text-[10px] text-slate-500 leading-tight">{user.email || 'Target: 950+'}</span>
+          </div>
+        )}
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-transform ${isDropdownOpen ? 'rotate-180 text-blue-600' : ''}`}
+        />
+      </button>
+    );
   };
-
-  const handleSwitchToLogin = () => {
-    setIsRegisterModalOpen(false);
-    setIsLoginModalOpen(true);
-  };
-
-  const handleSwitchToRegister = () => {
-    setIsLoginModalOpen(false);
-    setIsRegisterModalOpen(true);
-  };
-
-  const displayName = user
-    ? [user.firstName, user.lastName].filter(Boolean).join(' ') || user.login
-    : 'Chưa đăng nhập';
-
-
-
-  const isAdmin = hasPrivilegedRole(user?.authorities);
 
   return (
     <>
       <div className="relative flex items-center gap-2" ref={dropdownRef}>
-        {!user ? (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSwitchAccount}
-              className="text-slate-600 hover:text-slate-900 text-sm font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
-            >
-              Đăng nhập
-            </button>
-            <button
-              type="button"
-              onClick={handleOpenRegister}
-              className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors cursor-pointer shadow-xs"
-            >
-              Đăng ký
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setIsDropdownOpen((prev) => !prev)}
-            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 transition-colors focus:outline-none text-left cursor-pointer group"
-            title="Tài khoản học viên - Bấm để mở menu quản lý"
-            aria-expanded={isDropdownOpen}
-            aria-haspopup="true"
-          >
-            <div className="w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center shrink-0 group-hover:border-blue-600 transition-all">
-              <CircleUserRound className="w-5 h-5 text-slate-600" />
-            </div>
-            {!compact && (
-              <div className="hidden lg:flex flex-col text-left">
-                <span className="text-xs font-semibold text-slate-800 group-hover:text-blue-600 transition-colors leading-tight">
-                  {displayName}
-                </span>
-                <span className="text-[10px] text-slate-500 leading-tight">
-                  {user?.email || 'Target: 950+'}
-                </span>
-              </div>
-            )}
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-transform ${isDropdownOpen ? 'rotate-180 text-blue-600' : ''}`}
-            />
-          </button>
-        )}
+        {renderTrigger()}
 
-        {/* Dropdown Menu */}
-        {isDropdownOpen && (
+        {isDropdownOpen && user && (
           <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-[4px] border border-slate-200 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
-            {/* User Brief Info Header */}
             <div
               className="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50/50 cursor-pointer hover:bg-slate-100/60 transition-colors"
-              onClick={user ? handleOpenAccountManagement : handleSwitchAccount}
-              title={user ? 'Bấm để xem chi tiết hồ sơ' : 'Bấm để đăng nhập'}
+              onClick={handleOpenAccountManagement}
+              title="Bấm để xem chi tiết hồ sơ"
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-full bg-white border border-slate-300 flex items-center justify-center shrink-0">
                   <CircleUserRound className="w-5.5 h-5.5 text-slate-600" />
                 </div>
                 <div className="flex flex-col overflow-hidden">
-                  <span className="text-xs font-bold text-slate-900 truncate">
-                    {displayName}
-                  </span>
-                  <span className="text-[11px] text-slate-500 truncate">
-                    {user?.email || (user ? 'Học viên TOEIC Pro' : 'Nhấn để đăng nhập')}
-                  </span>
+                  <span className="text-xs font-bold text-slate-900 truncate">{displayName}</span>
+                  <span className="text-[11px] text-slate-500 truncate">{user.email || 'Học viên TOEIC Pro'}</span>
                 </div>
               </div>
             </div>
 
-            {/* Menu Items */}
             <div className="p-1.5 space-y-0.5">
-              {user && (
-                <button
-                  type="button"
-                  onClick={handleOpenAccountManagement}
-                  className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-blue-50 hover:text-blue-700 rounded-[4px] w-full text-left transition-colors cursor-pointer"
-                >
-                  <User className="w-4 h-4 text-blue-600" />
-                  <span className="font-semibold">Quản lý tài khoản</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleOpenAccountManagement}
+                className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-blue-50 hover:text-blue-700 rounded-[4px] w-full text-left transition-colors cursor-pointer"
+              >
+                <User className="w-4 h-4 text-blue-600" />
+                <span className="font-semibold">Quản lý tài khoản</span>
+              </button>
 
-              {/* Trang Quản Trị Hệ Thống - Chỉ hiển thị cho Admin */}
-              {isAdmin && (
+              {hasPrivilegedRole(user.authorities) && (
                 <Link
                   href="/admin"
                   onClick={() => setIsDropdownOpen(false)}
@@ -235,18 +210,17 @@ export default function UserAccountMenu({ compact = false, onRoleResolved }: Use
                 </Link>
               )}
 
-              {user && <div className="h-px bg-slate-100 my-1"></div>}
+              <div className="h-px bg-slate-100 my-1" />
 
               <button
                 type="button"
-                onClick={handleSwitchAccount}
+                onClick={handleOpenLogin}
                 className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-[4px] w-full text-left transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4 text-slate-500" />
-                <span>{user ? 'Đăng nhập tài khoản khác' : 'Đăng nhập'}</span>
+                <span>Đăng nhập tài khoản khác</span>
               </button>
 
-              {/* Nút Đăng ký tài khoản mới */}
               <button
                 type="button"
                 onClick={handleOpenRegister}
@@ -256,44 +230,39 @@ export default function UserAccountMenu({ compact = false, onRoleResolved }: Use
                 <span>Đăng ký tài khoản mới</span>
               </button>
 
-              {user && (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-[4px] w-full text-left transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4 text-rose-600" />
-                  <span>Đăng xuất tài khoản</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-[4px] w-full text-left transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 text-rose-600" />
+                <span>Đăng xuất tài khoản</span>
+              </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* Modal Quản Lý Tài Khoản Chi Tiết */}
       <AccountManagementModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        user={user}
+        user={user ?? null}
         onLogout={handleLogout}
-        onSwitchAccount={handleSwitchAccount}
+        onSwitchAccount={handleOpenLogin}
       />
 
-      {/* Modal Đăng Nhập Trực Tiếp Tại Trang (Zero Keycloak Redirect) */}
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
-        onLoginSuccess={handleLoginSuccess}
-        onSwitchToRegister={handleSwitchToRegister}
+        onLoginSuccess={closeAuthModals}
+        onSwitchToRegister={handleOpenRegister}
       />
 
-      {/* Modal Đăng Ký Trực Tiếp Tại Trang (Zero Keycloak Redirect) */}
       <RegisterModal
         isOpen={isRegisterModalOpen}
         onClose={() => setIsRegisterModalOpen(false)}
-        onRegisterSuccess={handleRegisterSuccess}
-        onSwitchToLogin={handleSwitchToLogin}
+        onRegisterSuccess={closeAuthModals}
+        onSwitchToLogin={handleOpenLogin}
       />
     </>
   );

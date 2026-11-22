@@ -1,6 +1,6 @@
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import HomeCarousel from '@/components/home/HomeCarousel';
+import HomeHero from '@/components/home/HomeHero';
 import ExamListPage from '@/components/home/ExamListPage';
 import CourseCatalog from '@/components/home/CourseCatalog';
 import { fetchExamsFromBackend } from '@/services/examService';
@@ -87,7 +87,7 @@ export default async function HomePage() {
 
       <main className="w-full flex-1">
         {/* Hero Section */}
-        <HomeCarousel />
+        <HomeHero />
 
         {/* Danh Sách Đề Thi Thử TOEIC Section */}
         <section className="bg-slate-50/70 py-16">

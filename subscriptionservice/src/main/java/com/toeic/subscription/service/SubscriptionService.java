@@ -66,14 +66,6 @@ public interface SubscriptionService {
     void delete(Long id);
 
     /**
-     * Activate a subscription.
-     *
-     * @param userSubscriptionId the id of the entity.
-     * @param gatewayTransId the transaction or user reference.
-     */
-    void activateSubscription(Long userSubscriptionId, String gatewayTransId);
-
-    /**
      * Kiểm tra xem người dùng có gói subscription còn hiệu lực hay không.
      *
      * @param userId ID định danh của người dùng

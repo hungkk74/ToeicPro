@@ -7,7 +7,6 @@ import com.toeic.exam.domain.UserAnswer;
 import com.toeic.exam.domain.enumeration.AttemptStatus;
 import com.toeic.exam.repository.ExamAttemptRepository;
 import com.toeic.exam.repository.UserAnswerRepository;
-import com.toeic.exam.security.AuthoritiesConstants;
 import com.toeic.exam.security.SecurityUtils;
 import com.toeic.exam.service.dto.review.ExamReviewDTO;
 import com.toeic.exam.service.dto.review.PartScoreSummaryDTO;
@@ -20,7 +19,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,14 +52,9 @@ public class ExamReviewService {
             throw new IllegalStateException("Exam attempt is not completed yet. Review is only available after submission.");
         }
 
-        checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền xem lại bài thi này!");
+        SecurityUtils.checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền xem lại bài thi này!");
 
-        int correctCount = attempt.getCorrectAnswers() != null ? attempt.getCorrectAnswers() : 0;
-        int wrongCount = attempt.getWrongAnswers() != null ? attempt.getWrongAnswers() : 0;
-        int skippedCount = attempt.getSkippedAnswers() != null ? attempt.getSkippedAnswers() : 0;
-        int answeredCount = correctCount + wrongCount;
-        int totalQuestions = answeredCount + skippedCount;
-        boolean canViewAnswers = totalQuestions > 0 && ((long) answeredCount * 100 >= (long) totalQuestions * 80);
+        boolean canViewAnswers = attempt.canViewAnswers();
 
         List<UserAnswer> userAnswers = userAnswerRepository.findByExamAttemptIdWithQuestion(attemptId);
 
@@ -142,18 +135,5 @@ public class ExamReviewService {
             questionReviews,
             canViewAnswers
         );
-    }
-
-    private void checkOwnershipOrAdmin(String attemptUserId, String errorMessage) {
-        if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            return;
-        }
-
-        String currentUser = SecurityUtils.getCurrentUserLogin()
-            .orElseThrow(() -> new AccessDeniedException("Yêu cầu đăng nhập để truy cập tài nguyên bài thi này!"));
-
-        if (attemptUserId == null || !attemptUserId.equals(currentUser)) {
-            throw new AccessDeniedException(errorMessage);
-        }
     }
 }

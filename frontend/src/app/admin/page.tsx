@@ -6,7 +6,7 @@ import { ShieldCheck, LogIn, Loader2, ArrowLeft } from 'lucide-react';
 import { getCurrentUser } from '@/services/authService';
 import { UserAccountDTO } from '@/types/backend';
 import AdminHeader from '@/components/admin/AdminHeader';
-import AdminSidebar, { AdminTab } from '@/components/admin/AdminSidebar';
+import AdminSidebar, { AdminTab, NAV_ITEMS } from '@/components/admin/AdminSidebar';
 import AdminOverviewTab from '@/components/admin/AdminOverviewTab';
 import AdminExamsTab from '@/components/admin/AdminExamsTab';
 import AdminUsersTab from '@/components/admin/AdminUsersTab';
@@ -39,62 +39,46 @@ export default function AdminPage() {
     user?.authorities?.some((r) => ['ROLE_ADMIN', 'ROLE_STAFF'].includes(r) || r.toUpperCase().includes('ADMIN'))
   );
 
-  const tabTitles: Record<AdminTab, string> = {
-    overview: 'Tổng quan hệ thống',
-    exams: 'Quản lý đề thi',
-    users: 'Quản lý học viên & tài khoản',
-    courses: 'Quản lý khóa học',
-    services: 'Hạ tầng Microservices',
-  };
+  const activeTabTitle = NAV_ITEMS.find((item) => item.id === activeTab)?.label ?? '';
 
   if (isLoading) {
     return (
-      <div className="adm-shell min-h-screen flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-6 h-6 text-[#14171A] animate-spin" />
-        <span className="adm-font-mono text-xs text-[#5A6168]">
-          Đang xác thực thông tin tài khoản quản trị...
-        </span>
+      <div className="adm-shell flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
+        <span className="text-sm text-slate-500">Đang kiểm tra quyền quản trị...</span>
       </div>
     );
   }
 
   if (!user || !isAdmin) {
     return (
-      <div className="adm-shell min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-[#FFFFFF] border-2 border-[#14171A] p-8 text-center space-y-5">
-          <div className="w-12 h-12 bg-white border border-[#14171A] text-[#14171A] flex items-center justify-center mx-auto">
+      <div className="adm-shell flex items-center justify-center p-4 bg-slate-50">
+        <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl shadow-xs p-8 text-center">
+          <div className="w-12 h-12 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center mx-auto">
             <ShieldCheck className="w-6 h-6" />
           </div>
 
-          <div className="space-y-2">
-            <div className="adm-eyebrow">BẢO MẬT HỆ THỐNG</div>
-            <h1 className="adm-h2">
-              Yêu cầu quyền quản trị
-            </h1>
-            <p className="text-xs text-[#5A6168] leading-relaxed">
-              Trang này dành riêng cho tài khoản có vai trò Quản trị viên (ROLE_ADMIN).
-              {user ? (
-                <> Tài khoản <strong className="adm-font-mono text-[#14171A] font-semibold">{user.login}</strong> chưa được phân quyền.</>
-              ) : (
-                <> Vui lòng đăng nhập bằng tài khoản quản trị để tiếp tục.</>
-              )}
-            </p>
-          </div>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">Yêu cầu quyền quản trị</h1>
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            Trang này dành cho tài khoản Quản trị viên.
+            {user ? (
+              <> Tài khoản <strong className="font-semibold text-slate-900">{user.login}</strong> chưa được phân quyền.</>
+            ) : (
+              <> Vui lòng đăng nhập bằng tài khoản quản trị để tiếp tục.</>
+            )}
+          </p>
 
-          <div className="pt-2 flex flex-col gap-2.5">
+          <div className="mt-6 flex flex-col gap-2.5">
             <button
               type="button"
               onClick={() => setIsLoginModalOpen(true)}
-              className="adm-btn adm-btn-primary w-full justify-center py-2.5"
+              className="adm-btn adm-btn-primary w-full justify-center"
             >
               <LogIn className="w-4 h-4" />
-              <span>Đăng nhập tài khoản Admin</span>
+              <span>Đăng nhập tài khoản quản trị</span>
             </button>
 
-            <Link
-              href="/"
-              className="adm-btn w-full justify-center py-2.5"
-            >
+            <Link href="/" className="adm-btn w-full justify-center">
               <ArrowLeft className="w-4 h-4" />
               <span>Quay lại trang học viên</span>
             </Link>
@@ -111,15 +95,15 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="adm-shell flex flex-col min-h-screen">
-      <AdminHeader user={user} activeTabTitle={tabTitles[activeTab]} />
+    <div className="adm-shell flex flex-col">
+      <AdminHeader user={user} activeTabTitle={activeTabTitle} />
 
-      <div className="flex-1 flex">
+      <div className="flex-1 flex flex-col md:flex-row">
         <AdminSidebar activeTab={activeTab} onSelectTab={setActiveTab} />
 
-        <main className="flex-1 overflow-y-auto w-full">
+        <main className="flex-1 min-w-0">
           {activeTab === 'overview' && (
-            <AdminOverviewTab onNavigateTab={setActiveTab} userCount={4} />
+            <AdminOverviewTab onNavigateTab={setActiveTab} />
           )}
           {activeTab === 'exams' && <AdminExamsTab />}
           {activeTab === 'users' && <AdminUsersTab />}

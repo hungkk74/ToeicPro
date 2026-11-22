@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -94,6 +95,21 @@ public final class SecurityUtils {
      */
     public static boolean hasCurrentUserThisAuthority(String authority) {
         return hasCurrentUserAnyOfAuthorities(authority);
+    }
+
+    /**
+     * Allows admins and the resource owner; throws {@link AccessDeniedException} otherwise.
+     */
+    public static void checkOwnershipOrAdmin(String ownerId, String errorMessage) {
+        if (hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
+            return;
+        }
+        String currentUser = getCurrentUserLogin().orElseThrow(() ->
+            new AccessDeniedException("Yêu cầu đăng nhập để truy cập tài nguyên bài thi này!")
+        );
+        if (!currentUser.equals(ownerId)) {
+            throw new AccessDeniedException(errorMessage);
+        }
     }
 
     private static Stream<String> getAuthorities(Authentication authentication) {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { useSearchParams, usePathname } from 'next/navigation';
 import { HelpCircle, Search } from 'lucide-react';
 import { ExamItem, FilterState } from '@/types/examList';
 
@@ -36,7 +36,6 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
       userScore: undefined,
     }))
   );
-  const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
@@ -51,7 +50,16 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
     };
   });
 
-  // Đồng bộ FilterState lên URL params (Debounced bởi next/navigation mặc định cho router.replace)
+  const [searchInput, setSearchInput] = useState(filterState.searchQuery);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilterState((prev) => (prev.searchQuery === searchInput ? prev : { ...prev, searchQuery: searchInput }));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Filtering is client-side, so sync the URL without an RSC navigation (Next >= 14.1 keeps useSearchParams in sync).
   useEffect(() => {
     const params = new URLSearchParams();
 
@@ -70,12 +78,10 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
     const currentQuery = searchParams.toString();
     const newQuery = params.toString();
 
-    // Chỉ thực hiện replace khi query params thực sự có sự thay đổi, tránh navigation loop
     if (newQuery !== currentQuery) {
-      const newUrl = newQuery ? `${pathname}?${newQuery}` : pathname;
-      router.replace(newUrl, { scroll: false });
+      window.history.replaceState(null, '', newQuery ? `${pathname}?${newQuery}` : pathname);
     }
-  }, [filterState, pathname, router, searchParams]);
+  }, [filterState, pathname, searchParams]);
 
   // Tải trạng thái và tiến độ bài thi chuẩn xác theo từng tài khoản đăng nhập
   useEffect(() => {
@@ -238,6 +244,7 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
   };
 
   const handleResetFilters = () => {
+    setSearchInput('');
     setFilterState(DEFAULT_FILTER_STATE);
   };
 
@@ -296,19 +303,19 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
           </p>
         </div>
 
-        {/* Thanh tìm kiếm bên phải */}
-        <div className="w-full md:w-80 shrink-0">
-          <div className="relative">
+        {exams.length > 0 && (
+          <div className="relative w-full md:w-80 shrink-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
-              type="text"
+              type="search"
+              aria-label="Tìm kiếm đề thi"
               placeholder="Tìm kiếm đề thi (VD: ETS 2026, Test 1)..."
-              value={filterState.searchQuery}
-              onChange={(e) => handleFilterChange({ searchQuery: e.target.value })}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors shadow-2xs"
             />
           </div>
-        </div>
+        )}
       </div>
 
       {exams.length === 0 ? (
