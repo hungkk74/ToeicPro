@@ -77,7 +77,7 @@ public class ExamScoringEngine {
             UserAnswer ua = new UserAnswer()
                 .examAttempt(attempt)
                 .question(q)
-                .selectedOption(hasAnswer && ans != null ? ans.selectedOption() : null)
+                .selectedOption(hasAnswer ? ans.selectedOption() : null)
                 .isCorrect(isCorrect)
                 .timeSpentSeconds(ans != null && ans.timeSpentSeconds() != null ? ans.timeSpentSeconds() : 0);
             userAnswers.add(ua);

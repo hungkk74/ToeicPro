@@ -1,4 +1,5 @@
 @import './admin.css';
+@import './mascot.css';
 
 @tailwind base;
 @tailwind components;

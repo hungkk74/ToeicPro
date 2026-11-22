@@ -13,6 +13,13 @@ export function getBaseApiUrl(): string {
   return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 }
 
+/**
+ * Options for public lists rendered by server pages: cached 60s on the server (ISR, matching `revalidate = 60`),
+ * always fresh in the browser (admin screens reload the same lists after edits).
+ */
+export const PUBLIC_LIST_CACHE: RequestInit =
+  typeof window === 'undefined' ? { cache: undefined, next: { revalidate: 60 } } : {};
+
 export function getKeycloakUrl(): string {
   return process.env.NEXT_PUBLIC_KEYCLOAK_URL || 'http://localhost:9080';
 }

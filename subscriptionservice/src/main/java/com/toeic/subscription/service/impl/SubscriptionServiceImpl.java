@@ -105,41 +105,6 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    public void activateSubscription(Long userSubscriptionId, String gatewayTransId) {
-        LOG.debug("Request to activate Subscription : {}, gatewayTransId : {}", userSubscriptionId, gatewayTransId);
-        if (userSubscriptionId == null) {
-            LOG.warn("Subscription id is null, skipping activation");
-            return;
-        }
-        if (gatewayTransId != null && !gatewayTransId.isBlank() && paymentTransactionRepository.existsByOrderCode(gatewayTransId)) {
-            LOG.warn("Transaction with orderCode {} already processed, skipping duplicate activation (Idempotency Guard)", gatewayTransId);
-            return;
-        }
-        subscriptionRepository
-            .findOneWithToOneRelationships(userSubscriptionId)
-            .ifPresentOrElse(
-                subscription -> {
-                    subscription.setStatus(SubscriptionStatus.ACTIVE);
-                    Instant now = Instant.now();
-                    if (subscription.getStartsAt() == null) {
-                        subscription.setStartsAt(now);
-                    }
-                    int durationDays = 30;
-                    if (subscription.getPlan() != null && subscription.getPlan().getDurationDays() != null) {
-                        durationDays = subscription.getPlan().getDurationDays();
-                    }
-                    Instant baseTime = (subscription.getExpiresAt() != null && subscription.getExpiresAt().isAfter(now))
-                        ? subscription.getExpiresAt()
-                        : now;
-                    subscription.setExpiresAt(baseTime.plus(durationDays, ChronoUnit.DAYS));
-                    subscriptionRepository.save(subscription);
-                    LOG.info("Subscription {} activated successfully for user {}", subscription.getId(), subscription.getUserId());
-                },
-                () -> LOG.warn("Subscription not found for id: {}", userSubscriptionId)
-            );
-    }
-
-    @Override
     public void processPaymentCompleted(PaymentCompletedEvent event) {
         if (event == null || event.orderCode() == null || event.orderCode().isBlank()) {
             LOG.warn("PaymentCompletedEvent or orderCode is null, skipping");

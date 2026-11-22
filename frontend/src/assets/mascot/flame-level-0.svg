@@ -1,0 +1,21 @@
+<svg width="120" height="170" viewBox="0 0 120 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="flame/level-0">
+<g id="smoke">
+<path d="M60 36C50 28 70 20 60 12" stroke-width="4" stroke-linecap="round" stroke="#CBD5E1"/>
+<path d="M72 44C66 38 78 32 72 26" stroke-width="3" stroke-linecap="round" stroke="#E2E8F0"/>
+</g>
+<g id="flame-outer">
+<path d="M60 20C64 44 92 58 98 96C104 134 84 160 60 160C36 160 16 136 22 100C25 80 36 70 40 54C46 66 50 72 54 74C52 54 54 36 60 20Z" fill="#CBD5E1" stroke-width="4" stroke-linejoin="round" stroke="#94A3B8"/>
+</g>
+<g id="flame-mid">
+<path d="M62 54C66 74 84 86 86 112C88 138 76 152 60 152C44 152 32 140 34 118C35 104 44 96 46 84C50 94 54 98 58 100C57 84 58 68 62 54Z" fill="#E2E8F0"/>
+</g>
+<g id="flame-core">
+<path d="M60 94C67 109 78 118 78 133C78 146 70 152 60 152C50 152 42 146 42 133C42 119 53 110 60 94Z" fill="#F8FAFC"/>
+</g>
+<g id="face">
+<path d="M50 126C52.6667 128 55.3333 128 58 126" stroke-width="2.5" stroke-linecap="round" stroke="#475569"/>
+<path d="M62 126C64.6667 128 67.3333 128 70 126" stroke-width="2.5" stroke-linecap="round" stroke="#475569"/>
+</g>
+</g>
+</svg>

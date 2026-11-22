@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { ExamResultDTO, ExamReviewDTO, QuestionReviewDTO } from '@/types/backend';
 import { fetchExamReviewFromBackend } from '@/services/examService';
-import { getCefrBadge, formatTimeSpent } from './score-report/scoreReportUtils';
+import { getCefrBadge, formatTimeSpent, getMaxTotalScore } from './score-report/scoreReportUtils';
 import { ScoreSummaryTab } from './score-report/ScoreSummaryTab';
 import { ScorePartsTab } from './score-report/ScorePartsTab';
 import { ScoreQuestionsTab } from './score-report/ScoreQuestionsTab';
@@ -123,7 +123,7 @@ export default function ScoreReportModal({
 
   const hasListening = hasListeningQuestions || examResult.listeningScore !== undefined;
   const hasReading = hasReadingQuestions || examResult.readingScore !== undefined;
-  const maxTotalScore = (hasListening && hasReading && resolvedTotal >= 100) || resolvedTotal >= 150 ? 990 : 495;
+  const maxTotalScore = getMaxTotalScore(hasListening, hasReading, resolvedTotal);
   const cefr = getCefrBadge(examResult.totalScore, maxTotalScore);
 
   const allReviewQuestions: QuestionReviewDTO[] = reviewData?.questions || [];

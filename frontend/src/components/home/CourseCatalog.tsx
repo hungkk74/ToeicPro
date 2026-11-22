@@ -37,37 +37,39 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
   return (
     <section id="courses" className="space-y-6">
       {/* Header section */}
-      <div className="pb-3 border-b border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-2">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="adm-font-mono text-[11px] font-semibold text-blue-600 tracking-wider uppercase">
+          <div className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1.5">
             Chương Trình Đào Tạo
           </div>
-          <h2 className="adm-font-serif text-2xl sm:text-3xl text-slate-900 font-bold leading-snug tracking-tight mt-0.5">
+          <h2 className="text-2xl sm:text-3xl text-slate-900 font-bold tracking-tight">
             Khóa Học TOEIC Trọng Tâm
           </h2>
-          <p className="text-slate-600 text-xs sm:text-sm mt-1">
+          <p className="text-slate-600 text-sm mt-2 max-w-xl">
             Lộ trình bài giảng video chuyên sâu, bài tập thực hành theo từng dạng câu hỏi và ngân hàng đề thi.
           </p>
+        </div>
+
+        {/* Search Bar */}
+        <div className="w-full md:w-80 shrink-0">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Tìm kiếm khóa học..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors shadow-2xs"
+            />
+          </div>
         </div>
       </div>
 
       {/* Filter Box */}
-      <div className="relative z-20 bg-white rounded-[4px] p-4 sm:p-5 border border-slate-200 space-y-4 shadow-xs">
-        {/* Search Bar */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Tìm kiếm khóa học..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-[4px] pl-9 pr-4 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors"
-          />
-        </div>
-
+      <div className="relative z-20 bg-white rounded-lg p-4 sm:p-5 border border-slate-200 space-y-4 shadow-2xs">
         {/* Top Row: Segmented Control Tabs + Counter */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="inline-flex p-1 bg-slate-100 rounded-[4px] flex-wrap gap-1 border border-slate-200">
+          <div className="inline-flex p-1 bg-slate-100 rounded-lg flex-wrap gap-1 border border-slate-200">
             {CATEGORY_TABS.map((tab) => {
               const isActive = activeCategory === tab.key;
               return (
@@ -75,9 +77,9 @@ export default function CourseCatalog({ courses }: CourseCatalogProps) {
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveCategory(tab.key)}
-                  className={`px-3 py-1.5 rounded-[3px] text-xs transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs sm:text-sm transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-blue-600 text-white font-semibold shadow-xs'
+                      ? 'bg-blue-600 text-white font-medium shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 font-medium'
                   }`}
                 >

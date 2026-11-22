@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { getStoredToken } from '@/lib/api-client';
-import { Search, RefreshCw, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Search, RefreshCw } from 'lucide-react';
+import AdminNotice, { Notice } from './AdminNotice';
 
 interface KeycloakUserItem {
   id: string;
@@ -22,7 +23,7 @@ export default function AdminUsersTab() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<Notice | null>(null);
 
   const fetchUsers = async () => {
     setIsLoading(true);
@@ -108,154 +109,95 @@ export default function AdminUsersTab() {
 
   return (
     <div className="adm-root">
-      {/* Editorial Header */}
       <header className="adm-header">
-        <div>
-          <div className="adm-eyebrow">IDENTITY &amp; ACCESS MANAGEMENT</div>
-          <h1 className="adm-h1">Quản lý học viên &amp; Phân quyền</h1>
-        </div>
+        <h1 className="adm-h1">Tài khoản</h1>
         <div className="adm-stats">
           <div>
             <div className="adm-stat-num">{isLoading ? '—' : users.length}</div>
-            <div className="adm-stat-label">tổng tài khoản</div>
+            <div className="adm-stat-label">tài khoản</div>
           </div>
           <div>
             <div className="adm-stat-num">{isLoading ? '—' : adminCount}</div>
             <div className="adm-stat-label">quản trị viên</div>
           </div>
-          <div>
-            <div className="adm-stat-num">jhipster</div>
-            <div className="adm-stat-label">realm keycloak</div>
-          </div>
         </div>
       </header>
 
-      {/* Toolbar / Search & Actions */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-6 border-b border-[#D5D9D2]">
+      <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-3.5 h-3.5 text-[#5A6168] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
-            type="text"
+            type="search"
+            aria-label="Lọc tài khoản"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Lọc theo username, họ tên hoặc email..."
-            className="adm-input pl-8 w-full"
+            className="adm-input pl-9 w-full"
           />
         </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={fetchUsers}
-            disabled={isLoading}
-            className="adm-btn"
-            title="Đồng bộ lại danh sách từ Keycloak"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Làm mới dữ liệu</span>
-          </button>
-        </div>
+        <button type="button" onClick={fetchUsers} disabled={isLoading} className="adm-btn" title="Tải lại danh sách từ Keycloak">
+          <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          <span>Tải lại</span>
+        </button>
       </div>
 
-      {/* Feedback banner */}
-      {message && (
-        <div
-          className={`mt-4 p-3 border flex items-center gap-2 text-xs adm-font-mono ${
-            message.type === 'success'
-              ? 'bg-[#E6F4F1] border-[#0F6B5C] text-[#0F6B5C]'
-              : 'bg-[#F7E8E8] border-[#9E2A2B] text-[#9E2A2B]'
-          }`}
-        >
-          {message.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 shrink-0" />
-          )}
-          <span className="font-medium">{message.text}</span>
-        </div>
-      )}
+      {message && <AdminNotice notice={message} onDismiss={() => setMessage(null)} />}
 
-      {/* Section: User Registry */}
-      <section className="adm-section mt-8">
+      <section className="adm-section">
         <div className="adm-section-head">
-          <h2 className="adm-h2">Danh sách tài khoản Keycloak IAM</h2>
-          <span className="adm-count">
-            {filteredUsers.length} tài khoản hiển thị
-          </span>
+          <h2 className="adm-h2">Danh sách tài khoản</h2>
+          <span className="adm-count">{filteredUsers.length} tài khoản</span>
         </div>
 
         {isLoading ? (
-          <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-[#5A6168] adm-font-mono">
-            <Loader2 className="w-5 h-5 animate-spin text-[#14171A]" />
-            <span>Đang nạp danh sách tài khoản từ Keycloak Master (:9080)...</span>
-          </div>
+          <p className="adm-empty">Đang tải danh sách tài khoản từ Keycloak...</p>
+        ) : users.length === 0 ? (
+          <p className="adm-empty">Chưa tải được tài khoản nào. Xem thông báo lỗi phía trên, rồi bấm “Tải lại”.</p>
         ) : filteredUsers.length === 0 ? (
-          <div className="py-12 text-center text-xs text-[#5A6168] adm-font-mono">
-            Không tìm thấy tài khoản phù hợp với từ khóa tìm kiếm.
-          </div>
+          <p className="adm-empty">Không có tài khoản nào khớp “{searchQuery}”.</p>
         ) : (
           filteredUsers.map((u) => {
             const isUpdating = updatingUserId === u.id;
             const initial = (u.firstName?.[0] || u.username[0] || 'U').toUpperCase();
             return (
-              <div
-                key={u.id}
-                className="adm-row"
-                style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr) 140px 100px 160px' }}
-              >
-                <div className="flex items-center gap-3">
+              <div key={u.id} className="adm-row" style={{ gridTemplateColumns: 'minmax(0, 2.5fr) minmax(0, 2fr) 120px 100px 150px' }}>
+                <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`w-7 h-7 flex items-center justify-center adm-font-mono text-xs font-semibold shrink-0 ${
-                      u.isAdmin
-                        ? 'bg-[#14171A] text-[#FFFFFF]'
-                        : 'bg-[#EAECE6] text-[#14171A] border border-[#D5D9D2]'
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold shrink-0 ${
+                      u.isAdmin ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
                     }`}
                   >
                     {initial}
                   </div>
-                  <div>
-                    <div className="adm-name">{u.username}</div>
-                    <div className="adm-desc">{u.fullName || 'Học viên'}</div>
+                  <div className="min-w-0">
+                    <div className="adm-name truncate">{u.username}</div>
+                    {u.fullName && <div className="adm-desc truncate">{u.fullName}</div>}
                   </div>
                 </div>
 
-                <div className="adm-font-mono text-xs text-[#3B4248] truncate">
-                  {u.email || '—'}
-                </div>
+                <div className="adm-meta truncate">{u.email || '—'}</div>
 
                 <div>
-                  {u.isAdmin ? (
-                    <span className="adm-badge adm-badge-admin">ROLE_ADMIN</span>
-                  ) : (
-                    <span className="adm-badge">ROLE_USER</span>
-                  )}
+                  <span className={`adm-badge${u.isAdmin ? ' adm-badge-admin' : ''}`}>{u.isAdmin ? 'Quản trị viên' : 'Học viên'}</span>
                 </div>
 
-                <div className="adm-status">
-                  <span className="adm-dot" />
-                  {u.enabled ? 'Kích hoạt' : 'Khóa'}
-                </div>
+                <span className={`adm-status${u.enabled ? '' : ' danger'}`}>
+                  <span className="adm-dot" aria-hidden="true" />
+                  {u.enabled ? 'Hoạt động' : 'Đã khoá'}
+                </span>
 
                 <div className="text-right">
                   {isUpdating ? (
-                    <span className="adm-font-mono text-xs text-[#5A6168]">Đang lưu...</span>
+                    <span className="text-sm text-slate-500">Đang lưu...</span>
                   ) : u.username === 'admin' ? (
-                    <span className="adm-font-mono text-[11px] text-[#5A6168]">Root Admin</span>
-                  ) : u.isAdmin ? (
-                    <button
-                      type="button"
-                      onClick={() => handleToggleAdmin(u)}
-                      className="adm-font-mono text-xs text-[#9E2A2B] hover:underline cursor-pointer"
-                    >
-                      Hạ quyền Admin
-                    </button>
+                    <span className="text-sm text-slate-400">Tài khoản gốc</span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleToggleAdmin(u)}
-                      className="adm-lnk"
+                      className={`adm-lnk${u.isAdmin ? ' adm-lnk-danger' : ''}`}
                     >
-                      Cấp quyền Admin →
+                      {u.isAdmin ? 'Gỡ quyền Admin' : 'Cấp quyền Admin'}
                     </button>
                   )}
                 </div>

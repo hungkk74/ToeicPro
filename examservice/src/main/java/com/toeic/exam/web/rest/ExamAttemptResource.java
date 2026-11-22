@@ -2,6 +2,7 @@ package com.toeic.exam.web.rest;
 
 import com.toeic.exam.repository.ExamAttemptRepository;
 import com.toeic.exam.service.ExamAttemptService;
+import com.toeic.exam.service.ExamReviewService;
 import com.toeic.exam.service.dto.ExamAttemptDTO;
 import com.toeic.exam.service.dto.ExamAttemptHistoryDTO;
 import com.toeic.exam.service.dto.ExamResultDTO;
@@ -49,9 +50,16 @@ public class ExamAttemptResource {
 
     private final ExamAttemptRepository examAttemptRepository;
 
-    public ExamAttemptResource(ExamAttemptService examAttemptService, ExamAttemptRepository examAttemptRepository) {
+    private final ExamReviewService examReviewService;
+
+    public ExamAttemptResource(
+        ExamAttemptService examAttemptService,
+        ExamAttemptRepository examAttemptRepository,
+        ExamReviewService examReviewService
+    ) {
         this.examAttemptService = examAttemptService;
         this.examAttemptRepository = examAttemptRepository;
+        this.examReviewService = examReviewService;
     }
 
     /**
@@ -217,7 +225,7 @@ public class ExamAttemptResource {
     @GetMapping("/{id}/review")
     public ResponseEntity<ExamReviewDTO> getExamReview(@PathVariable Long id) {
         LOG.debug("REST request to get review for ExamAttempt : {}", id);
-        ExamReviewDTO result = examAttemptService.getExamReview(id);
+        ExamReviewDTO result = examReviewService.getExamReview(id);
         return ResponseEntity.ok(result);
     }
 

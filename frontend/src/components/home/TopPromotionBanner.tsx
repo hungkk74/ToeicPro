@@ -19,10 +19,10 @@ export default function TopPromotionBanner({ onExploreClick }: TopPromotionBanne
   };
 
   return (
-    <div className="bg-blue-50 border border-blue-200 rounded-[4px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+    <div className="bg-blue-50/80 border border-blue-200/80 rounded-lg px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       {/* Left Message */}
       <div className="text-xs sm:text-sm leading-relaxed">
-        <span className="adm-font-serif font-bold text-blue-900 mr-2 text-sm">
+        <span className="font-bold text-blue-900 mr-2 text-sm">
           Mục tiêu 750+ TOEIC?
         </span>
         <span className="text-slate-600">
@@ -35,7 +35,7 @@ export default function TopPromotionBanner({ onExploreClick }: TopPromotionBanne
         <button
           type="button"
           onClick={handleClick}
-          className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 text-xs py-1.5 px-3.5 rounded-[4px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="bg-blue-600 hover:bg-blue-700 text-white text-xs py-2 px-4 rounded-lg font-medium flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
         >
           <span>Khóa học trọng tâm</span>
           <ArrowRight className="w-3.5 h-3.5" />

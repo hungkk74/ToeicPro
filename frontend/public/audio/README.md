@@ -10,7 +10,7 @@ Next.js sẽ phục vụ file này tại đường dẫn:
 `/audio/<tên-file>.mp3`
 
 Ví dụ cấu hình vào MySQL:
-```sql
+```sqlgit
 -- Cho toàn bài thi:
 UPDATE examservice.exam 
 SET audio_full_url = '/audio/ets2023_test1_full.mp3' 

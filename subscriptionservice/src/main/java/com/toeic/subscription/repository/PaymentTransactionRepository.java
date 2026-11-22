@@ -11,7 +11,5 @@ import org.springframework.stereotype.Repository;
 @SuppressWarnings("unused")
 @Repository
 public interface PaymentTransactionRepository extends JpaRepository<PaymentTransaction, Long> {
-    boolean existsByOrderCode(String orderCode);
-
     Optional<PaymentTransaction> findByOrderCode(String orderCode);
 }

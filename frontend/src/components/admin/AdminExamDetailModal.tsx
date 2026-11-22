@@ -1,80 +1,72 @@
 'use client';
 
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
-import { ExamAdminItem } from '@/constants/mockAdminExams';
+import { ExamDTO } from '@/types/backend';
 
 interface AdminExamDetailModalProps {
-  exam: ExamAdminItem;
+  exam: ExamDTO;
   onClose: () => void;
 }
 
 export function AdminExamDetailModal({ exam, onClose }: AdminExamDetailModalProps) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const parts = [...(exam.parts ?? [])].sort((a, b) => a.partNumber - b.partNumber);
+
   return (
-    <div
-      className="fixed inset-0 z-50 bg-[#14171A]/60 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-white max-w-lg w-full border-2 border-[#14171A] p-6 space-y-5 shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="exam-structure-title"
+        className="bg-white max-w-lg w-full rounded-xl border border-slate-200 shadow-xl p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="flex items-start justify-between border-b-2 border-[#14171A] pb-4">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <div className="adm-eyebrow">CẤU TRÚC ĐỀ THI KHẢO THÍ</div>
-            <h3 className="adm-font-serif text-[18px] font-bold text-[#14171A] leading-snug">
+            <h3 id="exam-structure-title" className="text-lg font-bold text-slate-900 leading-snug">
               {exam.title}
             </h3>
-            <p className="adm-font-mono text-xs text-[#5A6168] mt-1">
-              {exam.totalQuestions} câu hỏi · {exam.durationMinutes} phút · Định dạng ETS
+            <p className="mt-1 text-sm text-slate-500 tabular-nums">
+              {exam.totalQuestions} câu · {exam.durationMinutes} phút
             </p>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#5A6168] hover:text-[#14171A] hover:bg-[#EAECE6] transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
             aria-label="Đóng"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Breakdown of 7 standard parts */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs adm-font-mono text-[#5A6168]">
-            <span>PHẦN THI (PART)</span>
-            <span>SỐ LƯỢNG CÂU</span>
-          </div>
-
-          <div className="border-t border-[#D5D9D2] divide-y divide-[#D5D9D2]">
-            {exam.partsDetail.map((p) => (
-              <div
-                key={p.part}
-                className="flex items-center justify-between py-2.5 text-xs"
-              >
-                <div>
-                  <span className="adm-font-mono font-semibold text-[#14171A] mr-2">
-                    Part {p.part}
-                  </span>
-                  <span className="text-[#3B4248] font-medium">{p.name}</span>
-                </div>
-                <span className="adm-font-mono text-xs font-semibold text-[#14171A]">
-                  {p.questions} câu
+        {parts.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-500">
+            Danh sách không kèm cấu trúc Part. Mở “Thi thử” để xem đầy đủ nội dung đề.
+          </p>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {parts.map((p) => (
+              <li key={p.id} className="flex items-center justify-between py-2.5 text-sm">
+                <span>
+                  <span className="font-semibold text-slate-900 mr-2">Part {p.partNumber}</span>
+                  <span className="text-slate-600">{p.name}</span>
                 </span>
-              </div>
+                <span className="font-medium text-slate-900 tabular-nums">{p.totalQuestions} câu</span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        )}
 
-        {/* Modal Footer */}
-        <div className="pt-2 border-t border-[#D5D9D2] flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="adm-btn adm-btn-primary"
-          >
-            Đóng cửa sổ
+        <div className="pt-4 border-t border-slate-200 flex justify-end">
+          <button type="button" onClick={onClose} className="adm-btn">
+            Đóng
           </button>
         </div>
       </div>

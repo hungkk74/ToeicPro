@@ -9,7 +9,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="bg-slate-50 font-body-default text-slate-800 antialiased min-h-screen flex flex-col">
       <Navbar />
-      <main className="w-full pt-28 pb-16 flex-1">
+      <main className="w-full py-16 flex-1">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 bg-white p-8 sm:p-12 rounded-2xl shadow-sm border border-slate-200">
           <h1 className="text-3xl font-extrabold text-slate-900 mb-8">Chính Sách Bảo Mật Thông Tin</h1>
           

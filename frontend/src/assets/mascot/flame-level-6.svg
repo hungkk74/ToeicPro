@@ -1,0 +1,36 @@
+<svg width="136" height="184" viewBox="0 0 136 184" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="flame/level-6" filter="url(#filter0_d_2_128)">
+<g id="flame-outer">
+<path d="M68.0001 22.0001C72.0001 46.0001 100 60.0001 106 98.0001C112 136 92.0001 162 68.0001 162C44.0001 162 24.0001 138 30.0001 102C33.0001 82.0001 44.0001 72.0001 48.0001 56.0001C54.0001 68.0001 58.0001 74.0001 62.0001 76.0001C60.0001 56.0001 62.0001 38.0001 68.0001 22.0001Z" fill="#2563EB" stroke-width="4" stroke-linejoin="round" stroke="#1E40AF"/>
+</g>
+<g id="flame-mid">
+<path d="M70.0001 56.0001C74.0001 76.0001 92.0001 88.0001 94.0001 114C96.0001 140 84.0001 154 68.0001 154C52.0001 154 40.0001 142 42.0001 120C43.0001 106 52.0001 98.0001 54.0001 86.0001C58.0001 96.0001 62.0001 100 66.0001 102C65.0001 86.0001 66.0001 70.0001 70.0001 56.0001Z" fill="#60A5FA"/>
+</g>
+<g id="flame-core">
+<path d="M68 96.0001C75 111 86 120 86 135C86 148 78 154 68 154C58 154 50 148 50 135C50 121 61 112 68 96.0001Z" fill="#EFF6FF"/>
+</g>
+<g id="face">
+<path d="M61 130.5C62.933 130.5 64.5 128.933 64.5 127C64.5 125.067 62.933 123.5 61 123.5C59.067 123.5 57.5 125.067 57.5 127C57.5 128.933 59.067 130.5 61 130.5Z" fill="#1E293B"/>
+<path d="M75 130.5C76.933 130.5 78.5 128.933 78.5 127C78.5 125.067 76.933 123.5 75 123.5C73.067 123.5 71.5 125.067 71.5 127C71.5 128.933 73.067 130.5 75 130.5Z" fill="#1E293B"/>
+<path d="M62.2 127C62.8627 127 63.4 126.463 63.4 125.8C63.4 125.137 62.8627 124.6 62.2 124.6C61.5373 124.6 61 125.137 61 125.8C61 126.463 61.5373 127 62.2 127Z" fill="white"/>
+<path d="M76.2 127C76.8627 127 77.4 126.463 77.4 125.8C77.4 125.137 76.8627 124.6 76.2 124.6C75.5373 124.6 75 125.137 75 125.8C75 126.463 75.5373 127 76.2 127Z" fill="white"/>
+<path d="M64 134C66.6667 136.667 69.3333 136.667 72 134" stroke-width="2.2" stroke-linecap="round" stroke="#1E293B"/>
+</g>
+<g id="sparks">
+<path id="spark-0" d="M26 36.0001L27.6 40.4001L32 42.0001L27.6 43.6001L26 48.0001L24.4 43.6001L20 42.0001L24.4 40.4001L26 36.0001Z" fill="#2563EB"/>
+<path id="spark-1" d="M110 30.0001L111.6 34.4001L116 36.0001L111.6 37.6001L110 42.0001L108.4 37.6001L104 36.0001L108.4 34.4001L110 30.0001Z" fill="#60A5FA"/>
+<path id="spark-2" d="M104 68.0001L105.6 72.4001L110 74.0001L105.6 75.6001L104 80.0001L102.4 75.6001L98 74.0001L102.4 72.4001L104 68.0001Z" fill="#2563EB"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_2_128" x="-12" y="-17.9999" width="160" height="210" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="10"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.145098 0 0 0 0 0.388235 0 0 0 0 0.921569 0 0 0 0.55 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_2_128"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_2_128" result="shape"/>
+</filter>
+</defs>
+</svg>

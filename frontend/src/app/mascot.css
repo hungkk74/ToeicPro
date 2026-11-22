@@ -1,0 +1,181 @@
+/* Owl mascot and streak flames. Selectors target layer ids exported from Figma in src/assets/mascot/.
+   Performance: CSS animations on SVG children run on the main thread every frame, so nothing continuous lives there.
+   Owl breathing animates the HTML wrapper (GPU-composited); the flame is posed by a low-rate ticker in StreakFlame.tsx.
+   Only short, occasional owl actions animate SVG layers. */
+
+.owl-mascot {
+  display: block;
+  transform-origin: 50% 100%;
+  animation: owl-breathe 3s ease-in-out infinite;
+}
+.owl-mascot > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 96%;
+}
+.owl-mascot g {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.owl-mascot #wing-left {
+  transform-origin: 85% 8%;
+}
+/* Pivot on the wing that holds it (≈ the grip at 206,160 inside the pencil's box). */
+.owl-mascot #pencil {
+  transform-origin: 30% 76%;
+}
+.owl-mascot[data-blink='single'] :is(#eye-left, #eye-right) {
+  animation: owl-blink 220ms ease-in-out;
+}
+.owl-mascot[data-blink='double'] :is(#eye-left, #eye-right) {
+  animation: owl-blink-double 520ms ease-in-out;
+}
+.owl-mascot[data-action='wave'] #wing-left {
+  animation: owl-wave 1100ms ease-in-out;
+}
+.owl-mascot[data-action='twirl'] #pencil {
+  animation: owl-twirl 1100ms ease-in-out;
+}
+.owl-mascot[data-action='glance'] :is(#pupil-left, #pupil-right) {
+  animation: owl-glance 1600ms ease-in-out;
+}
+.owl-mascot[data-action='look'] > svg {
+  animation: owl-look-tilt 1800ms ease-in-out;
+}
+.owl-mascot[data-action='look'] :is(#eye-left, #eye-right, #beak, #cheeks) {
+  animation: owl-look-face 1800ms ease-in-out;
+}
+.owl-mascot[data-action='look'] :is(#pupil-left, #pupil-right) {
+  animation: owl-look-pupils 1800ms ease-in-out;
+}
+.owl-mascot[data-active] {
+  animation: owl-breathe 3s ease-in-out infinite, owl-hop 380ms ease-out;
+}
+/* !important: the per-layer rules above use id selectors and the `animation` shorthand, which would reset play-state. */
+.owl-mascot[data-paused],
+.owl-mascot[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+/* Scaling from the feet keeps them grounded; 3% of the ~200px owl lifts the head about 6px. */
+@keyframes owl-breathe {
+  50% { scale: 1.01 1.03; }
+}
+@keyframes owl-blink {
+  50% { scale: 1 0.08; }
+}
+@keyframes owl-blink-double {
+  20%, 70% { scale: 1 0.08; }
+  45% { scale: 1 1; }
+}
+@keyframes owl-wave {
+  20%, 60% { rotate: 34deg; }
+  40%, 80% { rotate: 10deg; }
+}
+@keyframes owl-twirl {
+  10% { rotate: -16deg; }
+  22% { rotate: 14deg; }
+  34% { rotate: -14deg; }
+  46% { rotate: 12deg; }
+  58% { rotate: -9deg; }
+  70% { rotate: 6deg; }
+  85% { rotate: -2deg; }
+}
+/* Pupil offsets stay inside the eye: eye radius 30, pupil radius 15 (SVG user units). */
+@keyframes owl-glance {
+  15%, 42% { translate: -8px 1px; }
+  58%, 85% { translate: 8px 1px; }
+}
+@keyframes owl-look-tilt {
+  20%, 40% { rotate: -7deg; }
+  60%, 80% { rotate: 7deg; }
+}
+@keyframes owl-look-face {
+  20%, 40% { translate: -6px 0; }
+  60%, 80% { translate: 6px 0; }
+}
+@keyframes owl-look-pupils {
+  20%, 40% { translate: -5px 0; }
+  60%, 80% { translate: 5px 0; }
+}
+@keyframes owl-hop {
+  35% { translate: 0 -16px; }
+  65% { translate: 0 2px; }
+}
+
+.owl-bubble {
+  transform-origin: top center;
+  animation: owl-bubble-in 180ms ease-out 120ms both;
+}
+@media (min-width: 640px) {
+  .owl-bubble {
+    transform-origin: left center;
+  }
+}
+@keyframes owl-bubble-in {
+  from { opacity: 0; scale: 0.94; }
+}
+
+.streak-flame {
+  display: block;
+}
+.streak-flame > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 90%;
+  transition: opacity 300ms ease;
+}
+/* Flicker, sparks, smoke and halo are posed by the ticker in StreakFlame.tsx; CSS only sets their pivots. */
+.streak-flame g,
+.streak-flame path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.streak-flame :is(#flame-outer, #flame-mid, #flame-core) {
+  transform-origin: 50% 100%;
+}
+.streak-flame[data-dimmed] > svg {
+  opacity: 0.45;
+}
+.streak-flame[data-flare] > svg {
+  animation: flame-flare 700ms ease-out;
+}
+.achievement-slide[data-inactive] * {
+  animation-play-state: paused !important;
+}
+
+.achievement-slide-in,
+.hero-achievements-in {
+  animation: achievement-slide-in 200ms ease-out both;
+}
+@keyframes achievement-slide-in {
+  from { opacity: 0; translate: 6px 0; }
+}
+
+@keyframes flame-flare {
+  35% { scale: 1.16; filter: brightness(1.12); }
+  65% { scale: 0.98; }
+}
+
+.streak-toast {
+  animation: streak-toast-in 200ms ease-out both;
+}
+@keyframes streak-toast-in {
+  from { opacity: 0; translate: 0 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owl-mascot,
+  .owl-mascot *,
+  .owl-bubble,
+  .streak-flame *,
+  .streak-toast,
+  .achievement-slide-in,
+  .hero-achievements-in {
+    animation: none !important;
+  }
+}

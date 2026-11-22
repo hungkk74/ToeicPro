@@ -9,7 +9,6 @@ import com.toeic.exam.repository.ExamRepository;
 import com.toeic.exam.repository.QuestionRepository;
 import com.toeic.exam.repository.UserAnswerBatchRepository;
 import com.toeic.exam.repository.UserAnswerRepository;
-import com.toeic.exam.security.AuthoritiesConstants;
 import com.toeic.exam.security.SecurityUtils;
 import com.toeic.exam.service.dto.ExamAttemptDTO;
 import com.toeic.exam.service.dto.ExamAttemptHistoryDTO;
@@ -17,11 +16,9 @@ import com.toeic.exam.service.dto.ExamResultDTO;
 import com.toeic.exam.service.dto.ExamSubmissionDTO;
 import com.toeic.exam.service.dto.QuestionAnswerSubmissionDTO;
 import com.toeic.exam.service.dto.StartExamAttemptDTO;
-import com.toeic.exam.service.dto.review.ExamReviewDTO;
 import com.toeic.exam.service.mapper.ExamAttemptMapper;
 import com.toeic.exam.service.util.ExamScoringEngine;
 import jakarta.persistence.EntityNotFoundException;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -50,7 +47,6 @@ public class ExamAttemptService {
     private final UserAnswerRepository userAnswerRepository;
     private final UserAnswerBatchRepository userAnswerBatchRepository;
     private final ExamScoringEngine examScoringEngine;
-    private final ExamReviewService examReviewService;
 
     public ExamAttemptService(
         ExamAttemptRepository examAttemptRepository,
@@ -59,8 +55,7 @@ public class ExamAttemptService {
         QuestionRepository questionRepository,
         UserAnswerRepository userAnswerRepository,
         UserAnswerBatchRepository userAnswerBatchRepository,
-        ExamScoringEngine examScoringEngine,
-        ExamReviewService examReviewService
+        ExamScoringEngine examScoringEngine
     ) {
         this.examAttemptRepository = examAttemptRepository;
         this.examAttemptMapper = examAttemptMapper;
@@ -69,7 +64,6 @@ public class ExamAttemptService {
         this.userAnswerRepository = userAnswerRepository;
         this.userAnswerBatchRepository = userAnswerBatchRepository;
         this.examScoringEngine = examScoringEngine;
-        this.examReviewService = examReviewService;
     }
 
     public ExamAttemptDTO save(StartExamAttemptDTO startDTO) {
@@ -91,17 +85,11 @@ public class ExamAttemptService {
         return examAttemptMapper.toDto(examAttempt);
     }
 
-    public ExamAttemptDTO save(ExamAttemptDTO dto) {
-        LOG.debug("Request to save ExamAttempt : {}", dto);
-        Long examId = dto.getExam() != null ? dto.getExam().getId() : null;
-        return save(new StartExamAttemptDTO(dto.getId(), examId));
-    }
-
     public ExamAttemptDTO update(ExamAttemptDTO examAttemptDTO) {
         LOG.debug("Request to update ExamAttempt : {}", examAttemptDTO);
         ExamAttempt existing = examAttemptRepository.findOneWithToOneRelationships(examAttemptDTO.getId())
             .orElseThrow(() -> new EntityNotFoundException("Attempt not found with id: " + examAttemptDTO.getId()));
-        checkOwnershipOrAdmin(existing.getUserId(), "Bạn không có quyền cập nhật bài thi này!");
+        SecurityUtils.checkOwnershipOrAdmin(existing.getUserId(), "Bạn không có quyền cập nhật bài thi này!");
         ExamAttempt examAttempt = examAttemptMapper.toEntity(examAttemptDTO);
         examAttempt = examAttemptRepository.save(examAttempt);
         return examAttemptMapper.toDto(examAttempt);
@@ -113,7 +101,7 @@ public class ExamAttemptService {
         return examAttemptRepository
             .findOneWithToOneRelationships(examAttemptDTO.getId())
             .map(existingExamAttempt -> {
-                checkOwnershipOrAdmin(existingExamAttempt.getUserId(), "Bạn không có quyền cập nhật bài thi này!");
+                SecurityUtils.checkOwnershipOrAdmin(existingExamAttempt.getUserId(), "Bạn không có quyền cập nhật bài thi này!");
                 examAttemptMapper.partialUpdate(existingExamAttempt, examAttemptDTO);
                 return existingExamAttempt;
             })
@@ -142,7 +130,7 @@ public class ExamAttemptService {
     public void delete(Long id) {
         LOG.debug("Request to delete ExamAttempt : {}", id);
         examAttemptRepository.findOneWithToOneRelationships(id).ifPresent(attempt -> {
-            checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền xóa bài thi này!");
+            SecurityUtils.checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền xóa bài thi này!");
             userAnswerRepository.deleteByExamAttemptId(id);
             examAttemptRepository.deleteById(id);
         });
@@ -158,7 +146,7 @@ public class ExamAttemptService {
         if (auth.getStatus() != AttemptStatus.IN_PROGRESS) {
             throw new IllegalStateException("Bài thi đã được nộp trước đó");
         }
-        checkOwnershipOrAdmin(auth.getUserId(), "Bạn không có quyền nộp bài thi này!");
+        SecurityUtils.checkOwnershipOrAdmin(auth.getUserId(), "Bạn không có quyền nộp bài thi này!");
 
         ExamAttempt attempt = examAttemptRepository.findOneForUpdate(attemptId)
             .orElseThrow(() -> new EntityNotFoundException("Attempt not found with id: " + attemptId));
@@ -199,11 +187,6 @@ public class ExamAttemptService {
     }
 
     @Transactional(readOnly = true)
-    public ExamReviewDTO getExamReview(Long attemptId) {
-        return examReviewService.getExamReview(attemptId);
-    }
-
-    @Transactional(readOnly = true)
     public Page<ExamAttemptHistoryDTO> getMyExamHistory(Pageable pageable) {
         String currentUserId = SecurityUtils.getCurrentUserLogin()
             .orElseThrow(() -> new AccessDeniedException("User not authenticated"));
@@ -217,7 +200,7 @@ public class ExamAttemptService {
             .orElseThrow(() -> new EntityNotFoundException("Attempt not found with id: " + attemptId));
 
         attempt.validateCanCancel();
-        checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền hủy bài thi này!");
+        SecurityUtils.checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền hủy bài thi này!");
 
         userAnswerRepository.deleteByExamAttemptId(attemptId);
         examAttemptRepository.deleteById(attemptId);
@@ -239,18 +222,5 @@ public class ExamAttemptService {
             attempt.getCompletedAt(),
             attempt.canViewAnswers()
         );
-    }
-
-    private void checkOwnershipOrAdmin(String attemptUserId, String errorMessage) {
-        if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            return;
-        }
-
-        String currentUser = SecurityUtils.getCurrentUserLogin()
-            .orElseThrow(() -> new AccessDeniedException("Yêu cầu đăng nhập để truy cập tài nguyên bài thi này!"));
-
-        if (attemptUserId == null || !attemptUserId.equals(currentUser)) {
-            throw new AccessDeniedException(errorMessage);
-        }
     }
 }

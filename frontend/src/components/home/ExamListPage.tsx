@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { HelpCircle } from 'lucide-react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { HelpCircle, Search } from 'lucide-react';
 import { ExamItem, FilterState } from '@/types/examList';
 
 import { getCurrentUser } from '@/services/authService';
@@ -26,6 +26,31 @@ const DEFAULT_FILTER_STATE: FilterState = {
   searchQuery: '',
 };
 
+function filtersFromSearch(search: string): FilterState {
+  const params = new URLSearchParams(search);
+  return {
+    category: (params.get('category') as FilterState['category']) || DEFAULT_FILTER_STATE.category,
+    source: params.get('source') || DEFAULT_FILTER_STATE.source,
+    targetScore: params.get('targetScore') || DEFAULT_FILTER_STATE.targetScore,
+    status: params.get('status') || DEFAULT_FILTER_STATE.status,
+    sortBy: (params.get('sortBy') as FilterState['sortBy']) || DEFAULT_FILTER_STATE.sortBy,
+    searchQuery: params.get('search') || DEFAULT_FILTER_STATE.searchQuery,
+  };
+}
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/**
+ * Reads the query string for ExamListPage. Kept in its own Suspense boundary: on the ISR prerender only this
+ * renderless reader bails out to the client, so the exam list itself stays in the server HTML.
+ * The layout effect applies the filters before paint, so a client-side navigation shows no unfiltered frame.
+ */
+function UrlQueryReader({ onQuery }: { onQuery: (query: string) => void }) {
+  const query = useSearchParams().toString();
+  useIsomorphicLayoutEffect(() => onQuery(query), [query, onQuery]);
+  return null;
+}
+
 export default function ExamListPage({ initialExams }: ExamListPageProps) {
   // Mặc định ban đầu luôn là untaken (Vào thi) khi chưa đăng nhập
   const [exams, setExams] = useState<ExamItem[]>(() =>
@@ -36,23 +61,35 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
       userScore: undefined,
     }))
   );
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const [filterState, setFilterState] = useState<FilterState>(() => {
-    return {
-      category: (searchParams.get('category') as any) || DEFAULT_FILTER_STATE.category,
-      source: searchParams.get('source') || DEFAULT_FILTER_STATE.source,
-      targetScore: searchParams.get('targetScore') || DEFAULT_FILTER_STATE.targetScore,
-      status: searchParams.get('status') || DEFAULT_FILTER_STATE.status,
-      sortBy: (searchParams.get('sortBy') as any) || DEFAULT_FILTER_STATE.sortBy,
-      searchQuery: searchParams.get('search') || DEFAULT_FILTER_STATE.searchQuery,
-    };
-  });
+  // Server HTML (prerendered without a query string) starts from the default filters; UrlQueryReader then applies
+  // the URL's filters. Until it has, the URL is the source of truth and must not be overwritten.
+  const [filterState, setFilterState] = useState<FilterState>(DEFAULT_FILTER_STATE);
+  const [urlFiltersApplied, setUrlFiltersApplied] = useState(false);
+  const lastWrittenQuery = useRef<string | null>(null);
 
-  // Đồng bộ FilterState lên URL params (Debounced bởi next/navigation mặc định cho router.replace)
+  const [searchInput, setSearchInput] = useState(filterState.searchQuery);
+
+  const applyUrlQuery = useCallback((query: string) => {
+    // Our own replaceState below echoes back through useSearchParams; only outside changes reset the filters.
+    if (query === lastWrittenQuery.current) return;
+    const fromUrl = filtersFromSearch(query);
+    setFilterState(fromUrl);
+    setSearchInput(fromUrl.searchQuery);
+    setUrlFiltersApplied(true);
+  }, []);
+
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilterState((prev) => (prev.searchQuery === searchInput ? prev : { ...prev, searchQuery: searchInput }));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Filtering is client-side, so sync the URL without an RSC navigation (Next >= 14.1 keeps useSearchParams in sync).
+  useEffect(() => {
+    if (!urlFiltersApplied) return;
     const params = new URLSearchParams();
 
     const setOrDelete = (key: string, value: string, defaultVal: string) => {
@@ -67,15 +104,14 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
     setOrDelete('sortBy', filterState.sortBy, DEFAULT_FILTER_STATE.sortBy);
     setOrDelete('search', filterState.searchQuery, DEFAULT_FILTER_STATE.searchQuery);
 
-    const currentQuery = searchParams.toString();
+    const currentQuery = window.location.search.replace(/^\?/, '');
     const newQuery = params.toString();
 
-    // Chỉ thực hiện replace khi query params thực sự có sự thay đổi, tránh navigation loop
     if (newQuery !== currentQuery) {
-      const newUrl = newQuery ? `${pathname}?${newQuery}` : pathname;
-      router.replace(newUrl, { scroll: false });
+      lastWrittenQuery.current = newQuery;
+      window.history.replaceState(null, '', newQuery ? `${pathname}?${newQuery}` : pathname);
     }
-  }, [filterState, pathname, router, searchParams]);
+  }, [filterState, pathname, urlFiltersApplied]);
 
   // Tải trạng thái và tiến độ bài thi chuẩn xác theo từng tài khoản đăng nhập
   useEffect(() => {
@@ -238,6 +274,7 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
   };
 
   const handleResetFilters = () => {
+    setSearchInput('');
     setFilterState(DEFAULT_FILTER_STATE);
   };
 
@@ -277,22 +314,41 @@ export default function ExamListPage({ initialExams }: ExamListPageProps) {
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="pb-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <Suspense fallback={null}>
+        <UrlQueryReader onQuery={applyUrlQuery} />
+      </Suspense>
+      {/* Header Row */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="adm-font-mono text-[11px] font-semibold text-blue-600 tracking-wider uppercase">
+          <div className="text-xs font-semibold uppercase text-blue-600 mb-1.5 tracking-wider">
             Kho Khảo Thí Chính Thức
           </div>
-          <h2 className="adm-font-serif text-2xl sm:text-3xl font-bold leading-snug text-slate-900 tracking-tight mt-0.5">
-            Danh Sách Đề Thi Thử TOEIC
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              Danh Sách Đề Thi Thử TOEIC
+            </h2>
+            <span className="bg-slate-200/70 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-full">
+              Tổng số {exams.length} đề trong kho
+            </span>
+          </div>
+          <p className="mt-2 text-sm text-slate-600 max-w-xl">
             Đề thi mô phỏng 100% định dạng ETS kèm bảng phân tích điểm chi tiết và giải thích cặn kẽ từng câu.
           </p>
         </div>
-        <div className="text-xs text-slate-500 sm:text-right shrink-0">
-          Tổng số <span className="adm-font-mono font-semibold text-slate-900">{exams.length}</span> đề trong kho
-        </div>
+
+        {exams.length > 0 && (
+          <div className="relative w-full md:w-80 shrink-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="search"
+              aria-label="Tìm kiếm đề thi"
+              placeholder="Tìm kiếm đề thi (VD: ETS 2026, Test 1)..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors shadow-2xs"
+            />
+          </div>
+        )}
       </div>
 
       {exams.length === 0 ? (
