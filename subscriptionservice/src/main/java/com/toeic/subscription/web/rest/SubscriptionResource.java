@@ -2,6 +2,7 @@ package com.toeic.subscription.web.rest;
 
 import com.toeic.subscription.repository.SubscriptionRepository;
 import com.toeic.subscription.service.SubscriptionService;
+import com.toeic.subscription.service.dto.MySubscriptionDTO;
 import com.toeic.subscription.service.dto.SubscriptionDTO;
 import com.toeic.subscription.security.AuthoritiesConstants;
 import com.toeic.subscription.security.SecurityUtils;
@@ -206,6 +207,16 @@ public class SubscriptionResource {
             }
         }
         return ResponseEntity.ok().body(subscriptionService.hasActiveSubscription(userId));
+    }
+
+    /**
+     * {@code GET  /subscriptions/me} : VIP status of the current user.
+     */
+    @GetMapping("/me")
+    public ResponseEntity<MySubscriptionDTO> getMySubscription() {
+        String currentUser = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new AccessDeniedException("Yêu cầu đăng nhập"));
+        LOG.debug("REST request to get subscription status of current user");
+        return ResponseEntity.ok(subscriptionService.getMySubscription(currentUser));
     }
 
 

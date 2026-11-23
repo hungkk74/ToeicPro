@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.toeic.subscription.IntegrationTest;
 import com.toeic.subscription.domain.Plan;
 import com.toeic.subscription.repository.PlanRepository;
+import com.toeic.subscription.security.AuthoritiesConstants;
 import com.toeic.subscription.service.dto.PlanDTO;
 import com.toeic.subscription.service.mapper.PlanMapper;
 import jakarta.persistence.EntityManager;
@@ -34,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class PlanResourceIT {
 
     private static final String DEFAULT_CODE = "AAAAAAAAAA";

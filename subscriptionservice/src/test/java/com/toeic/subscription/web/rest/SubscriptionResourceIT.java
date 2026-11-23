@@ -13,6 +13,7 @@ import com.toeic.subscription.IntegrationTest;
 import com.toeic.subscription.domain.Subscription;
 import com.toeic.subscription.domain.enumeration.SubscriptionStatus;
 import com.toeic.subscription.repository.SubscriptionRepository;
+import com.toeic.subscription.security.AuthoritiesConstants;
 import com.toeic.subscription.service.SubscriptionService;
 import com.toeic.subscription.service.dto.SubscriptionDTO;
 import com.toeic.subscription.service.mapper.SubscriptionMapper;
@@ -43,7 +44,7 @@ import tools.jackson.databind.ObjectMapper;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class SubscriptionResourceIT {
 
     private static final String DEFAULT_USER_ID = "AAAAAAAAAA";

@@ -2,6 +2,8 @@ package com.toeic.subscription.service.impl;
 
 import com.toeic.subscription.domain.Plan;
 import com.toeic.subscription.repository.PlanRepository;
+import com.toeic.subscription.security.AuthoritiesConstants;
+import com.toeic.subscription.security.SecurityUtils;
 import com.toeic.subscription.service.PlanService;
 import com.toeic.subscription.service.dto.PlanDTO;
 import com.toeic.subscription.service.mapper.PlanMapper;
@@ -66,14 +68,20 @@ public class PlanServiceImpl implements PlanService {
     @Transactional(readOnly = true)
     public Page<PlanDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get all Plans");
-        return planRepository.findAll(pageable).map(planMapper::toDto);
+        Page<Plan> page = isAdmin() ? planRepository.findAll(pageable) : planRepository.findByIsActiveTrue(pageable);
+        return page.map(planMapper::toDto);
     }
 
+    // paymentservice reads plans anonymously, so a retired plan can no longer be checked out.
     @Override
     @Transactional(readOnly = true)
     public Optional<PlanDTO> findOne(Long id) {
         LOG.debug("Request to get Plan : {}", id);
-        return planRepository.findById(id).map(planMapper::toDto);
+        return (isAdmin() ? planRepository.findById(id) : planRepository.findByIdAndIsActiveTrue(id)).map(planMapper::toDto);
+    }
+
+    private static boolean isAdmin() {
+        return SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN);
     }
 
     @Override
