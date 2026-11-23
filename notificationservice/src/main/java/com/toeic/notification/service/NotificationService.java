@@ -1,5 +1,6 @@
 package com.toeic.notification.service;
 
+import com.toeic.notification.domain.enumeration.NotificationType;
 import com.toeic.notification.service.dto.NotificationDTO;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -75,4 +76,11 @@ public interface NotificationService {
      * Mark all notifications as read for a user.
      */
     int markAllAsRead(String userId);
+
+    /**
+     * Create an unread in-app notification for a source event, once per {@code eventKey}.
+     *
+     * @return false when the event was already notified
+     */
+    boolean createFromEvent(String userId, String eventKey, NotificationType type, String title, String content, String targetUrl);
 }

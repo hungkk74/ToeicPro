@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- One notification per source event: Kafka redeliveries must not duplicate notifications or emails. -->
+    <changeSet id="20261123130000-1" author="toeic-pro">
+        <addColumn tableName="notification">
+            <column name="event_key" type="varchar(100)" remarks="Khóa sự kiện nguồn (vd PAYMENT:orderCode)"/>
+        </addColumn>
+        <addUniqueConstraint tableName="notification" columnNames="event_key" constraintName="ux_notification__event_key"/>
+    </changeSet>
+
+    <!-- Default email templates; skipped when an admin already created one with the same code. -->
+    <changeSet id="20261123130000-2" author="toeic-pro">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM notification_template WHERE code = 'PAYMENT_SUCCESS_EMAIL'</sqlCheck>
+        </preConditions>
+        <insert tableName="notification_template">
+            <column name="code" value="PAYMENT_SUCCESS_EMAIL"/>
+            <column name="channel" value="EMAIL"/>
+            <column name="subject" value="[TOEIC Pro] Thanh toán thành công đơn {{orderCode}}"/>
+            <column name="body_template"><![CDATA[<p>Xin chào,</p>
+<p>TOEIC Pro đã nhận được thanh toán của bạn.</p>
+<ul>
+  <li>Mã đơn: <strong>{{orderCode}}</strong></li>
+  <li>Số tiền: <strong>{{amount}}</strong></li>
+  <li>Thời gian: {{paidAt}}</li>
+</ul>
+<p>Gói VIP của bạn sẽ được kích hoạt trong giây lát. Xem tài khoản: <a href="{{accountUrl}}">{{accountUrl}}</a></p>
+<p>Cảm ơn bạn đã học cùng TOEIC Pro.</p>]]></column>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="${now}"/>
+            <column name="updated_at" valueComputed="${now}"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20261123130000-3" author="toeic-pro">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM notification_template WHERE code = 'EXAM_RESULT_EMAIL'</sqlCheck>
+        </preConditions>
+        <insert tableName="notification_template">
+            <column name="code" value="EXAM_RESULT_EMAIL"/>
+            <column name="channel" value="EMAIL"/>
+            <column name="subject" value="[TOEIC Pro] Kết quả bài thi {{examTitle}}"/>
+            <column name="body_template"><![CDATA[<p>Xin chào,</p>
+<p>Bạn vừa hoàn thành đề <strong>{{examTitle}}</strong>.</p>
+<ul>
+  <li>Tổng điểm: <strong>{{totalScore}}/990</strong></li>
+  <li>Listening: {{listeningScore}}/495</li>
+  <li>Reading: {{readingScore}}/495</li>
+  <li>Đúng / Sai / Bỏ qua: {{correctAnswers}} / {{wrongAnswers}} / {{skippedAnswers}}</li>
+</ul>
+<p>Xem lại bài làm: <a href="{{reviewUrl}}">{{reviewUrl}}</a></p>]]></column>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="${now}"/>
+            <column name="updated_at" valueComputed="${now}"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

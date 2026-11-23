@@ -60,6 +60,10 @@ public class Notification implements Serializable {
     @Column(name = "read_at")
     private Instant readAt;
 
+    @Size(max = 100)
+    @Column(name = "event_key", length = 100, unique = true)
+    private String eventKey;
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {
@@ -177,6 +181,19 @@ public class Notification implements Serializable {
 
     public void setReadAt(Instant readAt) {
         this.readAt = readAt;
+    }
+
+    public String getEventKey() {
+        return this.eventKey;
+    }
+
+    public Notification eventKey(String eventKey) {
+        this.setEventKey(eventKey);
+        return this;
+    }
+
+    public void setEventKey(String eventKey) {
+        this.eventKey = eventKey;
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

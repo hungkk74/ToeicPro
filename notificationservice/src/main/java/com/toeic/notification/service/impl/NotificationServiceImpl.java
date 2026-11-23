@@ -1,10 +1,12 @@
 package com.toeic.notification.service.impl;
 
 import com.toeic.notification.domain.Notification;
+import com.toeic.notification.domain.enumeration.NotificationType;
 import com.toeic.notification.repository.NotificationRepository;
 import com.toeic.notification.service.NotificationService;
 import com.toeic.notification.service.dto.NotificationDTO;
 import com.toeic.notification.service.mapper.NotificationMapper;
+import java.time.Instant;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -113,5 +115,25 @@ public class NotificationServiceImpl implements NotificationService {
     public int markAllAsRead(String userId) {
         LOG.debug("Request to mark all Notifications as read for user : {}", userId);
         return notificationRepository.markAllAsReadForUser(userId);
+    }
+
+    // The unique event_key index is the backstop when two deliveries of one event race past the exists check.
+    @Override
+    public boolean createFromEvent(String userId, String eventKey, NotificationType type, String title, String content, String targetUrl) {
+        if (notificationRepository.existsByEventKey(eventKey)) {
+            return false;
+        }
+        notificationRepository.saveAndFlush(
+            new Notification()
+                .userId(userId)
+                .eventKey(eventKey)
+                .type(type)
+                .title(title)
+                .content(content)
+                .targetUrl(targetUrl)
+                .isRead(false)
+                .createdAt(Instant.now())
+        );
+        return true;
     }
 }
