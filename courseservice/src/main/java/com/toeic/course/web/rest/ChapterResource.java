@@ -148,6 +148,7 @@ public class ChapterResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Chapters in body.
      */
     @GetMapping("")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<List<ChapterDTO>> getAllChapters(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
@@ -170,6 +171,7 @@ public class ChapterResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the chapterDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<ChapterDTO> getChapter(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Chapter : {}", id);
         Optional<ChapterDTO> chapterDTO = chapterService.findOne(id);

@@ -14,6 +14,7 @@ import com.toeic.course.domain.Chapter;
 import com.toeic.course.domain.Lesson;
 import com.toeic.course.domain.enumeration.LessonType;
 import com.toeic.course.repository.LessonRepository;
+import com.toeic.course.security.AuthoritiesConstants;
 import com.toeic.course.service.LessonService;
 import com.toeic.course.service.dto.LessonDTO;
 import com.toeic.course.service.mapper.LessonMapper;
@@ -43,7 +44,7 @@ import tools.jackson.databind.ObjectMapper;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class LessonResourceIT {
 
     private static final String DEFAULT_TITLE = "AAAAAAAAAA";
@@ -55,8 +56,8 @@ class LessonResourceIT {
     private static final String DEFAULT_VIDEO_URL = "AAAAAAAAAA";
     private static final String UPDATED_VIDEO_URL = "BBBBBBBBBB";
 
-    private static final Integer DEFAULT_DURATION_SECONDS = 0;
-    private static final Integer UPDATED_DURATION_SECONDS = 1;
+    private static final Integer DEFAULT_DURATION_SECONDS = 1;
+    private static final Integer UPDATED_DURATION_SECONDS = 2;
 
     private static final String DEFAULT_DOCUMENT_URL = "AAAAAAAAAA";
     private static final String UPDATED_DOCUMENT_URL = "BBBBBBBBBB";

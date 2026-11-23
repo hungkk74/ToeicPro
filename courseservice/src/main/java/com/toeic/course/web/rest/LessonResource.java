@@ -1,8 +1,12 @@
 package com.toeic.course.web.rest;
 
 import com.toeic.course.repository.LessonRepository;
+import com.toeic.course.service.CourseLearningService;
 import com.toeic.course.service.LessonService;
+import com.toeic.course.service.dto.LessonContentDTO;
 import com.toeic.course.service.dto.LessonDTO;
+import com.toeic.course.service.dto.LessonProgressDTO;
+import com.toeic.course.service.dto.LessonProgressUpdateDTO;
 import com.toeic.course.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -44,9 +48,12 @@ public class LessonResource {
 
     private final LessonRepository lessonRepository;
 
-    public LessonResource(LessonService lessonService, LessonRepository lessonRepository) {
+    private final CourseLearningService courseLearningService;
+
+    public LessonResource(LessonService lessonService, LessonRepository lessonRepository, CourseLearningService courseLearningService) {
         this.lessonService = lessonService;
         this.lessonRepository = lessonRepository;
+        this.courseLearningService = courseLearningService;
     }
 
     /**
@@ -148,6 +155,7 @@ public class LessonResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Lessons in body.
      */
     @GetMapping("")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<List<LessonDTO>> getAllLessons(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
@@ -170,10 +178,32 @@ public class LessonResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the lessonDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<LessonDTO> getLesson(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Lesson : {}", id);
         Optional<LessonDTO> lessonDTO = lessonService.findOne(id);
         return ResponseEntity.of(lessonDTO);
+    }
+
+    /**
+     * {@code GET  /lessons/:id/content} : lesson content for users allowed to study it (free preview, free course or VIP).
+     */
+    @GetMapping("/{id}/content")
+    public ResponseEntity<LessonContentDTO> getLessonContent(@PathVariable("id") Long id) {
+        LOG.debug("REST request to get content of Lesson : {}", id);
+        return ResponseEntity.ok(courseLearningService.getLessonContent(id));
+    }
+
+    /**
+     * {@code PUT  /lessons/:id/progress} : save the current user's progress; requires an active enrollment.
+     */
+    @PutMapping("/{id}/progress")
+    public ResponseEntity<LessonProgressDTO> saveLessonProgress(
+        @PathVariable("id") Long id,
+        @Valid @RequestBody LessonProgressUpdateDTO progressUpdate
+    ) {
+        LOG.debug("REST request to save progress of Lesson : {}", id);
+        return ResponseEntity.ok(courseLearningService.saveProgress(id, progressUpdate));
     }
 
     /**

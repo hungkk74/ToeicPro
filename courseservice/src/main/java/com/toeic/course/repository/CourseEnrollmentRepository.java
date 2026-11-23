@@ -1,6 +1,8 @@
 package com.toeic.course.repository;
 
 import com.toeic.course.domain.CourseEnrollment;
+import com.toeic.course.domain.enumeration.EnrollmentStatus;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -39,4 +41,26 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
         "select courseEnrollment from CourseEnrollment courseEnrollment left join fetch courseEnrollment.course where courseEnrollment.id =:id"
     )
     Optional<CourseEnrollment> findOneWithToOneRelationships(@Param("id") Long id);
+
+    interface MyEnrollmentView {
+        Long getId();
+        EnrollmentStatus getStatus();
+        Instant getEnrolledAt();
+        Long getCourseId();
+        String getCourseTitle();
+        String getCourseSlug();
+        String getCourseThumbnailUrl();
+    }
+
+    Optional<CourseEnrollment> findByUserIdAndCourseId(String userId, Long courseId);
+
+    boolean existsByUserIdAndCourseIdAndStatus(String userId, Long courseId, EnrollmentStatus status);
+
+    @Query(
+        value = "select e.id as id, e.status as status, e.enrolledAt as enrolledAt, c.id as courseId, c.title as courseTitle, " +
+        "c.slug as courseSlug, c.thumbnailUrl as courseThumbnailUrl " +
+        "from CourseEnrollment e join e.course c where e.userId = :userId order by e.enrolledAt desc",
+        countQuery = "select count(e) from CourseEnrollment e where e.userId = :userId"
+    )
+    Page<MyEnrollmentView> findMyEnrollments(@Param("userId") String userId, Pageable pageable);
 }

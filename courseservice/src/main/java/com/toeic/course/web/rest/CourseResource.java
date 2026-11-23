@@ -1,8 +1,12 @@
 package com.toeic.course.web.rest;
 
 import com.toeic.course.repository.CourseRepository;
+import com.toeic.course.service.CourseLearningService;
 import com.toeic.course.service.CourseService;
+import com.toeic.course.service.dto.CourseCurriculumDTO;
 import com.toeic.course.service.dto.CourseDTO;
+import com.toeic.course.service.dto.CourseProgressDTO;
+import com.toeic.course.service.dto.MyEnrollmentDTO;
 import com.toeic.course.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -42,10 +46,13 @@ public class CourseResource {
 
     private final CourseService courseService;
 
+    private final CourseLearningService courseLearningService;
+
     private final CourseRepository courseRepository;
 
-    public CourseResource(CourseService courseService, CourseRepository courseRepository) {
+    public CourseResource(CourseService courseService, CourseLearningService courseLearningService, CourseRepository courseRepository) {
         this.courseService = courseService;
+        this.courseLearningService = courseLearningService;
         this.courseRepository = courseRepository;
     }
 
@@ -165,6 +172,33 @@ public class CourseResource {
         LOG.debug("REST request to get Course : {}", id);
         Optional<CourseDTO> courseDTO = courseService.findOne(id);
         return ResponseEntity.of(courseDTO);
+    }
+
+    /**
+     * {@code GET  /courses/slug/:slug} : public course page with its chapter/lesson outline (no lesson content).
+     */
+    @GetMapping("/slug/{slug}")
+    public ResponseEntity<CourseCurriculumDTO> getCourseCurriculum(@PathVariable("slug") String slug) {
+        LOG.debug("REST request to get curriculum of Course : {}", slug);
+        return ResponseEntity.ok(courseLearningService.getCurriculum(slug));
+    }
+
+    /**
+     * {@code POST  /courses/:id/enrollments} : enroll the current user (free course or active VIP required).
+     */
+    @PostMapping("/{id}/enrollments")
+    public ResponseEntity<MyEnrollmentDTO> enrollCourse(@PathVariable("id") Long id) {
+        LOG.debug("REST request to enroll current user in Course : {}", id);
+        return ResponseEntity.ok(courseLearningService.enroll(id));
+    }
+
+    /**
+     * {@code GET  /courses/:id/progress} : the current user's progress in the course.
+     */
+    @GetMapping("/{id}/progress")
+    public ResponseEntity<CourseProgressDTO> getCourseProgress(@PathVariable("id") Long id) {
+        LOG.debug("REST request to get current user's progress in Course : {}", id);
+        return ResponseEntity.ok(courseLearningService.getCourseProgress(id));
     }
 
     /**

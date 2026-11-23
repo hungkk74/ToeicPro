@@ -3,6 +3,7 @@ package com.toeic.course.service.impl;
 import com.toeic.course.domain.Chapter;
 import com.toeic.course.repository.ChapterRepository;
 import com.toeic.course.service.ChapterService;
+import com.toeic.course.service.CourseService;
 import com.toeic.course.service.dto.ChapterDTO;
 import com.toeic.course.service.mapper.ChapterMapper;
 import java.util.Optional;
@@ -24,10 +25,13 @@ public class ChapterServiceImpl implements ChapterService {
 
     private final ChapterRepository chapterRepository;
 
+    private final CourseService courseService;
+
     private final ChapterMapper chapterMapper;
 
-    public ChapterServiceImpl(ChapterRepository chapterRepository, ChapterMapper chapterMapper) {
+    public ChapterServiceImpl(ChapterRepository chapterRepository, CourseService courseService, ChapterMapper chapterMapper) {
         this.chapterRepository = chapterRepository;
+        this.courseService = courseService;
         this.chapterMapper = chapterMapper;
     }
 
@@ -42,14 +46,17 @@ public class ChapterServiceImpl implements ChapterService {
     @Override
     public ChapterDTO update(ChapterDTO chapterDTO) {
         LOG.debug("Request to update Chapter : {}", chapterDTO);
+        Long previousCourseId = chapterRepository.findCourseIdById(chapterDTO.getId()).orElse(null);
         Chapter chapter = chapterMapper.toEntity(chapterDTO);
         chapter = chapterRepository.save(chapter);
+        refreshTotalsIfMoved(previousCourseId, chapter);
         return chapterMapper.toDto(chapter);
     }
 
     @Override
     public Optional<ChapterDTO> partialUpdate(ChapterDTO chapterDTO) {
         LOG.debug("Request to partially update Chapter : {}", chapterDTO);
+        Long previousCourseId = chapterRepository.findCourseIdById(chapterDTO.getId()).orElse(null);
 
         return chapterRepository
             .findById(chapterDTO.getId())
@@ -59,7 +66,19 @@ public class ChapterServiceImpl implements ChapterService {
                 return existingChapter;
             })
             .map(chapterRepository::save)
-            .map(chapterMapper::toDto);
+            .map(saved -> {
+                refreshTotalsIfMoved(previousCourseId, saved);
+                return chapterMapper.toDto(saved);
+            });
+    }
+
+    // Moving a chapter carries its lessons to another course, changing both courses' totals.
+    private void refreshTotalsIfMoved(Long previousCourseId, Chapter chapter) {
+        Long currentCourseId = chapter.getCourse().getId();
+        if (previousCourseId != null && !previousCourseId.equals(currentCourseId)) {
+            courseService.refreshTotals(previousCourseId);
+            courseService.refreshTotals(currentCourseId);
+        }
     }
 
     @Override

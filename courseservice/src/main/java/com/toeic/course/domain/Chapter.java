@@ -38,7 +38,7 @@ public class Chapter implements Serializable {
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @NotNull
     private Course course;
 

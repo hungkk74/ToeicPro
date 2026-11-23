@@ -43,7 +43,7 @@ public class CourseEnrollment implements Serializable {
     @Column(name = "expires_at")
     private Instant expiresAt;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @NotNull
     private Course course;
 

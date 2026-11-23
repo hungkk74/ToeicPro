@@ -1,6 +1,7 @@
 package com.toeic.course.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.toeic.course.domain.enumeration.LessonType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
@@ -20,6 +21,8 @@ public class LessonProgress implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    private static final int VIDEO_COMPLETION_PERCENT = 90;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,7 +49,7 @@ public class LessonProgress implements Serializable {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @NotNull
     @JsonIgnoreProperties(value = { "chapter" }, allowSetters = true)
     private Lesson lesson;
@@ -142,6 +145,33 @@ public class LessonProgress implements Serializable {
     public LessonProgress lesson(Lesson lesson) {
         this.setLesson(lesson);
         return this;
+    }
+
+    /**
+     * VIDEO lessons complete once the watched position reaches 90% of the duration; other types
+     * complete on an explicit request. Completion is permanent and completedAt is set only once.
+     */
+    // ponytail: trusts the client-reported position; add server-side watch-time heartbeats if completion cheating matters.
+    public void record(Integer watchedSecond, boolean markCompleted, Instant now) {
+        Integer duration = this.lesson.getDurationSeconds();
+        if (watchedSecond != null) {
+            this.lastWatchedSecond = Math.clamp(watchedSecond, 0, duration != null ? duration : Integer.MAX_VALUE);
+        }
+        boolean completedNow = this.lesson.getLessonType() == LessonType.VIDEO ? reachedVideoThreshold(duration) : markCompleted;
+        if (completedNow && !Boolean.TRUE.equals(this.isCompleted)) {
+            this.isCompleted = true;
+            this.completedAt = now;
+        }
+        this.updatedAt = now;
+    }
+
+    private boolean reachedVideoThreshold(Integer duration) {
+        return (
+            duration != null &&
+            duration > 0 &&
+            this.lastWatchedSecond != null &&
+            this.lastWatchedSecond * 100L >= duration * (long) VIDEO_COMPLETION_PERCENT
+        );
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

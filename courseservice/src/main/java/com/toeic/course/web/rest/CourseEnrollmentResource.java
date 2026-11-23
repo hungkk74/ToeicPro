@@ -2,7 +2,9 @@ package com.toeic.course.web.rest;
 
 import com.toeic.course.repository.CourseEnrollmentRepository;
 import com.toeic.course.service.CourseEnrollmentService;
+import com.toeic.course.service.CourseLearningService;
 import com.toeic.course.service.dto.CourseEnrollmentDTO;
+import com.toeic.course.service.dto.MyEnrollmentDTO;
 import com.toeic.course.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -46,12 +48,27 @@ public class CourseEnrollmentResource {
 
     private final CourseEnrollmentRepository courseEnrollmentRepository;
 
+    private final CourseLearningService courseLearningService;
+
     public CourseEnrollmentResource(
         CourseEnrollmentService courseEnrollmentService,
-        CourseEnrollmentRepository courseEnrollmentRepository
+        CourseEnrollmentRepository courseEnrollmentRepository,
+        CourseLearningService courseLearningService
     ) {
         this.courseEnrollmentService = courseEnrollmentService;
         this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.courseLearningService = courseLearningService;
+    }
+
+    /**
+     * {@code GET  /course-enrollments/me} : the current user's enrollments ("my courses"), newest first.
+     */
+    @GetMapping("/me")
+    public ResponseEntity<List<MyEnrollmentDTO>> getMyEnrollments(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
+        LOG.debug("REST request to get current user's CourseEnrollments");
+        Page<MyEnrollmentDTO> page = courseLearningService.getMyEnrollments(pageable);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
     /**
