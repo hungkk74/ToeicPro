@@ -18,19 +18,12 @@ public interface PartRepository extends JpaRepository<Part, Long> {
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<Part> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<Part> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
 
     @Query(value = "select part from Part part left join fetch part.exam", countQuery = "select count(part) from Part part")
     Page<Part> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select part from Part part left join fetch part.exam")
-    List<Part> findAllWithToOneRelationships();
 
     @Query("select part from Part part left join fetch part.exam where part.id =:id")
     Optional<Part> findOneWithToOneRelationships(@Param("id") Long id);

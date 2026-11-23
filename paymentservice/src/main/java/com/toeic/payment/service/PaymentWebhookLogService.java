@@ -1,66 +1,84 @@
 package com.toeic.payment.service;
 
+import com.toeic.payment.domain.PaymentWebhookLog;
+import com.toeic.payment.repository.PaymentWebhookLogRepository;
 import com.toeic.payment.service.dto.PaymentWebhookLogDTO;
+import com.toeic.payment.service.mapper.PaymentWebhookLogMapper;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Service Interface for managing {@link com.toeic.payment.domain.PaymentWebhookLog}.
+ * Service for managing {@link com.toeic.payment.domain.PaymentWebhookLog}.
  */
-public interface PaymentWebhookLogService {
-    /**
-     * Save a paymentWebhookLog.
-     *
-     * @param paymentWebhookLogDTO the entity to save.
-     * @return the persisted entity.
-     */
-    PaymentWebhookLogDTO save(PaymentWebhookLogDTO paymentWebhookLogDTO);
+@Service
+@Transactional
+public class PaymentWebhookLogService {
 
-    /**
-     * Updates a paymentWebhookLog.
-     *
-     * @param paymentWebhookLogDTO the entity to update.
-     * @return the persisted entity.
-     */
-    PaymentWebhookLogDTO update(PaymentWebhookLogDTO paymentWebhookLogDTO);
+    private static final Logger LOG = LoggerFactory.getLogger(PaymentWebhookLogService.class);
 
-    /**
-     * Partially updates a paymentWebhookLog.
-     *
-     * @param paymentWebhookLogDTO the entity to update partially.
-     * @return the persisted entity.
-     */
-    Optional<PaymentWebhookLogDTO> partialUpdate(PaymentWebhookLogDTO paymentWebhookLogDTO);
+    private final PaymentWebhookLogRepository paymentWebhookLogRepository;
 
-    /**
-     * Get all the paymentWebhookLogs.
-     *
-     * @param pageable the pagination information.
-     * @return the list of entities.
-     */
-    Page<PaymentWebhookLogDTO> findAll(Pageable pageable);
+    private final PaymentWebhookLogMapper paymentWebhookLogMapper;
 
-    /**
-     * Get all the paymentWebhookLogs with eager load of many-to-many relationships.
-     *
-     * @param pageable the pagination information.
-     * @return the list of entities.
-     */
-    Page<PaymentWebhookLogDTO> findAllWithEagerRelationships(Pageable pageable);
+    public PaymentWebhookLogService(
+        PaymentWebhookLogRepository paymentWebhookLogRepository,
+        PaymentWebhookLogMapper paymentWebhookLogMapper
+    ) {
+        this.paymentWebhookLogRepository = paymentWebhookLogRepository;
+        this.paymentWebhookLogMapper = paymentWebhookLogMapper;
+    }
 
-    /**
-     * Get the "id" paymentWebhookLog.
-     *
-     * @param id the id of the entity.
-     * @return the entity.
-     */
-    Optional<PaymentWebhookLogDTO> findOne(Long id);
+    public PaymentWebhookLogDTO save(PaymentWebhookLogDTO paymentWebhookLogDTO) {
+        LOG.debug("Request to save PaymentWebhookLog : {}", paymentWebhookLogDTO);
+        PaymentWebhookLog paymentWebhookLog = paymentWebhookLogMapper.toEntity(paymentWebhookLogDTO);
+        paymentWebhookLog = paymentWebhookLogRepository.save(paymentWebhookLog);
+        return paymentWebhookLogMapper.toDto(paymentWebhookLog);
+    }
 
-    /**
-     * Delete the "id" paymentWebhookLog.
-     *
-     * @param id the id of the entity.
-     */
-    void delete(Long id);
+    public PaymentWebhookLogDTO update(PaymentWebhookLogDTO paymentWebhookLogDTO) {
+        LOG.debug("Request to update PaymentWebhookLog : {}", paymentWebhookLogDTO);
+        PaymentWebhookLog paymentWebhookLog = paymentWebhookLogMapper.toEntity(paymentWebhookLogDTO);
+        paymentWebhookLog = paymentWebhookLogRepository.save(paymentWebhookLog);
+        return paymentWebhookLogMapper.toDto(paymentWebhookLog);
+    }
+
+    public Optional<PaymentWebhookLogDTO> partialUpdate(PaymentWebhookLogDTO paymentWebhookLogDTO) {
+        LOG.debug("Request to partially update PaymentWebhookLog : {}", paymentWebhookLogDTO);
+
+        return paymentWebhookLogRepository
+            .findById(paymentWebhookLogDTO.getId())
+            .map(existingPaymentWebhookLog -> {
+                paymentWebhookLogMapper.partialUpdate(existingPaymentWebhookLog, paymentWebhookLogDTO);
+
+                return existingPaymentWebhookLog;
+            })
+            .map(paymentWebhookLogRepository::save)
+            .map(paymentWebhookLogMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PaymentWebhookLogDTO> findAll(Pageable pageable) {
+        LOG.debug("Request to get all PaymentWebhookLogs");
+        return paymentWebhookLogRepository.findAll(pageable).map(paymentWebhookLogMapper::toDto);
+    }
+
+    public Page<PaymentWebhookLogDTO> findAllWithEagerRelationships(Pageable pageable) {
+        return paymentWebhookLogRepository.findAllWithEagerRelationships(pageable).map(paymentWebhookLogMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<PaymentWebhookLogDTO> findOne(Long id) {
+        LOG.debug("Request to get PaymentWebhookLog : {}", id);
+        return paymentWebhookLogRepository.findOneWithEagerRelationships(id).map(paymentWebhookLogMapper::toDto);
+    }
+
+    public void delete(Long id) {
+        LOG.debug("Request to delete PaymentWebhookLog : {}", id);
+        paymentWebhookLogRepository.deleteById(id);
+    }
 }

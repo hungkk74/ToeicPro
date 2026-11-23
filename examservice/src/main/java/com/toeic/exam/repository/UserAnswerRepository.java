@@ -18,10 +18,6 @@ public interface UserAnswerRepository extends JpaRepository<UserAnswer, Long> {
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<UserAnswer> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<UserAnswer> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
@@ -31,9 +27,6 @@ public interface UserAnswerRepository extends JpaRepository<UserAnswer, Long> {
         countQuery = "select count(userAnswer) from UserAnswer userAnswer"
     )
     Page<UserAnswer> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select userAnswer from UserAnswer userAnswer left join fetch userAnswer.question")
-    List<UserAnswer> findAllWithToOneRelationships();
 
     @Query("select userAnswer from UserAnswer userAnswer left join fetch userAnswer.question where userAnswer.id =:id")
     Optional<UserAnswer> findOneWithToOneRelationships(@Param("id") Long id);

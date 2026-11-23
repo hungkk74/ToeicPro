@@ -12,7 +12,6 @@ import com.toeic.exam.repository.QuestionRepository;
 import com.toeic.exam.security.AuthoritiesConstants;
 import com.toeic.exam.security.SecurityUtils;
 import com.toeic.exam.service.dto.ExamDTO;
-import com.toeic.exam.service.dto.create.FullExamCreateDTO;
 import com.toeic.exam.service.dto.take.ExamTakeDTO;
 import com.toeic.exam.service.mapper.ExamMapper;
 import com.toeic.exam.service.util.ExamTakeDtoBuilder;
@@ -47,7 +46,6 @@ public class ExamService {
     private final PartRepository partRepository;
     private final QuestionGroupRepository questionGroupRepository;
     private final QuestionRepository questionRepository;
-    private final ExamBulkImportService examBulkImportService;
     private final ExamTakeDtoBuilder examTakeDtoBuilder;
     private final EntityManager entityManager;
     private final FileStorageService fileStorageService;
@@ -58,7 +56,6 @@ public class ExamService {
         PartRepository partRepository,
         QuestionGroupRepository questionGroupRepository,
         QuestionRepository questionRepository,
-        ExamBulkImportService examBulkImportService,
         ExamTakeDtoBuilder examTakeDtoBuilder,
         EntityManager entityManager,
         FileStorageService fileStorageService
@@ -68,7 +65,6 @@ public class ExamService {
         this.partRepository = partRepository;
         this.questionGroupRepository = questionGroupRepository;
         this.questionRepository = questionRepository;
-        this.examBulkImportService = examBulkImportService;
         this.examTakeDtoBuilder = examTakeDtoBuilder;
         this.entityManager = entityManager;
         this.fileStorageService = fileStorageService;
@@ -79,10 +75,6 @@ public class ExamService {
         Exam exam = examMapper.toEntity(examDTO);
         exam = examRepository.save(exam);
         return examMapper.toDto(exam);
-    }
-
-    public ExamDTO createFullExam(FullExamCreateDTO request) {
-        return examBulkImportService.createFullExam(request);
     }
 
     @CacheEvict(cacheNames = "examTake", key = "#examDTO.id")

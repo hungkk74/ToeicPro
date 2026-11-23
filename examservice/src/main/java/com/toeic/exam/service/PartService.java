@@ -4,7 +4,6 @@ import com.toeic.exam.domain.Part;
 import com.toeic.exam.repository.PartRepository;
 import com.toeic.exam.service.dto.PartDTO;
 import com.toeic.exam.service.mapper.PartMapper;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
@@ -71,12 +70,6 @@ public class PartService {
     public Page<PartDTO> findAllWithEagerRelationships(Pageable pageable) {
         LOG.debug("Request to get a page of Parts with eager relationships");
         return partRepository.findAllWithEagerRelationships(pageable).map(partMapper::toDto);
-    }
-
-    @Transactional(readOnly = true)
-    public List<PartDTO> findAllWithEagerRelationships() {
-        LOG.debug("Request to get all Parts with eager relationships");
-        return partRepository.findAllWithEagerRelationships().stream().map(partMapper::toDto).toList();
     }
 
     @Transactional(readOnly = true)

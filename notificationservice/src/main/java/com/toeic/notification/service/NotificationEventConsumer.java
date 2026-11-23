@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import tech.jhipster.config.JHipsterProperties;
 
 /**
@@ -40,7 +41,7 @@ public class NotificationEventConsumer {
 
     @KafkaListener(topics = "payment-completed-topic", groupId = GROUP_ID, containerFactory = "paymentEventListenerFactory")
     public void onPaymentCompleted(PaymentCompletedEvent event) {
-        if (event == null || isBlank(event.orderCode()) || isBlank(event.userId())) {
+        if (event == null || !StringUtils.hasText(event.orderCode()) || !StringUtils.hasText(event.userId())) {
             LOG.warn("Skipping malformed PaymentCompletedEvent");
             return;
         }
@@ -70,11 +71,11 @@ public class NotificationEventConsumer {
 
     @KafkaListener(topics = "exam-finished-topic", groupId = GROUP_ID, containerFactory = "examEventListenerFactory")
     public void onExamFinished(ExamFinishedEvent event) {
-        if (event == null || event.attemptId() == null || isBlank(event.userId())) {
+        if (event == null || event.attemptId() == null || !StringUtils.hasText(event.userId())) {
             LOG.warn("Skipping malformed ExamFinishedEvent");
             return;
         }
-        String examTitle = isBlank(event.examTitle()) ? "đề thi" : event.examTitle();
+        String examTitle = !StringUtils.hasText(event.examTitle()) ? "đề thi" : event.examTitle();
         String targetUrl = "/exam/" + event.examId() + "?review=" + event.attemptId();
         deliver(
             event.userId(),
@@ -135,16 +136,12 @@ public class NotificationEventConsumer {
             LOG.debug("Event {} already notified, skipping", eventKey);
             return;
         }
-        if (!isBlank(email)) {
+        if (StringUtils.hasText(email)) {
             emailNotifier.send(userId, email, emailTemplate, emailVariables);
         }
     }
 
     private static String formatVnd(BigDecimal amount) {
         return amount == null ? "0 VND" : NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(amount) + " VND";
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
     }
 }

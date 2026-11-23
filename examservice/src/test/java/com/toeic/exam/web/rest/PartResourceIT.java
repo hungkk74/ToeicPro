@@ -249,23 +249,6 @@ class PartResourceIT {
             .andExpect(jsonPath("$.[*].totalQuestions").value(hasItem(DEFAULT_TOTAL_QUESTIONS)));
     }
 
-    @SuppressWarnings({ "unchecked" })
-    void getAllPartsWithEagerRelationshipsIsEnabled() throws Exception {
-        when(partServiceMock.findAllWithEagerRelationships()).thenReturn(new ArrayList<>());
-
-        restPartMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
-
-        verify(partServiceMock, times(1)).findAllWithEagerRelationships();
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllPartsWithEagerRelationshipsIsNotEnabled() throws Exception {
-        when(partServiceMock.findAllWithEagerRelationships()).thenReturn(new ArrayList<>());
-
-        restPartMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
-        verify(partRepositoryMock, times(1)).findAll(any(Pageable.class));
-    }
-
     @Test
     @Transactional
     void getPart() throws Exception {

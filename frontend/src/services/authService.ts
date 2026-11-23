@@ -1,36 +1,5 @@
-import { fetchApi, getBaseApiUrl, getKeycloakUrl, setStoredToken, getStoredToken, setStoredRefreshToken } from '@/lib/api-client';
+import { fetchApi, getBaseApiUrl, setStoredToken, getStoredToken, setStoredRefreshToken } from '@/lib/api-client';
 import { UserAccountDTO } from '@/types/backend';
-
-/**
- * Kiểm tra người dùng đã đăng nhập chưa (/api/authenticate)
- */
-export async function checkIsAuthenticated(): Promise<boolean> {
-  const token = getStoredToken();
-  if (token) {
-    try {
-      const parts = token.split('.');
-      if (parts.length >= 2) {
-        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-        if (payload.exp && payload.exp * 1000 < Date.now()) {
-          return false;
-        }
-      }
-    } catch {
-      return false;
-    }
-    return true;
-  }
-
-  try {
-    const baseUrl = getBaseApiUrl();
-    const res = await fetch(`${baseUrl}/api/authenticate`, {
-      credentials: 'include',
-    });
-    return res.status === 204 || res.ok;
-  } catch {
-    return false;
-  }
-}
 
 export function parseUserFromToken(token: string): UserAccountDTO | null {
   try {
@@ -272,20 +241,4 @@ export async function performLogout(): Promise<void> {
   } catch {
     // Không làm gián đoạn người dùng nếu backend đã đóng phiên
   }
-}
-
-/**
- * URL fallback OIDC (dự phòng)
- */
-export function getLoginUrl(): string {
-  const baseUrl = getBaseApiUrl();
-  return `${baseUrl}/oauth2/authorization/oidc`;
-}
-
-/**
- * URL fallback Logout (dự phòng)
- */
-export function getLogoutUrl(): string {
-  const baseUrl = getBaseApiUrl();
-  return `${baseUrl}/logout`;
 }

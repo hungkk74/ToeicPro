@@ -18,10 +18,6 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<Lesson> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<Lesson> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
@@ -31,9 +27,6 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
         countQuery = "select count(lesson) from Lesson lesson"
     )
     Page<Lesson> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select lesson from Lesson lesson left join fetch lesson.chapter")
-    List<Lesson> findAllWithToOneRelationships();
 
     @Query("select lesson from Lesson lesson left join fetch lesson.chapter where lesson.id =:id")
     Optional<Lesson> findOneWithToOneRelationships(@Param("id") Long id);

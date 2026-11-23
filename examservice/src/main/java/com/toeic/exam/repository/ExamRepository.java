@@ -1,8 +1,6 @@
 package com.toeic.exam.repository;
 
 import com.toeic.exam.domain.Exam;
-import java.util.List;
-import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
@@ -24,8 +22,6 @@ public interface ExamRepository extends JpaRepository<Exam, Long> {
     Page<Exam> searchExamsFullText(@Param("keyword") String keyword, Pageable pageable);
 
     boolean existsByIdAndIsPublishedTrue(Long id);
-
-    Exam getReferenceById(Long id);
 
     Page<Exam> findByIsPublishedTrue(Pageable pageable);
 

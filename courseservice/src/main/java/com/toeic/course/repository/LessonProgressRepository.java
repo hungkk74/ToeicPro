@@ -25,10 +25,6 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<LessonProgress> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<LessonProgress> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
@@ -38,9 +34,6 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
         countQuery = "select count(lessonProgress) from LessonProgress lessonProgress"
     )
     Page<LessonProgress> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select lessonProgress from LessonProgress lessonProgress left join fetch lessonProgress.lesson")
-    List<LessonProgress> findAllWithToOneRelationships();
 
     @Query("select lessonProgress from LessonProgress lessonProgress left join fetch lessonProgress.lesson where lessonProgress.id =:id")
     Optional<LessonProgress> findOneWithToOneRelationships(@Param("id") Long id);

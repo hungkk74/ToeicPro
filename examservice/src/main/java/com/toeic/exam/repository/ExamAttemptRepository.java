@@ -19,20 +19,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> {
 
-    public interface AttemptAuthView {
-        String getUserId();
-        AttemptStatus getStatus();
-    }
-
-    @Query("SELECT a.userId AS userId, a.status AS status FROM ExamAttempt a WHERE a.id = :id")
-    Optional<AttemptAuthView> findAuthById(Long id);
-
     default Optional<ExamAttempt> findOneWithEagerRelationships(Long id) {
         return this.findOneWithToOneRelationships(id);
-    }
-
-    default List<ExamAttempt> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
     }
 
     default Page<ExamAttempt> findAllWithEagerRelationships(Pageable pageable) {
@@ -44,9 +32,6 @@ public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> 
         countQuery = "select count(examAttempt) from ExamAttempt examAttempt"
     )
     Page<ExamAttempt> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select examAttempt from ExamAttempt examAttempt left join fetch examAttempt.exam")
-    List<ExamAttempt> findAllWithToOneRelationships();
 
     @Query("select examAttempt from ExamAttempt examAttempt left join fetch examAttempt.exam where examAttempt.id =:id")
     Optional<ExamAttempt> findOneWithToOneRelationships(@Param("id") Long id);

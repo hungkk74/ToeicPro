@@ -1,6 +1,7 @@
 package com.toeic.payment.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.util.StringUtils;
 
 /**
  * Properties specific to Paymentservice.
@@ -56,11 +57,7 @@ public class ApplicationProperties {
         private int expireMinutes = 15;
 
         public boolean isConfigured() {
-            return hasText(tmnCode) && hasText(hashSecret) && hasText(payUrl) && hasText(returnUrl);
-        }
-
-        private static boolean hasText(String value) {
-            return value != null && !value.isBlank();
+            return StringUtils.hasText(tmnCode) && StringUtils.hasText(hashSecret) && StringUtils.hasText(payUrl) && StringUtils.hasText(returnUrl);
         }
 
         public String getTmnCode() {

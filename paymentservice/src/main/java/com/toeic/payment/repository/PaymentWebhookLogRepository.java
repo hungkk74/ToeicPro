@@ -1,7 +1,6 @@
 package com.toeic.payment.repository;
 
 import com.toeic.payment.domain.PaymentWebhookLog;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,10 +17,6 @@ public interface PaymentWebhookLogRepository extends JpaRepository<PaymentWebhoo
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<PaymentWebhookLog> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<PaymentWebhookLog> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
@@ -31,9 +26,6 @@ public interface PaymentWebhookLogRepository extends JpaRepository<PaymentWebhoo
         countQuery = "select count(paymentWebhookLog) from PaymentWebhookLog paymentWebhookLog"
     )
     Page<PaymentWebhookLog> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select paymentWebhookLog from PaymentWebhookLog paymentWebhookLog left join fetch paymentWebhookLog.paymentTransaction")
-    List<PaymentWebhookLog> findAllWithToOneRelationships();
 
     @Query(
         "select paymentWebhookLog from PaymentWebhookLog paymentWebhookLog left join fetch paymentWebhookLog.paymentTransaction where paymentWebhookLog.id =:id"

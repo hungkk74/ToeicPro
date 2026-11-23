@@ -23,10 +23,6 @@ public interface ChapterRepository extends JpaRepository<Chapter, Long> {
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<Chapter> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<Chapter> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
@@ -36,9 +32,6 @@ public interface ChapterRepository extends JpaRepository<Chapter, Long> {
         countQuery = "select count(chapter) from Chapter chapter"
     )
     Page<Chapter> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select chapter from Chapter chapter left join fetch chapter.course")
-    List<Chapter> findAllWithToOneRelationships();
 
     @Query("select chapter from Chapter chapter left join fetch chapter.course where chapter.id =:id")
     Optional<Chapter> findOneWithToOneRelationships(@Param("id") Long id);

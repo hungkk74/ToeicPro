@@ -1,58 +1,80 @@
 package com.toeic.notification.service;
 
+import com.toeic.notification.domain.NotificationTemplate;
+import com.toeic.notification.repository.NotificationTemplateRepository;
 import com.toeic.notification.service.dto.NotificationTemplateDTO;
+import com.toeic.notification.service.mapper.NotificationTemplateMapper;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Service Interface for managing {@link com.toeic.notification.domain.NotificationTemplate}.
+ * Service for managing {@link com.toeic.notification.domain.NotificationTemplate}.
  */
-public interface NotificationTemplateService {
-    /**
-     * Save a notificationTemplate.
-     *
-     * @param notificationTemplateDTO the entity to save.
-     * @return the persisted entity.
-     */
-    NotificationTemplateDTO save(NotificationTemplateDTO notificationTemplateDTO);
+@Service
+@Transactional
+public class NotificationTemplateService {
 
-    /**
-     * Updates a notificationTemplate.
-     *
-     * @param notificationTemplateDTO the entity to update.
-     * @return the persisted entity.
-     */
-    NotificationTemplateDTO update(NotificationTemplateDTO notificationTemplateDTO);
+    private static final Logger LOG = LoggerFactory.getLogger(NotificationTemplateService.class);
 
-    /**
-     * Partially updates a notificationTemplate.
-     *
-     * @param notificationTemplateDTO the entity to update partially.
-     * @return the persisted entity.
-     */
-    Optional<NotificationTemplateDTO> partialUpdate(NotificationTemplateDTO notificationTemplateDTO);
+    private final NotificationTemplateRepository notificationTemplateRepository;
 
-    /**
-     * Get all the notificationTemplates.
-     *
-     * @param pageable the pagination information.
-     * @return the list of entities.
-     */
-    Page<NotificationTemplateDTO> findAll(Pageable pageable);
+    private final NotificationTemplateMapper notificationTemplateMapper;
 
-    /**
-     * Get the "id" notificationTemplate.
-     *
-     * @param id the id of the entity.
-     * @return the entity.
-     */
-    Optional<NotificationTemplateDTO> findOne(Long id);
+    public NotificationTemplateService(
+        NotificationTemplateRepository notificationTemplateRepository,
+        NotificationTemplateMapper notificationTemplateMapper
+    ) {
+        this.notificationTemplateRepository = notificationTemplateRepository;
+        this.notificationTemplateMapper = notificationTemplateMapper;
+    }
 
-    /**
-     * Delete the "id" notificationTemplate.
-     *
-     * @param id the id of the entity.
-     */
-    void delete(Long id);
+    public NotificationTemplateDTO save(NotificationTemplateDTO notificationTemplateDTO) {
+        LOG.debug("Request to save NotificationTemplate : {}", notificationTemplateDTO);
+        NotificationTemplate notificationTemplate = notificationTemplateMapper.toEntity(notificationTemplateDTO);
+        notificationTemplate = notificationTemplateRepository.save(notificationTemplate);
+        return notificationTemplateMapper.toDto(notificationTemplate);
+    }
+
+    public NotificationTemplateDTO update(NotificationTemplateDTO notificationTemplateDTO) {
+        LOG.debug("Request to update NotificationTemplate : {}", notificationTemplateDTO);
+        NotificationTemplate notificationTemplate = notificationTemplateMapper.toEntity(notificationTemplateDTO);
+        notificationTemplate = notificationTemplateRepository.save(notificationTemplate);
+        return notificationTemplateMapper.toDto(notificationTemplate);
+    }
+
+    public Optional<NotificationTemplateDTO> partialUpdate(NotificationTemplateDTO notificationTemplateDTO) {
+        LOG.debug("Request to partially update NotificationTemplate : {}", notificationTemplateDTO);
+
+        return notificationTemplateRepository
+            .findById(notificationTemplateDTO.getId())
+            .map(existingNotificationTemplate -> {
+                notificationTemplateMapper.partialUpdate(existingNotificationTemplate, notificationTemplateDTO);
+
+                return existingNotificationTemplate;
+            })
+            .map(notificationTemplateRepository::save)
+            .map(notificationTemplateMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<NotificationTemplateDTO> findAll(Pageable pageable) {
+        LOG.debug("Request to get all NotificationTemplates");
+        return notificationTemplateRepository.findAll(pageable).map(notificationTemplateMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<NotificationTemplateDTO> findOne(Long id) {
+        LOG.debug("Request to get NotificationTemplate : {}", id);
+        return notificationTemplateRepository.findById(id).map(notificationTemplateMapper::toDto);
+    }
+
+    public void delete(Long id) {
+        LOG.debug("Request to delete NotificationTemplate : {}", id);
+        notificationTemplateRepository.deleteById(id);
+    }
 }

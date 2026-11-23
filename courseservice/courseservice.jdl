@@ -113,6 +113,6 @@ relationship ManyToOne {
  * Cấu hình sinh mã nguồn chuẩn nghiệp vụ
  */
 dto * with mapstruct
-service * with serviceImpl
+service * with serviceClass
 paginate Course, CourseEnrollment with pagination
 paginate Chapter, Lesson, LessonProgress with infinite-scroll
