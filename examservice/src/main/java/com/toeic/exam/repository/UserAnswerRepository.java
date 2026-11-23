@@ -45,8 +45,13 @@ public interface UserAnswerRepository extends JpaRepository<UserAnswer, Long> {
     @Query("DELETE FROM UserAnswer ua WHERE ua.examAttempt.id = :attemptId")
     void deleteByExamAttemptId(@Param("attemptId") Long attemptId);
 
+    // Status re-checked at delete time: an attempt may be submitted between selecting its id and deleting it.
     @Modifying(clearAutomatically = true)
-    @Query("DELETE FROM UserAnswer ua WHERE ua.examAttempt.id IN :attemptIds")
-    void deleteByExamAttemptIdIn(@Param("attemptIds") List<Long> attemptIds);
+    @Query(
+        "DELETE FROM UserAnswer ua WHERE ua.examAttempt.id IN (" +
+        "SELECT a.id FROM ExamAttempt a WHERE a.id IN :attemptIds " +
+        "AND a.status = com.toeic.exam.domain.enumeration.AttemptStatus.IN_PROGRESS)"
+    )
+    void deleteByInProgressExamAttemptIdIn(@Param("attemptIds") List<Long> attemptIds);
 }
 

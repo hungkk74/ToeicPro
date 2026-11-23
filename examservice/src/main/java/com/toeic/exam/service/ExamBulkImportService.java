@@ -17,7 +17,10 @@ import com.toeic.exam.service.dto.create.QuestionGroupCreateDTO;
 import com.toeic.exam.service.mapper.ExamMapper;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -54,6 +57,7 @@ public class ExamBulkImportService {
 
     public ExamDTO createFullExam(FullExamCreateDTO request) {
         LOG.debug("Request to bulk import Exam: {}", request.getTitle());
+        validateStructure(request);
 
         Exam exam = new Exam();
         exam.setCode(request.getCode());
@@ -149,5 +153,34 @@ public class ExamBulkImportService {
         }
 
         return examMapper.toDto(exam);
+    }
+
+    private static void validateStructure(FullExamCreateDTO request) {
+        Set<Integer> questionNumbers = new HashSet<>();
+        for (PartCreateDTO partDto : request.getParts() == null ? List.<PartCreateDTO>of() : request.getParts()) {
+            if (partDto.getQuestionGroups() == null) {
+                continue;
+            }
+            for (QuestionGroupCreateDTO groupDto : partDto.getQuestionGroups()) {
+                if (groupDto.getQuestions() == null) {
+                    continue;
+                }
+                for (QuestionCreateDTO qDto : groupDto.getQuestions()) {
+                    if (!questionNumbers.add(qDto.getQuestionNumber())) {
+                        throw new IllegalArgumentException("Trùng số thứ tự câu hỏi #" + qDto.getQuestionNumber());
+                    }
+                    if (Objects.equals(partDto.getPartNumber(), 2) && "D".equalsIgnoreCase(qDto.getCorrectOption())) {
+                        throw new IllegalArgumentException(
+                            "Part 2 chỉ có 3 đáp án A-C, câu #" + qDto.getQuestionNumber() + " không thể có đáp án đúng là D"
+                        );
+                    }
+                }
+            }
+        }
+        if (!Objects.equals(request.getTotalQuestions(), questionNumbers.size())) {
+            throw new IllegalArgumentException(
+                "totalQuestions (" + request.getTotalQuestions() + ") không khớp số câu thực tế (" + questionNumbers.size() + ")"
+            );
+        }
     }
 }

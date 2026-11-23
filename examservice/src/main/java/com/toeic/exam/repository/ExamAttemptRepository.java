@@ -78,8 +78,16 @@ public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> 
         Pageable pageable
     );
 
+    @Query("SELECT a.id FROM ExamAttempt a WHERE a.userId = :userId AND a.exam.id = :examId AND a.status = :status")
+    List<Long> findIdsByUserIdAndExamIdAndStatus(
+        @Param("userId") String userId,
+        @Param("examId") Long examId,
+        @Param("status") AttemptStatus status
+    );
+
+    // Status re-checked at delete time: an attempt may be submitted between selecting its id and deleting it.
     @Modifying(clearAutomatically = true)
-    @Query("DELETE FROM ExamAttempt a WHERE a.id IN :ids")
-    void deleteAllByIdIn(@Param("ids") List<Long> ids);
+    @Query("DELETE FROM ExamAttempt a WHERE a.id IN :ids AND a.status = com.toeic.exam.domain.enumeration.AttemptStatus.IN_PROGRESS")
+    void deleteInProgressByIdIn(@Param("ids") List<Long> ids);
 }
 
