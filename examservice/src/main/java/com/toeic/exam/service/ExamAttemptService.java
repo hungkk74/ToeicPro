@@ -157,16 +157,12 @@ public class ExamAttemptService {
     public ExamResultDTO submitExam(Long attemptId, ExamSubmissionDTO dto) {
         LOG.debug("Request to submit ExamAttempt : {}", attemptId);
 
-        ExamAttemptRepository.AttemptAuthView auth = examAttemptRepository
-            .findAuthById(attemptId)
-            .orElseThrow(() -> new EntityNotFoundException("Attempt not found with id: " + attemptId));
-        if (auth.getStatus() != AttemptStatus.IN_PROGRESS) {
-            throw new IllegalStateException("Bài thi đã được nộp trước đó");
-        }
-        SecurityUtils.checkOwnershipOrAdmin(auth.getUserId(), "Bạn không có quyền nộp bài thi này!");
-
         ExamAttempt attempt = examAttemptRepository.findOneForUpdate(attemptId)
             .orElseThrow(() -> new EntityNotFoundException("Attempt not found with id: " + attemptId));
+        SecurityUtils.checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền nộp bài thi này!");
+        if (attempt.getStatus() != AttemptStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Bài thi đã được nộp trước đó");
+        }
         attempt.validateSubmitDeadline(Instant.now(), SUBMIT_GRACE);
 
         List<Question> allQuestions = questionRepository.findByExamIdForScoring(attempt.getExam().getId());

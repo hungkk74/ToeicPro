@@ -3,7 +3,6 @@ package com.toeic.course.repository;
 import com.toeic.course.domain.CourseEnrollment;
 import com.toeic.course.domain.enumeration.EnrollmentStatus;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,10 +19,6 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<CourseEnrollment> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<CourseEnrollment> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
@@ -33,9 +28,6 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
         countQuery = "select count(courseEnrollment) from CourseEnrollment courseEnrollment"
     )
     Page<CourseEnrollment> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select courseEnrollment from CourseEnrollment courseEnrollment left join fetch courseEnrollment.course")
-    List<CourseEnrollment> findAllWithToOneRelationships();
 
     @Query(
         "select courseEnrollment from CourseEnrollment courseEnrollment left join fetch courseEnrollment.course where courseEnrollment.id =:id"

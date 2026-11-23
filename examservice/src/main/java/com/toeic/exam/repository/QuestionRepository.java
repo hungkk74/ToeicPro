@@ -19,10 +19,6 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<Question> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<Question> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
@@ -32,9 +28,6 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
         countQuery = "select count(question) from Question question"
     )
     Page<Question> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select question from Question question left join fetch question.part")
-    List<Question> findAllWithToOneRelationships();
 
     @Query("select question from Question question left join fetch question.part where question.id =:id")
     Optional<Question> findOneWithToOneRelationships(@Param("id") Long id);

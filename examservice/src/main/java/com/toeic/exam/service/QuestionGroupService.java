@@ -4,7 +4,6 @@ import com.toeic.exam.domain.QuestionGroup;
 import com.toeic.exam.repository.QuestionGroupRepository;
 import com.toeic.exam.service.dto.QuestionGroupDTO;
 import com.toeic.exam.service.mapper.QuestionGroupMapper;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
@@ -71,12 +70,6 @@ public class QuestionGroupService {
     public Page<QuestionGroupDTO> findAllWithEagerRelationships(Pageable pageable) {
         LOG.debug("Request to get a page of QuestionGroups with eager relationships");
         return questionGroupRepository.findAllWithEagerRelationships(pageable).map(questionGroupMapper::toDto);
-    }
-
-    @Transactional(readOnly = true)
-    public List<QuestionGroupDTO> findAllWithEagerRelationships() {
-        LOG.debug("Request to get all QuestionGroups with eager relationships");
-        return questionGroupRepository.findAllWithEagerRelationships().stream().map(questionGroupMapper::toDto).toList();
     }
 
     @Transactional(readOnly = true)

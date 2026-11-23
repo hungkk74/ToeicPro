@@ -211,23 +211,6 @@ class QuestionGroupResourceIT {
             .andExpect(jsonPath("$.[*].imageUrl").value(hasItem(DEFAULT_IMAGE_URL)));
     }
 
-    @SuppressWarnings({ "unchecked" })
-    void getAllQuestionGroupsWithEagerRelationshipsIsEnabled() throws Exception {
-        when(questionGroupServiceMock.findAllWithEagerRelationships()).thenReturn(new ArrayList<>());
-
-        restQuestionGroupMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
-
-        verify(questionGroupServiceMock, times(1)).findAllWithEagerRelationships();
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllQuestionGroupsWithEagerRelationshipsIsNotEnabled() throws Exception {
-        when(questionGroupServiceMock.findAllWithEagerRelationships()).thenReturn(new ArrayList<>());
-
-        restQuestionGroupMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
-        verify(questionGroupRepositoryMock, times(1)).findAll(any(Pageable.class));
-    }
-
     @Test
     @Transactional
     void getQuestionGroup() throws Exception {

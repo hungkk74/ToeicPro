@@ -1,65 +1,106 @@
 package com.toeic.course.service;
 
+import com.toeic.course.domain.Course;
+import com.toeic.course.repository.CourseRepository;
+import com.toeic.course.repository.LessonRepository;
+import com.toeic.course.security.AuthoritiesConstants;
+import com.toeic.course.security.SecurityUtils;
 import com.toeic.course.service.dto.CourseDTO;
+import com.toeic.course.service.mapper.CourseMapper;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Service Interface for managing {@link com.toeic.course.domain.Course}.
+ * Service for managing {@link com.toeic.course.domain.Course}.
  */
-public interface CourseService {
-    /**
-     * Save a course.
-     *
-     * @param courseDTO the entity to save.
-     * @return the persisted entity.
-     */
-    CourseDTO save(CourseDTO courseDTO);
+@Service
+@Transactional
+public class CourseService {
 
-    /**
-     * Updates a course.
-     *
-     * @param courseDTO the entity to update.
-     * @return the persisted entity.
-     */
-    CourseDTO update(CourseDTO courseDTO);
+    private static final Logger LOG = LoggerFactory.getLogger(CourseService.class);
 
-    /**
-     * Partially updates a course.
-     *
-     * @param courseDTO the entity to update partially.
-     * @return the persisted entity.
-     */
-    Optional<CourseDTO> partialUpdate(CourseDTO courseDTO);
+    private final CourseRepository courseRepository;
 
-    /**
-     * Get all the courses.
-     *
-     * @param pageable the pagination information.
-     * @return the list of entities.
-     */
-    Page<CourseDTO> findAll(Pageable pageable);
+    private final LessonRepository lessonRepository;
 
-    /**
-     * Get the "id" course.
-     *
-     * @param id the id of the entity.
-     * @return the entity.
-     */
-    Optional<CourseDTO> findOne(Long id);
+    private final CourseMapper courseMapper;
 
-    /**
-     * Delete the "id" course.
-     *
-     * @param id the id of the entity.
-     */
-    void delete(Long id);
+    public CourseService(CourseRepository courseRepository, LessonRepository lessonRepository, CourseMapper courseMapper) {
+        this.courseRepository = courseRepository;
+        this.lessonRepository = lessonRepository;
+        this.courseMapper = courseMapper;
+    }
 
-    /**
-     * Recompute totalLessons and totalDurationSeconds from the course's lessons.
-     *
-     * @param courseId the id of the course.
-     */
-    void refreshTotals(Long courseId);
+    public CourseDTO save(CourseDTO courseDTO) {
+        LOG.debug("Request to save Course : {}", courseDTO);
+        Course course = courseMapper.toEntity(courseDTO);
+        validatePricing(course);
+        course = courseRepository.save(course);
+        return courseMapper.toDto(course);
+    }
+
+    public CourseDTO update(CourseDTO courseDTO) {
+        LOG.debug("Request to update Course : {}", courseDTO);
+        Course course = courseMapper.toEntity(courseDTO);
+        validatePricing(course);
+        course = courseRepository.save(course);
+        return courseMapper.toDto(course);
+    }
+
+    public Optional<CourseDTO> partialUpdate(CourseDTO courseDTO) {
+        LOG.debug("Request to partially update Course : {}", courseDTO);
+
+        return courseRepository
+            .findById(courseDTO.getId())
+            .map(existingCourse -> {
+                courseMapper.partialUpdate(existingCourse, courseDTO);
+                validatePricing(existingCourse);
+                return existingCourse;
+            })
+            .map(courseRepository::save)
+            .map(courseMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CourseDTO> findAll(Pageable pageable) {
+        LOG.debug("Request to get all Courses");
+        Page<Course> page = isAdmin() ? courseRepository.findAll(pageable) : courseRepository.findByIsPublishedTrue(pageable);
+        return page.map(courseMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<CourseDTO> findOne(Long id) {
+        LOG.debug("Request to get Course : {}", id);
+        return (isAdmin() ? courseRepository.findById(id) : courseRepository.findByIdAndIsPublishedTrue(id)).map(courseMapper::toDto);
+    }
+
+    public void delete(Long id) {
+        LOG.debug("Request to delete Course : {}", id);
+        courseRepository.deleteById(id);
+    }
+
+    public void refreshTotals(Long courseId) {
+        courseRepository
+            .findById(courseId)
+            .ifPresent(course -> {
+                LessonRepository.CourseTotals totals = lessonRepository.sumTotalsByCourseId(courseId);
+                course.setTotalLessons(totals.getLessonCount().intValue());
+                course.setTotalDurationSeconds(totals.getTotalSeconds().intValue());
+            });
+    }
+
+    private static void validatePricing(Course course) {
+        if (course.getDiscountPrice() != null && course.getPrice() != null && course.getDiscountPrice().compareTo(course.getPrice()) > 0) {
+            throw new IllegalArgumentException("Giá khuyến mãi không được lớn hơn giá gốc");
+        }
+    }
+
+    private static boolean isAdmin() {
+        return SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN);
+    }
 }

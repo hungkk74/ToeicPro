@@ -1,6 +1,7 @@
 package com.toeic.exam.web.rest;
 
 import com.toeic.exam.repository.ExamRepository;
+import com.toeic.exam.service.ExamBulkImportService;
 import com.toeic.exam.service.ExamService;
 import com.toeic.exam.service.dto.ExamDTO;
 import com.toeic.exam.web.rest.errors.BadRequestAlertException;
@@ -44,10 +45,13 @@ public class ExamResource {
 
     private final ExamService examService;
 
+    private final ExamBulkImportService examBulkImportService;
+
     private final ExamRepository examRepository;
 
-    public ExamResource(ExamService examService, ExamRepository examRepository) {
+    public ExamResource(ExamService examService, ExamBulkImportService examBulkImportService, ExamRepository examRepository) {
         this.examService = examService;
+        this.examBulkImportService = examBulkImportService;
         this.examRepository = examRepository;
     }
 
@@ -83,7 +87,7 @@ public class ExamResource {
     public ResponseEntity<ExamDTO> createFullExam(@Valid @RequestBody FullExamCreateDTO request) throws URISyntaxException {
         LOG.debug("REST request to bulk import full Exam: {}", request.getTitle());
         
-        ExamDTO examDTO = examService.createFullExam(request);
+        ExamDTO examDTO = examBulkImportService.createFullExam(request);
         
         return ResponseEntity.created(new URI("/api/exams/" + examDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, examDTO.getId().toString()))

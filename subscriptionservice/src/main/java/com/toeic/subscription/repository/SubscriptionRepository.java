@@ -3,7 +3,6 @@ package com.toeic.subscription.repository;
 import com.toeic.subscription.domain.Subscription;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,10 +19,6 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
         return this.findOneWithToOneRelationships(id);
     }
 
-    default List<Subscription> findAllWithEagerRelationships() {
-        return this.findAllWithToOneRelationships();
-    }
-
     default Page<Subscription> findAllWithEagerRelationships(Pageable pageable) {
         return this.findAllWithToOneRelationships(pageable);
     }
@@ -33,9 +28,6 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
         countQuery = "select count(subscription) from Subscription subscription"
     )
     Page<Subscription> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select subscription from Subscription subscription left join fetch subscription.plan")
-    List<Subscription> findAllWithToOneRelationships();
 
     @Query("select subscription from Subscription subscription left join fetch subscription.plan where subscription.id =:id")
     Optional<Subscription> findOneWithToOneRelationships(@Param("id") Long id);

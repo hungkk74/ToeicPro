@@ -1,66 +1,84 @@
 package com.toeic.course.service;
 
+import com.toeic.course.domain.CourseEnrollment;
+import com.toeic.course.repository.CourseEnrollmentRepository;
 import com.toeic.course.service.dto.CourseEnrollmentDTO;
+import com.toeic.course.service.mapper.CourseEnrollmentMapper;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Service Interface for managing {@link com.toeic.course.domain.CourseEnrollment}.
+ * Service for managing {@link com.toeic.course.domain.CourseEnrollment}.
  */
-public interface CourseEnrollmentService {
-    /**
-     * Save a courseEnrollment.
-     *
-     * @param courseEnrollmentDTO the entity to save.
-     * @return the persisted entity.
-     */
-    CourseEnrollmentDTO save(CourseEnrollmentDTO courseEnrollmentDTO);
+@Service
+@Transactional
+public class CourseEnrollmentService {
 
-    /**
-     * Updates a courseEnrollment.
-     *
-     * @param courseEnrollmentDTO the entity to update.
-     * @return the persisted entity.
-     */
-    CourseEnrollmentDTO update(CourseEnrollmentDTO courseEnrollmentDTO);
+    private static final Logger LOG = LoggerFactory.getLogger(CourseEnrollmentService.class);
 
-    /**
-     * Partially updates a courseEnrollment.
-     *
-     * @param courseEnrollmentDTO the entity to update partially.
-     * @return the persisted entity.
-     */
-    Optional<CourseEnrollmentDTO> partialUpdate(CourseEnrollmentDTO courseEnrollmentDTO);
+    private final CourseEnrollmentRepository courseEnrollmentRepository;
 
-    /**
-     * Get all the courseEnrollments.
-     *
-     * @param pageable the pagination information.
-     * @return the list of entities.
-     */
-    Page<CourseEnrollmentDTO> findAll(Pageable pageable);
+    private final CourseEnrollmentMapper courseEnrollmentMapper;
 
-    /**
-     * Get all the courseEnrollments with eager load of many-to-many relationships.
-     *
-     * @param pageable the pagination information.
-     * @return the list of entities.
-     */
-    Page<CourseEnrollmentDTO> findAllWithEagerRelationships(Pageable pageable);
+    public CourseEnrollmentService(
+        CourseEnrollmentRepository courseEnrollmentRepository,
+        CourseEnrollmentMapper courseEnrollmentMapper
+    ) {
+        this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.courseEnrollmentMapper = courseEnrollmentMapper;
+    }
 
-    /**
-     * Get the "id" courseEnrollment.
-     *
-     * @param id the id of the entity.
-     * @return the entity.
-     */
-    Optional<CourseEnrollmentDTO> findOne(Long id);
+    public CourseEnrollmentDTO save(CourseEnrollmentDTO courseEnrollmentDTO) {
+        LOG.debug("Request to save CourseEnrollment : {}", courseEnrollmentDTO);
+        CourseEnrollment courseEnrollment = courseEnrollmentMapper.toEntity(courseEnrollmentDTO);
+        courseEnrollment = courseEnrollmentRepository.save(courseEnrollment);
+        return courseEnrollmentMapper.toDto(courseEnrollment);
+    }
 
-    /**
-     * Delete the "id" courseEnrollment.
-     *
-     * @param id the id of the entity.
-     */
-    void delete(Long id);
+    public CourseEnrollmentDTO update(CourseEnrollmentDTO courseEnrollmentDTO) {
+        LOG.debug("Request to update CourseEnrollment : {}", courseEnrollmentDTO);
+        CourseEnrollment courseEnrollment = courseEnrollmentMapper.toEntity(courseEnrollmentDTO);
+        courseEnrollment = courseEnrollmentRepository.save(courseEnrollment);
+        return courseEnrollmentMapper.toDto(courseEnrollment);
+    }
+
+    public Optional<CourseEnrollmentDTO> partialUpdate(CourseEnrollmentDTO courseEnrollmentDTO) {
+        LOG.debug("Request to partially update CourseEnrollment : {}", courseEnrollmentDTO);
+
+        return courseEnrollmentRepository
+            .findById(courseEnrollmentDTO.getId())
+            .map(existingCourseEnrollment -> {
+                courseEnrollmentMapper.partialUpdate(existingCourseEnrollment, courseEnrollmentDTO);
+
+                return existingCourseEnrollment;
+            })
+            .map(courseEnrollmentRepository::save)
+            .map(courseEnrollmentMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CourseEnrollmentDTO> findAll(Pageable pageable) {
+        LOG.debug("Request to get all CourseEnrollments");
+        return courseEnrollmentRepository.findAll(pageable).map(courseEnrollmentMapper::toDto);
+    }
+
+    public Page<CourseEnrollmentDTO> findAllWithEagerRelationships(Pageable pageable) {
+        return courseEnrollmentRepository.findAllWithEagerRelationships(pageable).map(courseEnrollmentMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<CourseEnrollmentDTO> findOne(Long id) {
+        LOG.debug("Request to get CourseEnrollment : {}", id);
+        return courseEnrollmentRepository.findOneWithEagerRelationships(id).map(courseEnrollmentMapper::toDto);
+    }
+
+    public void delete(Long id) {
+        LOG.debug("Request to delete CourseEnrollment : {}", id);
+        courseEnrollmentRepository.deleteById(id);
+    }
 }

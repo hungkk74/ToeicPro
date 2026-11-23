@@ -1,58 +1,98 @@
 package com.toeic.payment.service;
 
+import com.toeic.payment.domain.PaymentTransaction;
+import com.toeic.payment.repository.PaymentTransactionRepository;
 import com.toeic.payment.service.dto.PaymentTransactionDTO;
+import com.toeic.payment.service.mapper.PaymentTransactionMapper;
 import java.util.Optional;
+import com.toeic.payment.domain.enumeration.PaymentStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Service Interface for managing {@link com.toeic.payment.domain.PaymentTransaction}.
+ * Service for managing {@link com.toeic.payment.domain.PaymentTransaction}.
  */
-public interface PaymentTransactionService {
-    /**
-     * Save a paymentTransaction.
-     *
-     * @param paymentTransactionDTO the entity to save.
-     * @return the persisted entity.
-     */
-    PaymentTransactionDTO save(PaymentTransactionDTO paymentTransactionDTO);
+@Service
+@Transactional
+public class PaymentTransactionService {
 
-    /**
-     * Updates a paymentTransaction.
-     *
-     * @param paymentTransactionDTO the entity to update.
-     * @return the persisted entity.
-     */
-    PaymentTransactionDTO update(PaymentTransactionDTO paymentTransactionDTO);
+    private static final Logger LOG = LoggerFactory.getLogger(PaymentTransactionService.class);
 
-    /**
-     * Partially updates a paymentTransaction.
-     *
-     * @param paymentTransactionDTO the entity to update partially.
-     * @return the persisted entity.
-     */
-    Optional<PaymentTransactionDTO> partialUpdate(PaymentTransactionDTO paymentTransactionDTO);
+    private final PaymentTransactionRepository paymentTransactionRepository;
 
-    /**
-     * Get all the paymentTransactions.
-     *
-     * @param pageable the pagination information.
-     * @return the list of entities.
-     */
-    Page<PaymentTransactionDTO> findAll(Pageable pageable);
+    private final PaymentTransactionMapper paymentTransactionMapper;
 
-    /**
-     * Get the "id" paymentTransaction.
-     *
-     * @param id the id of the entity.
-     * @return the entity.
-     */
-    Optional<PaymentTransactionDTO> findOne(Long id);
+    private final PaymentEventPublisher paymentEventPublisher;
 
-    /**
-     * Delete the "id" paymentTransaction.
-     *
-     * @param id the id of the entity.
-     */
-    void delete(Long id);
+    public PaymentTransactionService(
+        PaymentTransactionRepository paymentTransactionRepository,
+        PaymentTransactionMapper paymentTransactionMapper,
+        PaymentEventPublisher paymentEventPublisher
+    ) {
+        this.paymentTransactionRepository = paymentTransactionRepository;
+        this.paymentTransactionMapper = paymentTransactionMapper;
+        this.paymentEventPublisher = paymentEventPublisher;
+    }
+
+    public PaymentTransactionDTO save(PaymentTransactionDTO paymentTransactionDTO) {
+        LOG.debug("Request to save PaymentTransaction : {}", paymentTransactionDTO);
+        PaymentTransaction paymentTransaction = paymentTransactionMapper.toEntity(paymentTransactionDTO);
+        paymentTransaction = paymentTransactionRepository.save(paymentTransaction);
+        paymentEventPublisher.publishIfSuccess(paymentTransaction);
+        return paymentTransactionMapper.toDto(paymentTransaction);
+    }
+
+    public PaymentTransactionDTO update(PaymentTransactionDTO paymentTransactionDTO) {
+        LOG.debug("Request to update PaymentTransaction : {}", paymentTransactionDTO);
+        PaymentStatus oldStatus = paymentTransactionRepository
+            .findById(paymentTransactionDTO.getId())
+            .map(PaymentTransaction::getStatus)
+            .orElse(null);
+
+        PaymentTransaction paymentTransaction = paymentTransactionMapper.toEntity(paymentTransactionDTO);
+        paymentTransaction = paymentTransactionRepository.save(paymentTransaction);
+
+        if (paymentTransaction.getStatus() == PaymentStatus.SUCCESS && oldStatus != PaymentStatus.SUCCESS) {
+            paymentEventPublisher.publishIfSuccess(paymentTransaction);
+        }
+        return paymentTransactionMapper.toDto(paymentTransaction);
+    }
+
+    public Optional<PaymentTransactionDTO> partialUpdate(PaymentTransactionDTO paymentTransactionDTO) {
+        LOG.debug("Request to partially update PaymentTransaction : {}", paymentTransactionDTO);
+
+        return paymentTransactionRepository
+            .findById(paymentTransactionDTO.getId())
+            .map(existingPaymentTransaction -> {
+                PaymentStatus oldStatus = existingPaymentTransaction.getStatus();
+                paymentTransactionMapper.partialUpdate(existingPaymentTransaction, paymentTransactionDTO);
+                PaymentTransaction saved = paymentTransactionRepository.save(existingPaymentTransaction);
+                if (saved.getStatus() == PaymentStatus.SUCCESS && oldStatus != PaymentStatus.SUCCESS) {
+                    paymentEventPublisher.publishIfSuccess(saved);
+                }
+                return saved;
+            })
+            .map(paymentTransactionMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PaymentTransactionDTO> findAll(Pageable pageable) {
+        LOG.debug("Request to get all PaymentTransactions");
+        return paymentTransactionRepository.findAll(pageable).map(paymentTransactionMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<PaymentTransactionDTO> findOne(Long id) {
+        LOG.debug("Request to get PaymentTransaction : {}", id);
+        return paymentTransactionRepository.findById(id).map(paymentTransactionMapper::toDto);
+    }
+
+    public void delete(Long id) {
+        LOG.debug("Request to delete PaymentTransaction : {}", id);
+        paymentTransactionRepository.deleteById(id);
+    }
 }
