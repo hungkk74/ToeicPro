@@ -13,6 +13,7 @@ import com.toeic.course.IntegrationTest;
 import com.toeic.course.domain.Lesson;
 import com.toeic.course.domain.LessonProgress;
 import com.toeic.course.repository.LessonProgressRepository;
+import com.toeic.course.security.AuthoritiesConstants;
 import com.toeic.course.service.LessonProgressService;
 import com.toeic.course.service.dto.LessonProgressDTO;
 import com.toeic.course.service.mapper.LessonProgressMapper;
@@ -43,7 +44,7 @@ import tools.jackson.databind.ObjectMapper;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class LessonProgressResourceIT {
 
     private static final String DEFAULT_USER_ID = "AAAAAAAAAA";

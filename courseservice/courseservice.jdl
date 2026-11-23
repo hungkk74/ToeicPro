@@ -63,6 +63,7 @@ entity Lesson {
   content TextBlob                                   // Nội dung bài giảng dạng văn bản
   isFreePreview Boolean required                     // true = Cho phép học viên học thử miễn phí
   sortOrder Integer required min(1)                  // Thứ tự bài học trong chương
+  examId Long                                        // Đề thi bên examservice (bắt buộc với QUIZ)
 }
 
 /**

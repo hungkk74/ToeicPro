@@ -45,6 +45,8 @@ public class LessonDTO implements Serializable {
     @NotNull
     private ChapterDTO chapter;
 
+    private Long examId;
+
     public Long getId() {
         return id;
     }
@@ -125,6 +127,14 @@ public class LessonDTO implements Serializable {
         this.chapter = chapter;
     }
 
+    public Long getExamId() {
+        return examId;
+    }
+
+    public void setExamId(Long examId) {
+        this.examId = examId;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -160,6 +170,7 @@ public class LessonDTO implements Serializable {
             ", isFreePreview='" + getIsFreePreview() + "'" +
             ", sortOrder=" + getSortOrder() +
             ", chapter=" + getChapter() +
+            ", examId=" + getExamId() +
             "}";
     }
 }

@@ -14,6 +14,7 @@ import com.toeic.subscription.domain.PaymentTransaction;
 import com.toeic.subscription.domain.enumeration.PaymentGateway;
 import com.toeic.subscription.domain.enumeration.PaymentStatus;
 import com.toeic.subscription.repository.PaymentTransactionRepository;
+import com.toeic.subscription.security.AuthoritiesConstants;
 import com.toeic.subscription.service.dto.PaymentTransactionDTO;
 import com.toeic.subscription.service.mapper.PaymentTransactionMapper;
 import jakarta.persistence.EntityManager;
@@ -37,7 +38,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class PaymentTransactionResourceIT {
 
     private static final String DEFAULT_ORDER_CODE = "AAAAAAAAAA";

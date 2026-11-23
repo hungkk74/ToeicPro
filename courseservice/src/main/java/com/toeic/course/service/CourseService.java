@@ -55,4 +55,11 @@ public interface CourseService {
      * @param id the id of the entity.
      */
     void delete(Long id);
+
+    /**
+     * Recompute totalLessons and totalDurationSeconds from the course's lessons.
+     *
+     * @param courseId the id of the course.
+     */
+    void refreshTotals(Long courseId);
 }

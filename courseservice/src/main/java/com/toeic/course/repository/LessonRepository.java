@@ -37,4 +37,25 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
     @Query("select lesson from Lesson lesson left join fetch lesson.chapter where lesson.id =:id")
     Optional<Lesson> findOneWithToOneRelationships(@Param("id") Long id);
+
+    interface CourseTotals {
+        Number getLessonCount();
+        Number getTotalSeconds();
+    }
+
+    @Query("select l from Lesson l join fetch l.chapter ch join fetch ch.course where l.id = :id")
+    Optional<Lesson> findWithChapterAndCourseById(@Param("id") Long id);
+
+    List<Lesson> findByChapterCourseIdOrderBySortOrderAscIdAsc(Long courseId);
+
+    @Query("select l.id from Lesson l join l.chapter ch where ch.course.id = :courseId order by ch.sortOrder, ch.id, l.sortOrder, l.id")
+    List<Long> findIdsByCourseIdInCurriculumOrder(@Param("courseId") Long courseId);
+
+    @Query("select l.chapter.course.id from Lesson l where l.id = :id")
+    Optional<Long> findCourseIdById(@Param("id") Long id);
+
+    @Query(
+        "select count(l) as lessonCount, coalesce(sum(l.durationSeconds), 0) as totalSeconds from Lesson l where l.chapter.course.id = :courseId"
+    )
+    CourseTotals sumTotalsByCourseId(@Param("courseId") Long courseId);
 }

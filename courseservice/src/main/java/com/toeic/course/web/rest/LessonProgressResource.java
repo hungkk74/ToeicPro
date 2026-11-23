@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.toeic.course.security.AuthoritiesConstants;
@@ -71,16 +72,12 @@ public class LessonProgressResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<LessonProgressDTO> createLessonProgress(@Valid @RequestBody LessonProgressDTO lessonProgressDTO)
         throws URISyntaxException {
         LOG.debug("REST request to save LessonProgress : {}", lessonProgressDTO);
         if (lessonProgressDTO.getId() != null) {
             throw new BadRequestAlertException("A new lessonProgress cannot already have an ID", ENTITY_NAME, "idexists");
-        }
-        if (!SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            String currentUser = SecurityUtils.getCurrentUserLogin()
-                .orElseThrow(() -> new AccessDeniedException("User is not authenticated"));
-            lessonProgressDTO.setUserId(currentUser);
         }
         lessonProgressDTO = lessonProgressService.save(lessonProgressDTO);
         return ResponseEntity.created(new URI("/api/lesson-progresses/" + lessonProgressDTO.getId()))
@@ -99,6 +96,7 @@ public class LessonProgressResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<LessonProgressDTO> updateLessonProgress(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody LessonProgressDTO lessonProgressDTO
@@ -113,13 +111,6 @@ public class LessonProgressResource {
 
         if (!lessonProgressRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
-
-        checkOwnership(id);
-        if (!SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            String currentUser = SecurityUtils.getCurrentUserLogin()
-                .orElseThrow(() -> new AccessDeniedException("User is not authenticated"));
-            lessonProgressDTO.setUserId(currentUser);
         }
 
         lessonProgressDTO = lessonProgressService.update(lessonProgressDTO);
@@ -140,6 +131,7 @@ public class LessonProgressResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<LessonProgressDTO> partialUpdateLessonProgress(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody LessonProgressDTO lessonProgressDTO
@@ -154,13 +146,6 @@ public class LessonProgressResource {
 
         if (!lessonProgressRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
-
-        checkOwnership(id);
-        if (!SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            String currentUser = SecurityUtils.getCurrentUserLogin()
-                .orElseThrow(() -> new AccessDeniedException("User is not authenticated"));
-            lessonProgressDTO.setUserId(currentUser);
         }
 
         Optional<LessonProgressDTO> result = lessonProgressService.partialUpdate(lessonProgressDTO);
@@ -221,9 +206,9 @@ public class LessonProgressResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<Void> deleteLessonProgress(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete LessonProgress : {}", id);
-        checkOwnership(id);
         lessonProgressService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))

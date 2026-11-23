@@ -13,6 +13,7 @@ import com.toeic.course.IntegrationTest;
 import com.toeic.course.domain.Course;
 import com.toeic.course.domain.enumeration.CourseLevel;
 import com.toeic.course.repository.CourseRepository;
+import com.toeic.course.security.AuthoritiesConstants;
 import com.toeic.course.service.dto.CourseDTO;
 import com.toeic.course.service.mapper.CourseMapper;
 import jakarta.persistence.EntityManager;
@@ -36,7 +37,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class CourseResourceIT {
 
     private static final String DEFAULT_CODE = "AAAAAAAAAA";
@@ -51,8 +52,8 @@ class CourseResourceIT {
     private static final String DEFAULT_DESCRIPTION = "AAAAAAAAAA";
     private static final String UPDATED_DESCRIPTION = "BBBBBBBBBB";
 
-    private static final BigDecimal DEFAULT_PRICE = new BigDecimal(0);
-    private static final BigDecimal UPDATED_PRICE = new BigDecimal(1);
+    private static final BigDecimal DEFAULT_PRICE = new BigDecimal(1);
+    private static final BigDecimal UPDATED_PRICE = new BigDecimal(2);
 
     private static final BigDecimal DEFAULT_DISCOUNT_PRICE = new BigDecimal(0);
     private static final BigDecimal UPDATED_DISCOUNT_PRICE = new BigDecimal(1);

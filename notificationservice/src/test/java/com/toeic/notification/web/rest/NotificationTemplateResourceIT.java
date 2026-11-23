@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.toeic.notification.IntegrationTest;
 import com.toeic.notification.domain.NotificationTemplate;
 import com.toeic.notification.domain.enumeration.NotificationChannel;
+import com.toeic.notification.security.AuthoritiesConstants;
 import com.toeic.notification.repository.NotificationTemplateRepository;
 import com.toeic.notification.service.dto.NotificationTemplateDTO;
 import com.toeic.notification.service.mapper.NotificationTemplateMapper;
@@ -34,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class NotificationTemplateResourceIT {
 
     private static final String DEFAULT_CODE = "AAAAAAAAAA";

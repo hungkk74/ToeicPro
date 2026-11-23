@@ -14,6 +14,13 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface LessonProgressRepository extends JpaRepository<LessonProgress, Long> {
+    Optional<LessonProgress> findByUserIdAndLessonId(String userId, Long lessonId);
+
+    @Query(
+        "select p.lesson.id from LessonProgress p where p.userId = :userId and p.isCompleted = true and p.lesson.chapter.course.id = :courseId"
+    )
+    List<Long> findCompletedLessonIdsByUserIdAndCourseId(@Param("userId") String userId, @Param("courseId") Long courseId);
+
     default Optional<LessonProgress> findOneWithEagerRelationships(Long id) {
         return this.findOneWithToOneRelationships(id);
     }

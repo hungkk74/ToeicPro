@@ -42,6 +42,9 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     @Query("SELECT COUNT(s) > 0 FROM Subscription s WHERE s.userId = :userId AND s.status = com.toeic.subscription.domain.enumeration.SubscriptionStatus.ACTIVE AND s.expiresAt > :now")
     boolean hasActiveSubscription(@Param("userId") String userId, @Param("now")Instant now);
+
+    @EntityGraph(attributePaths = "plan")
+    Optional<Subscription> findFirstByUserIdOrderByExpiresAtDesc(String userId);
 }
 
 

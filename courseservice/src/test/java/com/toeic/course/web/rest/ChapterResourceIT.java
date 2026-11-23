@@ -13,6 +13,7 @@ import com.toeic.course.IntegrationTest;
 import com.toeic.course.domain.Chapter;
 import com.toeic.course.domain.Course;
 import com.toeic.course.repository.ChapterRepository;
+import com.toeic.course.security.AuthoritiesConstants;
 import com.toeic.course.service.ChapterService;
 import com.toeic.course.service.dto.ChapterDTO;
 import com.toeic.course.service.mapper.ChapterMapper;
@@ -42,7 +43,7 @@ import tools.jackson.databind.ObjectMapper;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class ChapterResourceIT {
 
     private static final String DEFAULT_TITLE = "AAAAAAAAAA";

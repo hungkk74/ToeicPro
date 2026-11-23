@@ -12,17 +12,17 @@ import com.toeic.exam.repository.UserAnswerRepository;
 import com.toeic.exam.security.SecurityUtils;
 import com.toeic.exam.service.dto.ExamAttemptDTO;
 import com.toeic.exam.service.dto.ExamAttemptHistoryDTO;
+import com.toeic.exam.service.dto.ExamFinishedEvent;
 import com.toeic.exam.service.dto.ExamResultDTO;
 import com.toeic.exam.service.dto.ExamSubmissionDTO;
-import com.toeic.exam.service.dto.QuestionAnswerSubmissionDTO;
 import com.toeic.exam.service.dto.StartExamAttemptDTO;
 import com.toeic.exam.service.mapper.ExamAttemptMapper;
 import com.toeic.exam.service.util.ExamScoringEngine;
 import jakarta.persistence.EntityNotFoundException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -39,6 +39,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ExamAttemptService {
 
     private static final Logger LOG = LoggerFactory.getLogger(ExamAttemptService.class);
+    // Absorbs network latency and client clock drift on the auto-submit fired when the timer hits zero.
+    private static final Duration SUBMIT_GRACE = Duration.ofMinutes(2);
 
     private final ExamAttemptRepository examAttemptRepository;
     private final ExamAttemptMapper examAttemptMapper;
@@ -47,6 +49,7 @@ public class ExamAttemptService {
     private final UserAnswerRepository userAnswerRepository;
     private final UserAnswerBatchRepository userAnswerBatchRepository;
     private final ExamScoringEngine examScoringEngine;
+    private final ExamEventPublisher examEventPublisher;
 
     public ExamAttemptService(
         ExamAttemptRepository examAttemptRepository,
@@ -55,7 +58,8 @@ public class ExamAttemptService {
         QuestionRepository questionRepository,
         UserAnswerRepository userAnswerRepository,
         UserAnswerBatchRepository userAnswerBatchRepository,
-        ExamScoringEngine examScoringEngine
+        ExamScoringEngine examScoringEngine,
+        ExamEventPublisher examEventPublisher
     ) {
         this.examAttemptRepository = examAttemptRepository;
         this.examAttemptMapper = examAttemptMapper;
@@ -64,6 +68,7 @@ public class ExamAttemptService {
         this.userAnswerRepository = userAnswerRepository;
         this.userAnswerBatchRepository = userAnswerBatchRepository;
         this.examScoringEngine = examScoringEngine;
+        this.examEventPublisher = examEventPublisher;
     }
 
     public ExamAttemptDTO save(StartExamAttemptDTO startDTO) {
@@ -76,6 +81,18 @@ public class ExamAttemptService {
         }
         if (!examRepository.existsByIdAndIsPublishedTrue(startDTO.examId())) {
             throw new EntityNotFoundException("Đề thi không tồn tại hoặc chưa được công bố: " + startDTO.examId());
+        }
+
+        // Only one in-progress attempt per user and exam; restarting discards the previous one.
+        // Runs before getReferenceById because the bulk deletes clear the persistence context.
+        List<Long> staleAttemptIds = examAttemptRepository.findIdsByUserIdAndExamIdAndStatus(
+            currentUser,
+            startDTO.examId(),
+            AttemptStatus.IN_PROGRESS
+        );
+        if (!staleAttemptIds.isEmpty()) {
+            userAnswerRepository.deleteByInProgressExamAttemptIdIn(staleAttemptIds);
+            examAttemptRepository.deleteInProgressByIdIn(staleAttemptIds);
         }
 
         Exam examRef = examRepository.getReferenceById(startDTO.examId());
@@ -150,16 +167,9 @@ public class ExamAttemptService {
 
         ExamAttempt attempt = examAttemptRepository.findOneForUpdate(attemptId)
             .orElseThrow(() -> new EntityNotFoundException("Attempt not found with id: " + attemptId));
+        attempt.validateSubmitDeadline(Instant.now(), SUBMIT_GRACE);
 
-        List<Question> allQuestions;
-        if (attempt.getExam() != null && attempt.getExam().getId() != null) {
-            allQuestions = questionRepository.findByExamIdForScoring(attempt.getExam().getId());
-        } else {
-            Set<Long> qIds = dto.getAnswers() != null
-                ? dto.getAnswers().stream().map(QuestionAnswerSubmissionDTO::questionId).collect(Collectors.toSet())
-                : Set.of();
-            allQuestions = questionRepository.findAllByIdInWithPart(qIds);
-        }
+        List<Question> allQuestions = questionRepository.findByExamIdForScoring(attempt.getExam().getId());
 
         ExamScoringEngine.ScoringResult scored = examScoringEngine.calculate(
             attempt,
@@ -182,6 +192,22 @@ public class ExamAttemptService {
             scored.completedAt()
         );
         attempt = examAttemptRepository.saveAndFlush(attempt);
+        examEventPublisher.publishExamFinished(
+            new ExamFinishedEvent(
+                attempt.getId(),
+                attempt.getUserId(),
+                SecurityUtils.getCurrentUserEmail().orElse(null),
+                attempt.getExam().getId(),
+                attempt.getExam().getTitle(),
+                scored.listeningScore(),
+                scored.readingScore(),
+                scored.totalScore(),
+                scored.correctAnswers(),
+                scored.wrongAnswers(),
+                scored.skippedAnswers(),
+                scored.completedAt()
+            )
+        );
 
         return buildResultDTO(attempt);
     }

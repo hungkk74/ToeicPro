@@ -12,6 +12,7 @@ import com.toeic.notification.IntegrationTest;
 import com.toeic.notification.domain.NotificationLog;
 import com.toeic.notification.domain.enumeration.NotificationChannel;
 import com.toeic.notification.domain.enumeration.NotificationStatus;
+import com.toeic.notification.security.AuthoritiesConstants;
 import com.toeic.notification.repository.NotificationLogRepository;
 import com.toeic.notification.service.dto.NotificationLogDTO;
 import com.toeic.notification.service.mapper.NotificationLogMapper;
@@ -35,7 +36,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class NotificationLogResourceIT {
 
     private static final String DEFAULT_USER_ID = "AAAAAAAAAA";

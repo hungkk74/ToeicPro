@@ -4,6 +4,7 @@ import com.toeic.exam.domain.Exam;
 import com.toeic.exam.domain.Part;
 import com.toeic.exam.domain.Question;
 import com.toeic.exam.domain.QuestionGroup;
+import com.toeic.exam.domain.enumeration.AttemptStatus;
 import com.toeic.exam.repository.ExamRepository;
 import com.toeic.exam.repository.PartRepository;
 import com.toeic.exam.repository.QuestionGroupRepository;
@@ -16,6 +17,7 @@ import com.toeic.exam.service.dto.take.ExamTakeDTO;
 import com.toeic.exam.service.mapper.ExamMapper;
 import com.toeic.exam.service.util.ExamTakeDtoBuilder;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -143,6 +145,16 @@ public class ExamService {
     public void delete(Long id) {
         LOG.debug("Request to delete Exam : {}", id);
 
+        boolean hasCompletedAttempts = !entityManager.createQuery(
+            "SELECT a.id FROM ExamAttempt a WHERE a.exam.id = :examId AND a.status = :status",
+            Long.class
+        ).setParameter("examId", id).setParameter("status", AttemptStatus.COMPLETED).setMaxResults(1).getResultList().isEmpty();
+        if (hasCompletedAttempts) {
+            throw new IllegalStateException(
+                "Đề thi đã có học viên nộp bài, không thể xóa để tránh mất lịch sử điểm. Hãy ẩn đề (isPublished = false)."
+            );
+        }
+
         // 1. Thu thập danh sách file URLs/keys trên R2 trước khi xóa dữ liệu DB bằng 1 native UNION query
         String fileUrlsSql = """
             SELECT e.audio_full_url AS url FROM exam e WHERE e.id = :examId AND e.audio_full_url IS NOT NULL
@@ -212,11 +224,8 @@ public class ExamService {
         LOG.debug("Request to get exam for taking: {}", examId);
 
         Exam exam = examRepository.findById(examId)
-            .orElseThrow(() -> new IllegalArgumentException("Exam not found with id: " + examId));
-
-        if (Boolean.FALSE.equals(exam.getIsPublished())) {
-            throw new IllegalStateException("Exam is not published yet");
-        }
+            .filter(e -> Boolean.TRUE.equals(e.getIsPublished()))
+            .orElseThrow(() -> new EntityNotFoundException("Đề thi không tồn tại hoặc chưa được công bố: " + examId));
 
         List<Question> questions = questionRepository.findByExamIdOrderByQuestionNumberAsc(examId);
         List<QuestionGroup> groups = questionGroupRepository.findByExamId(examId);

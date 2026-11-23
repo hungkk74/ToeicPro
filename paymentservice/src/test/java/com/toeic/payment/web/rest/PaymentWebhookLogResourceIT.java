@@ -13,6 +13,7 @@ import com.toeic.payment.IntegrationTest;
 import com.toeic.payment.domain.PaymentWebhookLog;
 import com.toeic.payment.domain.enumeration.PaymentGateway;
 import com.toeic.payment.repository.PaymentWebhookLogRepository;
+import com.toeic.payment.security.AuthoritiesConstants;
 import com.toeic.payment.service.PaymentWebhookLogService;
 import com.toeic.payment.service.dto.PaymentWebhookLogDTO;
 import com.toeic.payment.service.mapper.PaymentWebhookLogMapper;
@@ -43,7 +44,7 @@ import tools.jackson.databind.ObjectMapper;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class PaymentWebhookLogResourceIT {
 
     private static final String DEFAULT_ORDER_CODE = "AAAAAAAAAA";

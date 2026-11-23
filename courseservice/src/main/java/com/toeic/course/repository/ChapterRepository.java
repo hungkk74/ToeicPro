@@ -14,6 +14,11 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface ChapterRepository extends JpaRepository<Chapter, Long> {
+    List<Chapter> findByCourseIdOrderBySortOrderAscIdAsc(Long courseId);
+
+    @Query("select c.course.id from Chapter c where c.id = :id")
+    Optional<Long> findCourseIdById(@Param("id") Long id);
+
     default Optional<Chapter> findOneWithEagerRelationships(Long id) {
         return this.findOneWithToOneRelationships(id);
     }

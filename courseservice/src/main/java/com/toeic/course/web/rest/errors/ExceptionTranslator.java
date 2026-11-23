@@ -2,6 +2,7 @@ package com.toeic.course.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -215,6 +217,11 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (err instanceof ConcurrencyFailureException) return HttpStatus.CONFLICT;
         if (err instanceof BadCredentialsException) return HttpStatus.UNAUTHORIZED;
         if (err instanceof ConstraintViolationException) return HttpStatus.BAD_REQUEST;
+        // Services signal business-rule violations with these standard exceptions.
+        if (err instanceof EntityNotFoundException) return HttpStatus.NOT_FOUND;
+        if (err instanceof DataIntegrityViolationException) return HttpStatus.CONFLICT;
+        if (err instanceof IllegalStateException) return HttpStatus.CONFLICT;
+        if (err instanceof IllegalArgumentException) return HttpStatus.BAD_REQUEST;
         return null;
     }
 

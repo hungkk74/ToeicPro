@@ -38,9 +38,15 @@ public class PaymentTransaction implements Serializable {
     @Column(name = "user_id", length = 36, nullable = false)
     private String userId;
 
-    @NotNull
-    @Column(name = "subscription_id", nullable = false)
+    @Column(name = "subscription_id")
     private Long subscriptionId;
+
+    @Column(name = "plan_id")
+    private Long planId;
+
+    @Size(max = 254)
+    @Column(name = "customer_email", length = 254)
+    private String customerEmail;
 
     @NotNull
     @Column(name = "amount", precision = 21, scale = 2, nullable = false)
@@ -251,6 +257,32 @@ public class PaymentTransaction implements Serializable {
         this.createdAt = createdAt;
     }
 
+    public Long getPlanId() {
+        return this.planId;
+    }
+
+    public PaymentTransaction planId(Long planId) {
+        this.setPlanId(planId);
+        return this;
+    }
+
+    public void setPlanId(Long planId) {
+        this.planId = planId;
+    }
+
+    public String getCustomerEmail() {
+        return this.customerEmail;
+    }
+
+    public PaymentTransaction customerEmail(String customerEmail) {
+        this.setCustomerEmail(customerEmail);
+        return this;
+    }
+
+    public void setCustomerEmail(String customerEmail) {
+        this.customerEmail = customerEmail;
+    }
+
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
@@ -278,6 +310,7 @@ public class PaymentTransaction implements Serializable {
             ", orderCode='" + getOrderCode() + "'" +
             ", userId='" + getUserId() + "'" +
             ", subscriptionId=" + getSubscriptionId() +
+            ", planId=" + getPlanId() +
             ", amount=" + getAmount() +
             ", currency='" + getCurrency() + "'" +
             ", gateway='" + getGateway() + "'" +

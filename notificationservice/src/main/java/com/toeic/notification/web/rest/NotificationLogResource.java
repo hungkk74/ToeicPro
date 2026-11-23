@@ -1,5 +1,7 @@
 package com.toeic.notification.web.rest;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import com.toeic.notification.security.AuthoritiesConstants;
 import com.toeic.notification.repository.NotificationLogRepository;
 import com.toeic.notification.service.NotificationLogService;
 import com.toeic.notification.service.dto.NotificationLogDTO;
@@ -29,6 +31,7 @@ import tech.jhipster.web.util.ResponseUtil;
  */
 @RestController
 @RequestMapping("/api/notification-logs")
+@PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
 public class NotificationLogResource {
 
     private static final Logger LOG = LoggerFactory.getLogger(NotificationLogResource.class);

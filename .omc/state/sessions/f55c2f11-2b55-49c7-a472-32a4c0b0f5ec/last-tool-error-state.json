@@ -1,7 +1,0 @@
-{
-  "tool_name": "Grep",
-  "tool_input_preview": "{\"pattern\":\"(?<!adm-)font-serif\",\"path\":\"frontend/src\",\"output_mode\":\"content\",\"-C\":1}",
-  "error": "Search failed — ripgrep rejected the pattern, glob, or file type without searching:\nrg: regex parse error:\n    (?:(?<!adm-)font-serif)\n       ^^^^\nerror: look-around, including look-ahead and look-behind, is not supported\n\nConsider enabling PCRE2 with the --pcre2 flag, which can handle backreferences\nand look-around.",
-  "timestamp": "2026-10-20T09:33:27.327Z",
-  "retry_count": 1
-}

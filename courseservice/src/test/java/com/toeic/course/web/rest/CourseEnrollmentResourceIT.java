@@ -14,6 +14,7 @@ import com.toeic.course.domain.Course;
 import com.toeic.course.domain.CourseEnrollment;
 import com.toeic.course.domain.enumeration.EnrollmentStatus;
 import com.toeic.course.repository.CourseEnrollmentRepository;
+import com.toeic.course.security.AuthoritiesConstants;
 import com.toeic.course.service.CourseEnrollmentService;
 import com.toeic.course.service.dto.CourseEnrollmentDTO;
 import com.toeic.course.service.mapper.CourseEnrollmentMapper;
@@ -44,7 +45,7 @@ import tools.jackson.databind.ObjectMapper;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class CourseEnrollmentResourceIT {
 
     private static final String DEFAULT_USER_ID = "AAAAAAAAAA";

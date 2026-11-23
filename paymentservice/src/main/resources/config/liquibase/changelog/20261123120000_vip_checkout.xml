@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Self-service checkout buys a plan; the subscription does not exist yet, so subscription_id becomes optional. -->
+    <changeSet id="20261123120000-1" author="toeic-pro">
+        <addColumn tableName="payment_transaction">
+            <column name="plan_id" type="bigint" remarks="Gói VIP được mua (subscriptionservice)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20261123120000-2" author="toeic-pro">
+        <dropNotNullConstraint tableName="payment_transaction" columnName="subscription_id" columnDataType="bigint"/>
+    </changeSet>
+
+    <!-- Captured from the buyer's JWT at checkout; the IPN carries no user identity, yet the receipt email needs it. -->
+    <changeSet id="20261123120000-3" author="toeic-pro">
+        <addColumn tableName="payment_transaction">
+            <column name="customer_email" type="varchar(254)" remarks="Email nhận biên lai"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

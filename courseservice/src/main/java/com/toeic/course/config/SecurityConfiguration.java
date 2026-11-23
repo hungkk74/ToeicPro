@@ -43,6 +43,7 @@ public class SecurityConfiguration {
                 authz
                     .requestMatchers("/api/authenticate").permitAll()
                     .requestMatchers("/api/auth-info").permitAll()
+                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/courses/*/progress").authenticated()
                     .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/courses", "/api/courses/**").permitAll()
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/api/**").authenticated()

@@ -61,7 +61,10 @@ public class Lesson implements Serializable {
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder;
 
-    @ManyToOne(optional = false)
+    @Column(name = "exam_id")
+    private Long examId;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @NotNull
     @JsonIgnoreProperties(value = { "course" }, allowSetters = true)
     private Chapter chapter;
@@ -198,6 +201,19 @@ public class Lesson implements Serializable {
         return this;
     }
 
+    public Long getExamId() {
+        return this.examId;
+    }
+
+    public Lesson examId(Long examId) {
+        this.setExamId(examId);
+        return this;
+    }
+
+    public void setExamId(Long examId) {
+        this.examId = examId;
+    }
+
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
@@ -230,6 +246,7 @@ public class Lesson implements Serializable {
             ", content='" + getContent() + "'" +
             ", isFreePreview='" + getIsFreePreview() + "'" +
             ", sortOrder=" + getSortOrder() +
+            ", examId=" + getExamId() +
             "}";
     }
 }

@@ -55,8 +55,8 @@ public class ExamAttemptCleanupService {
             }
 
             transactionTemplate.executeWithoutResult(status -> {
-                userAnswerRepository.deleteByExamAttemptIdIn(batch);
-                examAttemptRepository.deleteAllByIdIn(batch);
+                userAnswerRepository.deleteByInProgressExamAttemptIdIn(batch);
+                examAttemptRepository.deleteInProgressByIdIn(batch);
             });
 
             totalDeleted += batch.size();

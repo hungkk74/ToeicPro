@@ -1,5 +1,6 @@
 package com.toeic.subscription.service;
 
+import com.toeic.subscription.service.dto.MySubscriptionDTO;
 import com.toeic.subscription.service.dto.PaymentCompletedEvent;
 import com.toeic.subscription.service.dto.SubscriptionDTO;
 import java.util.Optional;
@@ -80,5 +81,12 @@ public interface SubscriptionService {
      */
     void processPaymentCompleted(PaymentCompletedEvent event);
 
+    /**
+     * VIP status of a user, based on their latest subscription.
+     *
+     * @param userId ID định danh của người dùng
+     * @return the status; {@code active=false} with empty fields when the user never subscribed
+     */
+    MySubscriptionDTO getMySubscription(String userId);
 
 }
