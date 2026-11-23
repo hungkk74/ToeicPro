@@ -38,11 +38,12 @@ public class PaymentEventPublisher {
         }
 
         LOG.info(
-            "Publishing PaymentCompletedEvent to topic '{}' - orderCode: {}, userId: {}, subscriptionId: {}, amount: {}",
+            "Publishing PaymentCompletedEvent to topic '{}' - orderCode: {}, userId: {}, subscriptionId: {}, planId: {}, amount: {}",
             KafkaTopicConstants.PAYMENT_COMPLETED_TOPIC,
             event.orderCode(),
             event.userId(),
             event.subscriptionId(),
+            event.planId(),
             event.amount()
         );
 
@@ -62,8 +63,9 @@ public class PaymentEventPublisher {
     }
 
     private void send(PaymentCompletedEvent event) {
+        // Keyed by user so one user's orders land on one partition and extend their VIP sequentially.
         kafkaTemplate
-            .send(KafkaTopicConstants.PAYMENT_COMPLETED_TOPIC, event.orderCode(), event)
+            .send(KafkaTopicConstants.PAYMENT_COMPLETED_TOPIC, event.userId(), event)
             .whenComplete((result, ex) -> {
                 if (ex == null) {
                     LOG.info(
@@ -89,9 +91,11 @@ public class PaymentEventPublisher {
                 transaction.getOrderCode(),
                 transaction.getUserId(),
                 transaction.getSubscriptionId(),
+                transaction.getPlanId(),
                 transaction.getAmount(),
                 transaction.getGateway() != null ? transaction.getGateway().name() : null,
-                transaction.getPaymentTime() != null ? transaction.getPaymentTime() : Instant.now()
+                transaction.getPaymentTime() != null ? transaction.getPaymentTime() : Instant.now(),
+                transaction.getCustomerEmail()
             );
             publishPaymentCompleted(event);
         }

@@ -26,8 +26,12 @@ public class PaymentTransactionDTO implements Serializable {
     @Size(max = 36)
     private String userId;
 
-    @NotNull
     private Long subscriptionId;
+
+    private Long planId;
+
+    @Size(max = 254)
+    private String customerEmail;
 
     @NotNull
     private BigDecimal amount;
@@ -86,6 +90,22 @@ public class PaymentTransactionDTO implements Serializable {
 
     public void setSubscriptionId(Long subscriptionId) {
         this.subscriptionId = subscriptionId;
+    }
+
+    public Long getPlanId() {
+        return planId;
+    }
+
+    public void setPlanId(Long planId) {
+        this.planId = planId;
+    }
+
+    public String getCustomerEmail() {
+        return customerEmail;
+    }
+
+    public void setCustomerEmail(String customerEmail) {
+        this.customerEmail = customerEmail;
     }
 
     public BigDecimal getAmount() {
@@ -189,6 +209,7 @@ public class PaymentTransactionDTO implements Serializable {
             ", orderCode='" + getOrderCode() + "'" +
             ", userId='" + getUserId() + "'" +
             ", subscriptionId=" + getSubscriptionId() +
+            ", planId=" + getPlanId() +
             ", amount=" + getAmount() +
             ", currency='" + getCurrency() + "'" +
             ", gateway='" + getGateway() + "'" +

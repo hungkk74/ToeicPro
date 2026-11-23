@@ -249,4 +249,12 @@ jhipster:
 # https://www.jhipster.tech/common-application-properties/
 # ===================================================================
 
-# application:
+application:
+  vnpay:
+    # Merchant credentials from the VNPay merchant portal; supply via environment, never commit them.
+    tmn-code: ${VNPAY_TMN_CODE:}
+    hash-secret: ${VNPAY_HASH_SECRET:}
+    pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+    # Frontend page VNPay redirects the browser to after payment.
+    return-url: ${VNPAY_RETURN_URL:http://localhost:3000/thanh-toan/ket-qua}
+    expire-minutes: 15

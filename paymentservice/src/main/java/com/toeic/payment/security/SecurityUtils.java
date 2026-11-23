@@ -35,6 +35,15 @@ public final class SecurityUtils {
         return Optional.ofNullable(extractPrincipal(securityContext.getAuthentication()));
     }
 
+    /**
+     * Email claim of the current JWT, if the identity provider includes it.
+     */
+    public static Optional<String> getCurrentUserEmail() {
+        return SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken jwtToken
+            ? Optional.ofNullable(jwtToken.getToken().getClaimAsString("email"))
+            : Optional.empty();
+    }
+
     private static String extractPrincipal(Authentication authentication) {
         // AnonymousAuthenticationToken has a String principal that would fall through below
         if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {

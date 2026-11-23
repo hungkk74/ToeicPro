@@ -331,6 +331,10 @@ services:
       JHIPSTER_CACHE_REDIS_SERVER: redis://redis:6379
       JHIPSTER_CACHE_REDIS_CLUSTER: "false"
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      # VNPay merchant credentials come from the host environment / .env file.
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:3000/thanh-toan/ket-qua}
     healthcheck:
       test:
         - CMD-SHELL

@@ -14,6 +14,7 @@ import com.toeic.payment.domain.PaymentTransaction;
 import com.toeic.payment.domain.enumeration.PaymentGateway;
 import com.toeic.payment.domain.enumeration.PaymentStatus;
 import com.toeic.payment.repository.PaymentTransactionRepository;
+import com.toeic.payment.security.AuthoritiesConstants;
 import com.toeic.payment.service.dto.PaymentTransactionDTO;
 import com.toeic.payment.service.mapper.PaymentTransactionMapper;
 import jakarta.persistence.EntityManager;
@@ -37,7 +38,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class PaymentTransactionResourceIT {
 
     private static final String DEFAULT_ORDER_CODE = "AAAAAAAAAA";
@@ -241,28 +242,6 @@ class PaymentTransactionResourceIT {
         long databaseSizeBeforeTest = getRepositoryCount();
         // set the field null
         paymentTransaction.setUserId(null);
-
-        // Create the PaymentTransaction, which fails.
-        PaymentTransactionDTO paymentTransactionDTO = paymentTransactionMapper.toDto(paymentTransaction);
-
-        restPaymentTransactionMockMvc
-            .perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(om.writeValueAsBytes(paymentTransactionDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        assertSameRepositoryCount(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
-    void checkSubscriptionIdIsRequired() throws Exception {
-        long databaseSizeBeforeTest = getRepositoryCount();
-        // set the field null
-        paymentTransaction.setSubscriptionId(null);
 
         // Create the PaymentTransaction, which fails.
         PaymentTransactionDTO paymentTransactionDTO = paymentTransactionMapper.toDto(paymentTransaction);

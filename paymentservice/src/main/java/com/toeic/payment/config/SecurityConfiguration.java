@@ -44,6 +44,8 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/authenticate").permitAll()
                     .requestMatchers("/api/auth-info").permitAll()
                     .requestMatchers("/api/payment-webhook-logs/**").permitAll()
+                    // Called by VNPay / the redirected browser without a JWT; protected by the VNPay checksum.
+                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/payment-transactions/vnpay-ipn", "/api/payment-transactions/vnpay-return").permitAll()
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/api/**").authenticated()
                     .requestMatchers("/v3/api-docs/**").hasAuthority(AuthoritiesConstants.ADMIN)
