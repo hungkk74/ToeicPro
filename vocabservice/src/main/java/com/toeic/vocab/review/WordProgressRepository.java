@@ -44,6 +44,40 @@ public interface WordProgressRepository extends JpaRepository<WordProgress, Word
     )
     List<Object[]> findDue(@Param("userId") String userId, @Param("now") Instant now, Limit limit);
 
+    interface SummaryView {
+        long getFresh();
+        long getLearning();
+        long getMastered();
+        long getDueNow();
+    }
+
+    /** Box 1 = new, boxes 2-3 = learning, boxes 4-5 = mastered (same threshold as the topic progress bar). */
+    @Query(
+        value = """
+        select coalesce(sum(case when p.box = 1 then 1 else 0 end), 0) as fresh,
+               coalesce(sum(case when p.box in (2, 3) then 1 else 0 end), 0) as learning,
+               coalesce(sum(case when p.box >= 4 then 1 else 0 end), 0) as mastered,
+               coalesce(sum(case when p.next_review_at <= :now then 1 else 0 end), 0) as dueNow
+        from user_word_progress p
+        where p.user_id = :userId
+        """,
+        nativeQuery = true
+    )
+    SummaryView summary(@Param("userId") String userId, @Param("now") Instant now);
+
+    /** Sends every started word of the topic back to box 1, due now. Rows and answer counters are kept. */
+    @Modifying
+    @Query(
+        value = """
+        update user_word_progress p
+        join vocab_word w on w.id = p.word_id
+        set p.box = 1, p.next_review_at = :now
+        where p.user_id = :userId and w.topic_id = :topicId
+        """,
+        nativeQuery = true
+    )
+    int resetTopic(@Param("userId") String userId, @Param("topicId") Long topicId, @Param("now") Instant now);
+
     /** Practice answers feed the mistake counters used to pick future practice words; boxes are untouched. */
     @Modifying
     @Query(

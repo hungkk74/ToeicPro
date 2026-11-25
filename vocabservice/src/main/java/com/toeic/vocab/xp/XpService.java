@@ -48,7 +48,7 @@ public class XpService {
         }
         LocalDate today = VnTime.today(clock);
         Instant now = clock.instant();
-        int remaining = source.capped()
+        int remaining = source.capped() && !user.admin()
             ? Math.max(0, properties.practiceXpDailyCap() - dailyStatRepository.lockPracticeXp(user.id(), today))
             : Integer.MAX_VALUE;
 

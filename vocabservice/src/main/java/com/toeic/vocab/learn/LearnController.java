@@ -29,7 +29,12 @@ class LearnController {
         @RequestParam(required = false) @Positive Long topicId,
         @RequestParam(defaultValue = "10") @Min(1) @Max(50) int limit
     ) {
-        return learnService.newWords(CurrentUser.from(jwt).id(), topicId, limit);
+        return learnService.newWords(CurrentUser.from(jwt), topicId, limit);
+    }
+
+    @PostMapping("/topics/{topicId}/restart")
+    LearnService.Restarted restart(@AuthenticationPrincipal Jwt jwt, @PathVariable @Positive long topicId) {
+        return learnService.restart(CurrentUser.from(jwt).id(), topicId);
     }
 
     @PostMapping("/{wordId}")

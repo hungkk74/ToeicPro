@@ -46,7 +46,7 @@ class RateLimitFilter extends OncePerRequestFilter {
         throws ServletException, IOException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String group = group(request.getRequestURI());
-        if (!(auth instanceof JwtAuthenticationToken token)) {
+        if (!(auth instanceof JwtAuthenticationToken token) || CurrentUser.isAdmin(token.getToken())) {
             chain.doFilter(request, response);
             return;
         }

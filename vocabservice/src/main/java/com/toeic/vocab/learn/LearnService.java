@@ -24,6 +24,8 @@ public class LearnService {
 
     public record NewWords(List<WordDto> words, int remainingToday) {}
 
+    public record Restarted(int reset) {}
+
     public record Learned(long wordId, int box, Instant nextReviewAt, int xpGained) {}
 
     private final WordRepository wordRepository;
@@ -54,11 +56,19 @@ public class LearnService {
     }
 
     @Transactional(readOnly = true)
-    public NewWords newWords(String userId, Long topicId, int limit) {
-        int remaining = Math.max(0, properties.newWordsPerDay() - dailyStatRepository.newWordsOn(userId, VnTime.today(clock)));
+    public NewWords newWords(CurrentUser user, Long topicId, int limit) {
+        String userId = user.id();
+        int remaining = user.admin()
+            ? Integer.MAX_VALUE
+            : Math.max(0, properties.newWordsPerDay() - dailyStatRepository.newWordsOn(userId, VnTime.today(clock)));
         int take = Math.min(limit, remaining);
         List<WordDto> words = take == 0 ? List.of() : wordRepository.findNewWords(userId, topicId, take).stream().map(WordDto::from).toList();
         return new NewWords(words, remaining);
+    }
+
+    @Transactional
+    public Restarted restart(String userId, long topicId) {
+        return new Restarted(progressRepository.resetTopic(userId, topicId, clock.instant()));
     }
 
     @Transactional
@@ -71,7 +81,8 @@ public class LearnService {
         }
         LocalDate today = VnTime.today(clock);
         // Counted after the insert: hitting the limit throws and rolls the new progress row back.
-        if (!dailyStatRepository.tryCountNewWord(user.id(), today, properties.newWordsPerDay())) {
+        int dailyLimit = user.admin() ? Integer.MAX_VALUE : properties.newWordsPerDay();
+        if (!dailyStatRepository.tryCountNewWord(user.id(), today, dailyLimit)) {
             throw ApiException.conflict("Đã đạt giới hạn " + properties.newWordsPerDay() + " từ mới hôm nay");
         }
         int xp = xpService.award(user, XpSource.LEARN, String.valueOf(wordId), XpService.LEARN_XP);

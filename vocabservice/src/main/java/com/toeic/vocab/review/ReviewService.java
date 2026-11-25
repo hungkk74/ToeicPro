@@ -9,6 +9,7 @@ import com.toeic.vocab.word.WordDto;
 import com.toeic.vocab.xp.XpService;
 import com.toeic.vocab.xp.XpSource;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.data.domain.Limit;
@@ -19,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReviewService {
 
     public record DueCard(WordDto word, int box, Instant nextReviewAt) {}
+
+    public record Summary(long fresh, long learning, long mastered, long dueNow) {}
 
     public record ReviewResult(long wordId, int box, Instant nextReviewAt, int xpGained) {}
 
@@ -36,15 +39,23 @@ public class ReviewService {
     }
 
     @Transactional(readOnly = true)
-    public List<DueCard> due(String userId, int limit) {
+    public List<DueCard> due(CurrentUser user, int limit) {
+        // Admins may review any started card at any time, so "due" is pushed ten years ahead for them.
+        Instant dueBefore = user.admin() ? clock.instant().plus(Duration.ofDays(3650)) : clock.instant();
         return progressRepository
-            .findDue(userId, clock.instant(), Limit.of(limit))
+            .findDue(user.id(), dueBefore, Limit.of(limit))
             .stream()
             .map(row -> {
                 WordProgress p = (WordProgress) row[0];
                 return new DueCard(WordDto.from((Word) row[1]), p.getBox(), p.getNextReviewAt());
             })
             .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Summary summary(String userId) {
+        WordProgressRepository.SummaryView v = progressRepository.summary(userId, clock.instant());
+        return new Summary(v.getFresh(), v.getLearning(), v.getMastered(), v.getDueNow());
     }
 
     @Transactional
