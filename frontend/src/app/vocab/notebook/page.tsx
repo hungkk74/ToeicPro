@@ -2,11 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Trash2, Volume2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import FlashCard from '@/components/vocab/FlashCard';
 import { EmptyState, ErrorState, LoadingBlock, numberVi } from '@/components/vocab/VocabUi';
 import { useHotkeys } from '@/hooks/useCardQueue';
-import { canSpeak, speak } from '@/lib/speech';
 import { vocabApi, type VocabWord } from '@/services/vocabApi';
 
 const PAGE_SIZE = 50;
@@ -17,9 +16,7 @@ export default function NotebookPage() {
   const [page, setPage] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [studying, setStudying] = useState(false);
-  const [speechOk, setSpeechOk] = useState(false);
 
-  useEffect(() => setSpeechOk(canSpeak()), []);
 
   useEffect(() => {
     let active = true;
@@ -85,16 +82,6 @@ export default function NotebookPage() {
               </p>
               <p className="text-sm text-slate-600 truncate">{w.meaningVi}</p>
             </div>
-            {speechOk && (
-              <button
-                type="button"
-                onClick={() => speak(w.word, w.audioUrl)}
-                aria-label={`Phát âm ${w.word}`}
-                className="w-11 h-11 shrink-0 rounded-lg flex items-center justify-center text-slate-500 hover:text-blue-700 hover:bg-blue-50"
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
-            )}
             <button
               type="button"
               onClick={() => remove(w)}

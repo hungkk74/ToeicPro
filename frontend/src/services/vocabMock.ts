@@ -138,6 +138,25 @@ export const vocabMock: VocabApi = {
     progress.set(wordId, { box: 1, due: Date.now() });
     return delay({ wordId, box: 1, nextReviewAt: new Date(Date.now() + DAY).toISOString(), xpGained: earn(2) });
   },
+  restartTopic: (topicId) => {
+    let reset = 0;
+    for (const w of WORDS.filter((x) => x.topicId === topicId)) {
+      if (progress.has(w.id)) {
+        progress.set(w.id, { box: 1, due: Date.now() });
+        reset++;
+      }
+    }
+    return delay({ reset });
+  },
+  reviewSummary: () => {
+    const all = Array.from(progress.values());
+    return delay({
+      fresh: all.filter((p) => p.box === 1).length,
+      learning: all.filter((p) => p.box === 2 || p.box === 3).length,
+      mastered: all.filter((p) => p.box >= 4).length,
+      dueNow: all.filter((p) => p.due <= Date.now()).length,
+    });
+  },
   dueCards: (limit = 20) =>
     delay(
       Array.from(progress.entries())

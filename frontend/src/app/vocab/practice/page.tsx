@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Headphones, Languages, PenLine, type LucideIcon } from 'lucide-react';
+import { Languages, PenLine, type LucideIcon } from 'lucide-react';
 import QuizQuestion from '@/components/vocab/QuizQuestion';
 import ResultSummary from '@/components/vocab/ResultSummary';
 import { ProgressBar } from '@/components/vocab/VocabUi';
@@ -13,7 +13,6 @@ import { invalidateTopics, vocabApi, type PracticeResult, type PracticeStarted, 
 const MODES: { mode: QuizMode; title: string; description: string; icon: LucideIcon }[] = [
   { mode: 'MEANING', title: 'Chọn nghĩa', description: 'Xem từ tiếng Anh, chọn nghĩa tiếng Việt.', icon: Languages },
   { mode: 'FILL_BLANK', title: 'Điền từ', description: 'Chọn từ còn thiếu trong câu ví dụ.', icon: PenLine },
-  { mode: 'LISTEN', title: 'Nghe', description: 'Nghe phát âm, chọn nghĩa đúng.', icon: Headphones },
 ];
 const SIZES = [10, 20] as const;
 
@@ -139,7 +138,7 @@ export default function PracticePage() {
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-8 items-start">
         <fieldset>
           <legend className="text-sm font-semibold text-slate-900">Chọn chế độ</legend>
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {MODES.map(({ mode: m, title, description, icon: Icon }) => {
               const active = mode === m;
               return (

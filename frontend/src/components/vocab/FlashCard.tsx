@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Star, Volume2 } from 'lucide-react';
-import { canSpeak, speak } from '@/lib/speech';
+import { useRef } from 'react';
+import { Star } from 'lucide-react';
 import type { VocabWord } from '@/services/vocabApi';
 
 const SWIPE_PX = 60;
@@ -18,10 +17,7 @@ interface FlashCardProps {
 }
 
 export default function FlashCard({ word, flipped, onFlip, saved, onToggleSave, onSwipe }: FlashCardProps) {
-  const [speechOk, setSpeechOk] = useState(false);
   const startX = useRef<number | null>(null);
-
-  useEffect(() => setSpeechOk(canSpeak() || Boolean(word.audioUrl)), [word.audioUrl]);
 
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
@@ -45,19 +41,6 @@ export default function FlashCard({ word, flipped, onFlip, saved, onToggleSave, 
           {word.pos && <span className="text-xs font-medium text-slate-500 uppercase tracking-wide">{word.pos}</span>}
           <p className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 break-words">{word.word}</p>
           {word.ipa && <p className="mt-2 text-slate-500">{word.ipa}</p>}
-          {speechOk && (
-            <button
-              type="button"
-              onClick={(e) => {
-                stop(e);
-                speak(word.word, word.audioUrl);
-              }}
-              aria-label={`Phát âm ${word.word}`}
-              className="mt-4 w-11 h-11 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 flex items-center justify-center"
-            >
-              <Volume2 className="w-5 h-5" />
-            </button>
-          )}
           <p className="mt-6 text-xs text-slate-500">Chạm hoặc nhấn Space để lật thẻ</p>
         </div>
 

@@ -74,9 +74,3 @@
   inset: 0;
   transform: rotateY(180deg);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .flip-card-inner {
-    transition: none;
-  }
-}

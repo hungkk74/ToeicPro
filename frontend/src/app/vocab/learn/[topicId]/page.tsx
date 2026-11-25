@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import FlashCard from '@/components/vocab/FlashCard';
 import { EmptyState, ErrorState, LoadingBlock, numberVi } from '@/components/vocab/VocabUi';
@@ -11,7 +12,7 @@ import { useVocabQuery } from '@/hooks/useVocabQuery';
 import { ApiError } from '@/lib/api-client';
 import { invalidateTopics, vocabApi, type VocabWord } from '@/services/vocabApi';
 
-const BATCH = 10;
+const BATCH = 20;
 
 export default function LearnTopicPage({ params }: { params: { topicId: string } }) {
   const topicId = Number(params.topicId);
@@ -20,8 +21,10 @@ export default function LearnTopicPage({ params }: { params: { topicId: string }
   const words = state.status === 'ready' ? state.data.words : null;
   const { current, remaining, error, advance } = useCardQueue<VocabWord>(words);
   const saved = useSavedWords();
+  const router = useRouter();
   const [flipped, setFlipped] = useState(false);
   const [learnedNow, setLearnedNow] = useState(0);
+  const [restarting, setRestarting] = useState(false);
 
   useEffect(() => setFlipped(false), [current]);
 
@@ -43,6 +46,17 @@ export default function LearnTopicPage({ params }: { params: { topicId: string }
     );
   };
   const skip = () => advance(() => Promise.resolve());
+  const restart = async () => {
+    if (!window.confirm('Đưa tất cả từ của chủ đề này về hộp 1 để ôn lại từ đầu? Số lần đúng/sai vẫn được giữ.')) return;
+    setRestarting(true);
+    try {
+      await vocabApi.restartTopic(topicId);
+      invalidateTopics();
+      router.push('/vocab/review');
+    } catch {
+      setRestarting(false);
+    }
+  };
 
   useHotkeys({ Space: () => setFlipped((f) => !f), '1': skip, '3': learn }, Boolean(current));
 
@@ -54,15 +68,27 @@ export default function LearnTopicPage({ params }: { params: { topicId: string }
 
   if (!current) {
     const limitReached = state.data.remainingToday - learnedNow <= 0;
+    const topicDone = !limitReached && state.data.words.length === 0;
     return (
       <EmptyState
-        title={limitReached ? 'Bạn đã học đủ từ mới hôm nay' : 'Đã học hết lượt từ này'}
-        description={limitReached ? 'Ôn lại các thẻ đến hạn để ghi nhớ lâu hơn, ngày mai học tiếp nhé.' : 'Tải thêm từ mới của chủ đề hoặc chuyển sang ôn tập.'}
+        title={limitReached ? 'Bạn đã học đủ từ mới hôm nay' : topicDone ? 'Bạn đã học hết chủ đề này' : 'Đã học hết lượt từ này'}
+        description={
+          limitReached
+            ? 'Ôn lại các thẻ đến hạn để ghi nhớ lâu hơn, ngày mai học tiếp nhé.'
+            : topicDone
+              ? 'Ôn tập các thẻ đến hạn, hoặc học lại từ đầu để đưa toàn bộ từ về hộp 1.'
+              : 'Tải thêm từ mới của chủ đề hoặc chuyển sang ôn tập.'
+        }
         action={
           <div className="flex flex-wrap justify-center gap-3">
-            {!limitReached && (
+            {!limitReached && !topicDone && (
               <button type="button" className="btn-primary" onClick={reload}>
                 Học thêm
+              </button>
+            )}
+            {topicDone && (
+              <button type="button" className="btn-secondary" disabled={restarting} onClick={restart}>
+                {restarting ? 'Đang đặt lại...' : 'Học lại từ đầu'}
               </button>
             )}
             <Link href="/vocab/review" className={limitReached ? 'btn-primary' : 'btn-secondary'}>

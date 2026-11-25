@@ -13,9 +13,11 @@ import { invalidateTopics, vocabApi, type DueCard, type Rating } from '@/service
 
 const BATCH = 50;
 const loadDue = () => vocabApi.dueCards(BATCH);
+const loadSummary = () => vocabApi.reviewSummary();
 
 export default function ReviewPage() {
   const { state, reload } = useVocabQuery(loadDue);
+  const summary = useVocabQuery(loadSummary).state;
   const cards = state.status === 'ready' ? state.data : null;
   const { current, remaining, error, advance } = useCardQueue<DueCard>(cards);
   const saved = useSavedWords();
@@ -72,6 +74,11 @@ export default function ReviewPage() {
           Còn {numberVi.format(remaining)} thẻ
         </span>
       </div>
+      {summary.status === 'ready' && (
+        <p className="mt-1 text-sm text-slate-600 tabular-nums">
+          Mới {numberVi.format(summary.data.fresh)} · Đang học {numberVi.format(summary.data.learning)} · Đã thuộc {numberVi.format(summary.data.mastered)}
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="mt-3 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
