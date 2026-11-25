@@ -4,6 +4,7 @@ import com.toeic.course.domain.Course;
 import com.toeic.course.domain.CourseEnrollment;
 import com.toeic.course.domain.Lesson;
 import com.toeic.course.domain.LessonProgress;
+import com.toeic.course.domain.enumeration.EnrollmentSource;
 import com.toeic.course.domain.enumeration.EnrollmentStatus;
 import com.toeic.course.repository.ChapterRepository;
 import com.toeic.course.repository.CourseEnrollmentRepository;
@@ -38,7 +39,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Learner-facing course flows. Access rule: a lesson is learnable when it is a free preview, its course is free,
- * or the user holds an active VIP subscription. Enrollments never expire; they keep "my courses" and progress.
+ * the user bought the course (PURCHASE enrollment, permanent), or the user holds an active VIP subscription.
+ * Only PURCHASE enrollments grant access by themselves; SUBSCRIPTION/FREE ones just keep "my courses" and progress.
  * Methods that call subscriptionservice are deliberately not transactional.
  */
 @Service
@@ -51,6 +53,7 @@ public class CourseLearningService {
     private final LessonProgressRepository lessonProgressRepository;
     private final LessonProgressMapper lessonProgressMapper;
     private final SubscriptionClient subscriptionClient;
+    private final MediaUrlSigner mediaUrlSigner;
 
     public CourseLearningService(
         CourseRepository courseRepository,
@@ -59,7 +62,8 @@ public class CourseLearningService {
         CourseEnrollmentRepository courseEnrollmentRepository,
         LessonProgressRepository lessonProgressRepository,
         LessonProgressMapper lessonProgressMapper,
-        SubscriptionClient subscriptionClient
+        SubscriptionClient subscriptionClient,
+        MediaUrlSigner mediaUrlSigner
     ) {
         this.courseRepository = courseRepository;
         this.chapterRepository = chapterRepository;
@@ -68,6 +72,7 @@ public class CourseLearningService {
         this.lessonProgressRepository = lessonProgressRepository;
         this.lessonProgressMapper = lessonProgressMapper;
         this.subscriptionClient = subscriptionClient;
+        this.mediaUrlSigner = mediaUrlSigner;
     }
 
     @Transactional(readOnly = true)
@@ -143,6 +148,7 @@ public class CourseLearningService {
         CourseEnrollment enrollment = new CourseEnrollment()
             .userId(userId)
             .course(course)
+            .source(isFree(course) ? EnrollmentSource.FREE : EnrollmentSource.SUBSCRIPTION)
             .status(EnrollmentStatus.ACTIVE)
             .enrolledAt(Instant.now());
         try {
@@ -189,12 +195,28 @@ public class CourseLearningService {
             lesson.getChapter().getId(),
             lesson.getTitle(),
             lesson.getLessonType(),
-            lesson.getVideoUrl(),
+            mediaUrlSigner.signVideo(lesson.getVideoUrl()),
             lesson.getDurationSeconds(),
-            lesson.getDocumentUrl(),
+            mediaUrlSigner.signDocument(lesson.getDocumentUrl()),
             lesson.getContent(),
             lesson.getExamId()
         );
+    }
+
+    /**
+     * Idempotent: a redelivered payment event leaves the same PURCHASE enrollment. Upgrades a VIP/free enrollment
+     * in place (unique user+course) and reactivates a cancelled one.
+     */
+    @Transactional
+    public void grantPurchase(String userId, Long courseId) {
+        Course course = courseRepository
+            .findById(courseId)
+            .orElseThrow(() -> new EntityNotFoundException("Khóa học không tồn tại: " + courseId));
+        CourseEnrollment enrollment = courseEnrollmentRepository
+            .findByUserIdAndCourseId(userId, courseId)
+            .orElseGet(() -> new CourseEnrollment().userId(userId).course(course).enrolledAt(Instant.now()));
+        enrollment.status(EnrollmentStatus.ACTIVE).source(EnrollmentSource.PURCHASE).expiresAt(null);
+        courseEnrollmentRepository.save(enrollment);
     }
 
     @Transactional
@@ -238,9 +260,21 @@ public class CourseLearningService {
     }
 
     private void requireFullAccess(String userId, Course course) {
-        if (!isFree(course) && !subscriptionClient.hasActiveSubscription(userId)) {
-            throw new AccessDeniedException("Cần gói VIP còn hạn để học khóa học này");
+        if (isFree(course) || hasPurchased(userId, course.getId())) {
+            return;
         }
+        if (!subscriptionClient.hasActiveSubscription(userId)) {
+            throw new AccessDeniedException("Cần mua khóa học hoặc có gói VIP còn hạn để học khóa học này");
+        }
+    }
+
+    private boolean hasPurchased(String userId, Long courseId) {
+        return courseEnrollmentRepository.existsByUserIdAndCourseIdAndStatusAndSource(
+            userId,
+            courseId,
+            EnrollmentStatus.ACTIVE,
+            EnrollmentSource.PURCHASE
+        );
     }
 
     private static boolean isFree(Course course) {

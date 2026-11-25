@@ -98,10 +98,34 @@ management:
     tags:
       application: ${spring.application.name}
 
+application:
+  cloudflare:
+    stream:
+      customer-code: ${CLOUDFLARE_STREAM_CUSTOMER_CODE:}
+      key-id: ${CLOUDFLARE_STREAM_KEY_ID:}
+      jwk: ${CLOUDFLARE_STREAM_JWK:}
+    r2:
+      account-id: ${CLOUDFLARE_R2_ACCOUNT_ID:}
+      bucket: ${CLOUDFLARE_R2_BUCKET:}
+      access-key-id: ${CLOUDFLARE_R2_ACCESS_KEY_ID:}
+      secret-access-key: ${CLOUDFLARE_R2_SECRET_ACCESS_KEY:}
+
 spring:
   threads:
     virtual:
       enabled: true
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: course-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: com.toeic.course.service.dto
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: com.toeic.course.service.dto.PaymentCompletedEvent
   application:
     name: courseservice
   cloud:

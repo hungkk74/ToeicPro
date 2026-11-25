@@ -22,6 +22,9 @@ public class PaymentEventListener {
             log.warn("Received empty event or missing orderCode, skipping");
             return;
         }
+        if (event.courseId() != null) {
+            return;
+        }
         log.info("Received PaymentCompletedEvent for user: {}, plan/sub: {}, order: {}", event.userId(), event.subscriptionId(), event.orderCode());
 
         try {
