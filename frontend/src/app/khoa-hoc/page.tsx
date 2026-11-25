@@ -5,10 +5,40 @@ import CourseCarousel from '@/components/course/CourseCarousel';
 import { fetchCoursesFromBackend } from '@/services/courseService';
 import { CourseItem } from '@/constants/mockCourses';
 import TargetScoreForm from '@/components/course/TargetScoreForm';
+import Link from 'next/link';
+import { COURSES_ENABLED } from '@/config/features';
+
+function CoursesComingSoon() {
+  return (
+    <div className="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+      <Navbar />
+      <main className="w-full py-24 flex-1">
+        <div className="max-w-xl mx-auto px-6 text-center">
+          <span className="inline-flex text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 rounded-md px-2 py-0.5">
+            Sắp ra mắt
+          </span>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight">Khóa học đang được hoàn thiện</h1>
+          <p className="mt-3 text-base text-slate-600 leading-relaxed">
+            Tính năng khóa học chưa được triển khai và sẽ phát hành trong thời gian tới. Trong lúc chờ, bạn có thể luyện đề thi thử TOEIC.
+          </p>
+          <Link
+            href="/de-thi"
+            className="mt-8 inline-flex bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition-colors"
+          >
+            Luyện đề thi thử
+          </Link>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
 
 export const revalidate = 60;
 
 export default async function CoursesPage() {
+  if (!COURSES_ENABLED) return <CoursesComingSoon />;
+
   const backendCourses = await fetchCoursesFromBackend();
   const courses: CourseItem[] =
     backendCourses && backendCourses.length > 0

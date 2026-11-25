@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { useLeaderboard } from '@/hooks/useLeaderboard';
 import type { LeaderboardEntryDTO, LeaderboardMetric } from '@/services/leaderboardService';
+import { COURSES_ENABLED } from '@/config/features';
 
 const METRICS: { key: LeaderboardMetric; label: string; caption: string; unit: string }[] = [
   { key: 'EXAM_SCORE', label: 'Điểm thi', caption: 'Điểm Full Test cao nhất', unit: 'điểm' },
   { key: 'COURSES_COMPLETED', label: 'Khóa học', caption: 'Số khóa học đã hoàn thành', unit: 'khóa' },
 ];
+const VISIBLE_METRICS = COURSES_ENABLED ? METRICS : METRICS.filter((m) => m.key !== 'COURSES_COMPLETED');
 const ROW_COUNT = 5;
 
 function initials(displayName: string): string {
@@ -40,7 +42,7 @@ export default function LeaderboardPanel() {
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-0.5 rounded-lg bg-slate-100 p-0.5">
-        {METRICS.map((m) => {
+        {VISIBLE_METRICS.map((m) => {
           const selected = m.key === metric;
           return (
             <button
