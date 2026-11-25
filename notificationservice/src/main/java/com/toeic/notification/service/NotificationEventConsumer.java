@@ -53,7 +53,9 @@ public class NotificationEventConsumer {
             "PAYMENT:" + event.orderCode(),
             NotificationType.PAYMENT_SUCCESS,
             "Thanh toán thành công",
-            "Đơn " + event.orderCode() + " (" + amount + ") đã được thanh toán. Gói VIP của bạn sẽ được kích hoạt trong giây lát.",
+            "Đơn " + event.orderCode() + " (" + amount + ") đã được thanh toán. " + (event.courseId() != null
+                ? "Khóa học của bạn sẽ được mở trong giây lát."
+                : "Gói VIP của bạn sẽ được kích hoạt trong giây lát."),
             targetUrl,
             "PAYMENT_SUCCESS_EMAIL",
             Map.of(
