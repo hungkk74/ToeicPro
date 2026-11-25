@@ -15,7 +15,7 @@ public final class QuizDtos {
     private QuizDtos() {}
 
     /** Sent before submission: never includes the correct option. */
-    public record QuestionDto(long questionId, int position, String prompt, String audioUrl, List<String> options) {}
+    public record QuestionDto(long questionId, int position, String prompt, String audioUrl, List<String> options, QuestionMode mode) {}
 
     public record Answer(
         @NotNull @Positive Long questionId,
