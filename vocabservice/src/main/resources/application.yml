@@ -1,0 +1,80 @@
+server:
+  port: ${PORT:8087}
+  shutdown: graceful
+
+spring:
+  application:
+    name: vocabservice
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${VOCAB_DB_URL:jdbc:mysql://localhost:3306/vocabservice?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8}
+    username: ${VOCAB_DB_USERNAME:root}
+    password: ${VOCAB_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 2
+      pool-name: vocab-hikari
+      # MySQL defaults to REPEATABLE READ; the create-then-read and upsert-then-read flows rely on each
+      # statement seeing rows committed by concurrent transactions.
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      # Required for correctness whatever the URL says: DATETIME columns hold UTC, and upsert row counts
+      # must report 0 for "already exists" (Connector/J reports found rows by default).
+      data-source-properties:
+        connectionTimeZone: UTC
+        forceConnectionTimeZoneToSession: true
+        useAffectedRows: true
+  cache:
+    type: caffeine
+    cache-names: leaderboardTop
+    caffeine:
+      spec: maximumSize=10,expireAfterWrite=45s
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  cloud:
+    consul:
+      enabled: ${CONSUL_ENABLED:true}
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        service-name: vocabservice
+        instance-id: vocabservice:${random.value}
+        health-check-path: /actuator/health
+        prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    enabled: ${VOCAB_API_DOCS_ENABLED:false}
+
+vocab:
+  new-words-per-day: ${VOCAB_NEW_WORDS_PER_DAY:15}
+  practice-xp-daily-cap: ${VOCAB_PRACTICE_XP_DAILY_CAP:300}
+  jwt:
+    # Keycloak realm that issues the platform's tokens, e.g. http://localhost:9080/realms/jhipster
+    issuer-uri: ${VOCAB_JWT_ISSUER_URI:}
+    # Keycloak default; override if the issuer is not Keycloak.
+    jwk-set-uri: ${VOCAB_JWT_JWK_SET_URI:${vocab.jwt.issuer-uri}/protocol/openid-connect/certs}
+    audiences: ${VOCAB_JWT_AUDIENCES:account,api://default}
+  challenge:
+    question-count: 10
+    max-duration: ${VOCAB_CHALLENGE_MAX_DURATION:10m}
+  rate-limit:
+    review-per-minute: 120
+    submit-per-minute: 10

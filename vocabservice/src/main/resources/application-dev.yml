@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    # Same local-dev password as the other services' application-dev.yml; prod must set VOCAB_DB_PASSWORD.
+    password: ${VOCAB_DB_PASSWORD:123456}
+    hikari:
+      data-source-properties:
+        # Local MySQL only.
+        allowPublicKeyRetrieval: true
+        useSSL: false
+
+vocab:
+  jwt:
+    issuer-uri: ${VOCAB_JWT_ISSUER_URI:http://localhost:9080/realms/jhipster}
+
+springdoc:
+  api-docs:
+    enabled: true
+
+logging:
+  level:
+    com.toeic.vocab: DEBUG
