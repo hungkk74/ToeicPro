@@ -5,6 +5,7 @@ import ExamListPage from '@/components/home/ExamListPage';
 import CourseCatalog from '@/components/home/CourseCatalog';
 import { fetchExamsFromBackend } from '@/services/examService';
 import { fetchCoursesFromBackend } from '@/services/courseService';
+import { COURSES_ENABLED } from '@/config/features';
 import { CourseItem } from '@/constants/mockCourses';
 import { ExamItem } from '@/types/examList';
 import type { ExamMetaMap } from '@/hooks/useLatestResult';
@@ -22,7 +23,7 @@ const CATEGORY_MAP: Record<string, ExamItem['category']> = {
 export default async function HomePage() {
   const [backendExams, backendCourses] = await Promise.all([
     fetchExamsFromBackend(),
-    fetchCoursesFromBackend(),
+    COURSES_ENABLED ? fetchCoursesFromBackend() : Promise.resolve([]),
   ]);
 
   const examCards: ExamItem[] =
