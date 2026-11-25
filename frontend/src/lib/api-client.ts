@@ -116,6 +116,17 @@ async function refreshAccessToken(): Promise<string | null> {
   return refreshTokenPromise;
 }
 
+/** Same message as before, plus the HTTP status so callers can react to e.g. 409 without parsing text. */
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 export async function fetchApi<T = unknown>(
   path: string,
   options: RequestInit & { skipAuth?: boolean; _isRetry?: boolean } = {},
@@ -162,7 +173,7 @@ export async function fetchApi<T = unknown>(
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
-    throw new Error(`API Error [${response.status}] ${response.statusText}: ${errorText}`);
+    throw new ApiError(response.status, `API Error [${response.status}] ${response.statusText}: ${errorText}`);
   }
 
   // Nếu response rỗng (vd: 204 No Content)
