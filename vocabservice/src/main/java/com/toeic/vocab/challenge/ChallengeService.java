@@ -4,6 +4,7 @@ import com.toeic.vocab.common.ApiException;
 import com.toeic.vocab.common.CurrentUser;
 import com.toeic.vocab.common.VnTime;
 import com.toeic.vocab.common.VocabProperties;
+import com.toeic.vocab.practice.QuestionMode;
 import com.toeic.vocab.practice.QuizDtos.Answer;
 import com.toeic.vocab.practice.QuizDtos.QuestionDto;
 import com.toeic.vocab.practice.QuizDtos.QuestionResult;
@@ -98,7 +99,7 @@ public class ChallengeService {
         List<QuestionDto> questions = content
             .questions()
             .stream()
-            .map(q -> new QuestionDto(q.id(), q.position(), q.prompt(), null, q.options()))
+            .map(q -> new QuestionDto(q.id(), q.position(), q.prompt(), null, q.options(), QuestionMode.MEANING))
             .toList();
         return new Started(challengeId, attempt.startedAt(), questions);
     }

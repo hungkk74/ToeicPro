@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties(prefix = "vocab")
 public record VocabProperties(
-    @DefaultValue("15") int newWordsPerDay,
+    @DefaultValue("20") int newWordsPerDay,
     @DefaultValue("300") int practiceXpDailyCap,
     @DefaultValue Jwt jwt,
     @DefaultValue Challenge challenge,

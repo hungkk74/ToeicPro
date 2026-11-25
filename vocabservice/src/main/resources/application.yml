@@ -64,7 +64,7 @@ springdoc:
     enabled: ${VOCAB_API_DOCS_ENABLED:false}
 
 vocab:
-  new-words-per-day: ${VOCAB_NEW_WORDS_PER_DAY:15}
+  new-words-per-day: ${VOCAB_NEW_WORDS_PER_DAY:20}
   practice-xp-daily-cap: ${VOCAB_PRACTICE_XP_DAILY_CAP:300}
   jwt:
     # Keycloak realm that issues the platform's tokens, e.g. http://localhost:9080/realms/jhipster

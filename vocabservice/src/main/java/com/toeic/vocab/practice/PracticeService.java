@@ -67,11 +67,14 @@ public class PracticeService {
 
         List<QuestionFactory.Built> built = new ArrayList<>();
         List<Word> used = new ArrayList<>();
+        List<QuestionMode> modes = new ArrayList<>();
         for (Word word : words) {
-            QuestionFactory.Built question = questionFactory.build(word, mode, pool);
+            QuestionMode wordMode = mode == QuestionMode.MIXED ? mixedMode(built.size(), word) : mode;
+            QuestionFactory.Built question = questionFactory.build(word, wordMode, pool);
             if (question != null) {
                 built.add(question);
                 used.add(word);
+                modes.add(wordMode);
             }
         }
         if (built.isEmpty()) {
@@ -90,7 +93,8 @@ public class PracticeService {
         for (int i = 0; i < questions.size(); i++) {
             PracticeQuestion q = questions.get(i);
             Word word = used.get(i);
-            dtos.add(new QuestionDto(q.getId(), q.getPosition(), built.get(i).prompt(), mode == QuestionMode.LISTEN ? word.getAudioUrl() : null, q.getOptions()));
+            QuestionMode questionMode = modes.get(i);
+            dtos.add(new QuestionDto(q.getId(), q.getPosition(), built.get(i).prompt(), questionMode == QuestionMode.LISTEN ? word.getAudioUrl() : null, q.getOptions(), questionMode));
         }
         return new Started(session.getId(), mode, dtos);
     }
@@ -122,6 +126,14 @@ public class PracticeService {
             .map(q -> new QuestionResult(q.getId(), selected.get(q.getId()), q.getCorrectIndex(), isCorrect(q, selected), WordDto.from(words.get(q.getWordId()))))
             .toList();
         return new Result(sessionId, correct, questions.size(), xp, results);
+    }
+
+    private static final QuestionMode[] MIXED_ROTATION = {QuestionMode.MEANING, QuestionMode.FILL_BLANK};
+
+    /** Falls back to MEANING when the word has no usable example sentence for the rotated FILL_BLANK slot. */
+    private static QuestionMode mixedMode(int position, Word word) {
+        QuestionMode candidate = MIXED_ROTATION[position % MIXED_ROTATION.length];
+        return QuestionFactory.supports(word, candidate) ? candidate : QuestionMode.MEANING;
     }
 
     /** Prioritises words with the most mistakes and those due, then tops up with random words. */

@@ -9,6 +9,7 @@ import com.toeic.exam.repository.ExamRepository;
 import com.toeic.exam.repository.QuestionRepository;
 import com.toeic.exam.repository.UserAnswerBatchRepository;
 import com.toeic.exam.repository.UserAnswerRepository;
+import com.toeic.exam.security.AuthoritiesConstants;
 import com.toeic.exam.security.SecurityUtils;
 import com.toeic.exam.service.dto.ExamAttemptDTO;
 import com.toeic.exam.service.dto.ExamAttemptHistoryDTO;
@@ -79,7 +80,10 @@ public class ExamAttemptService {
         if (startDTO.examId() == null) {
             throw new IllegalArgumentException("Đề thi không hợp lệ");
         }
-        if (!examRepository.existsByIdAndIsPublishedTrue(startDTO.examId())) {
+        boolean startable = SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)
+            ? examRepository.existsById(startDTO.examId())
+            : examRepository.existsByIdAndIsPublishedTrue(startDTO.examId());
+        if (!startable) {
             throw new EntityNotFoundException("Đề thi không tồn tại hoặc chưa được công bố: " + startDTO.examId());
         }
 

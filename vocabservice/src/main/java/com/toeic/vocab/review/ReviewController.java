@@ -33,7 +33,12 @@ class ReviewController {
         @AuthenticationPrincipal Jwt jwt,
         @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit
     ) {
-        return reviewService.due(CurrentUser.from(jwt).id(), limit);
+        return reviewService.due(CurrentUser.from(jwt), limit);
+    }
+
+    @GetMapping("/summary")
+    ReviewService.Summary summary(@AuthenticationPrincipal Jwt jwt) {
+        return reviewService.summary(CurrentUser.from(jwt).id());
     }
 
     @PostMapping

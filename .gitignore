@@ -19,3 +19,6 @@ scripts_cleanup.cjs
 # Next.js / TypeScript build & cache
 .next/
 *.tsbuildinfo
+
+# Claude/agy delegate board state
+.claude/delegate/

@@ -34,8 +34,14 @@ export interface PageResponse<T> {
 }
 
 export type Rating = 'AGAIN' | 'HARD' | 'GOOD';
-export type QuizMode = 'MEANING' | 'FILL_BLANK' | 'LISTEN';
+export type QuizMode = 'MEANING' | 'FILL_BLANK';
 
+export interface ReviewSummary {
+  fresh: number;
+  learning: number;
+  mastered: number;
+  dueNow: number;
+}
 export interface NewWords {
   words: VocabWord[];
   remainingToday: number;
@@ -170,7 +176,9 @@ const httpApi = {
   topicWords: (topicId: number, page = 0, size = 50) => get<PageResponse<VocabWord>>(`/topics/${topicId}/words?page=${page}&size=${size}`),
   newWords: (topicId: number, limit = 10) => get<NewWords>(`/learn/new?topicId=${topicId}&limit=${limit}`),
   learn: (wordId: number) => post<Learned>(`/learn/${wordId}`),
+  restartTopic: (topicId: number) => post<{ reset: number }>(`/learn/topics/${topicId}/restart`),
   dueCards: (limit = 20) => get<DueCard[]>(`/review/due?limit=${limit}`),
+  reviewSummary: () => get<ReviewSummary>('/review/summary'),
   review: (wordId: number, rating: Rating) => post<ReviewResult>('/review', { wordId, rating }),
   savedWords: (page = 0, size = 50) => get<PageResponse<VocabWord>>(`/saved-words?page=${page}&size=${size}`),
   saveWord: (wordId: number) => post<void>('/saved-words', { wordId }),
