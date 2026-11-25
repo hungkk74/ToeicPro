@@ -203,6 +203,16 @@ spring:
                   args:
                     name: notificationserviceCB
 
+            # --- Vocab Service ---
+            - id: vocabservice-route
+              uri: lb://vocabservice
+              predicates:
+                - Path=/api/vocab, /api/vocab/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: vocabserviceCB
+
           discovery:
             locator:
               enabled: true
