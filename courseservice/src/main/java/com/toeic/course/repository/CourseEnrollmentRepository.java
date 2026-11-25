@@ -1,6 +1,7 @@
 package com.toeic.course.repository;
 
 import com.toeic.course.domain.CourseEnrollment;
+import com.toeic.course.domain.enumeration.EnrollmentSource;
 import com.toeic.course.domain.enumeration.EnrollmentStatus;
 import java.time.Instant;
 import java.util.Optional;
@@ -47,6 +48,8 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
     Optional<CourseEnrollment> findByUserIdAndCourseId(String userId, Long courseId);
 
     boolean existsByUserIdAndCourseIdAndStatus(String userId, Long courseId, EnrollmentStatus status);
+
+    boolean existsByUserIdAndCourseIdAndStatusAndSource(String userId, Long courseId, EnrollmentStatus status, EnrollmentSource source);
 
     @Query(
         value = "select e.id as id, e.status as status, e.enrolledAt as enrolledAt, c.id as courseId, c.title as courseTitle, " +

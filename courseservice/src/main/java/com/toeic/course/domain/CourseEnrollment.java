@@ -1,5 +1,6 @@
 package com.toeic.course.domain;
 
+import com.toeic.course.domain.enumeration.EnrollmentSource;
 import com.toeic.course.domain.enumeration.EnrollmentStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -35,6 +36,11 @@ public class CourseEnrollment implements Serializable {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private EnrollmentStatus status;
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source", length = 20, nullable = false)
+    private EnrollmentSource source = EnrollmentSource.PURCHASE;
 
     @NotNull
     @Column(name = "enrolled_at", nullable = false)
@@ -86,6 +92,19 @@ public class CourseEnrollment implements Serializable {
 
     public void setStatus(EnrollmentStatus status) {
         this.status = status;
+    }
+
+    public EnrollmentSource getSource() {
+        return this.source;
+    }
+
+    public CourseEnrollment source(EnrollmentSource source) {
+        this.setSource(source);
+        return this;
+    }
+
+    public void setSource(EnrollmentSource source) {
+        this.source = source;
     }
 
     public Instant getEnrolledAt() {

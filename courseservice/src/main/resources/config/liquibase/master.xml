@@ -25,5 +25,6 @@
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
     <include file="config/liquibase/changelog/20260924132200_clean_demo_courses.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261123100000_course_learning_flow.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261123110000_enrollment_source.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>
