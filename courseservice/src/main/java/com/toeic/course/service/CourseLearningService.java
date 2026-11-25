@@ -224,6 +224,7 @@ public class CourseLearningService {
         String userId = currentUserId();
         Lesson lesson = findLesson(lessonId);
         if (
+            !isAdmin() &&
             !courseEnrollmentRepository.existsByUserIdAndCourseIdAndStatus(
                 userId,
                 lesson.getChapter().getCourse().getId(),
@@ -260,7 +261,7 @@ public class CourseLearningService {
     }
 
     private void requireFullAccess(String userId, Course course) {
-        if (isFree(course) || hasPurchased(userId, course.getId())) {
+        if (isAdmin() || isFree(course) || hasPurchased(userId, course.getId())) {
             return;
         }
         if (!subscriptionClient.hasActiveSubscription(userId)) {
