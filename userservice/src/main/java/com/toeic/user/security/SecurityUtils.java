@@ -56,6 +56,23 @@ public final class SecurityUtils {
     }
 
     /**
+     * Get a string claim of the current user's JWT (e.g. {@code email}, {@code name}).
+     *
+     * @param claim the claim name.
+     * @return the claim value, empty if absent, blank or not authenticated with a JWT.
+     */
+    public static Optional<String> getCurrentUserClaim(String claim) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof JwtAuthenticationToken jwtToken) {
+            Object value = jwtToken.getToken().getClaims().get(claim);
+            if (value instanceof String s && !s.isBlank()) {
+                return Optional.of(s);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
      * Check if a user is authenticated.
      *
      * @return true if the user is authenticated, false otherwise.

@@ -100,6 +100,8 @@ export async function loginWithCredentials(
       if (data.refresh_token) {
         setStoredRefreshToken(data.refresh_token);
       }
+      // Tạo profile ở userservice nếu chưa có (lần đăng nhập đầu); không chặn luồng đăng nhập.
+      void fetchApi('/api/user-profiles/my-profile').catch(() => {});
       let user = await getCurrentUser();
       if (!user) {
         user = parseUserFromToken(data.access_token);
