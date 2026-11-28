@@ -23,5 +23,5 @@ ENV JAVA_OPTS="-Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss512k" \
     SPRING_PROFILES_ACTIVE=prod
 EXPOSE 8087
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD curl -fs http://localhost:8087/actuator/health/liveness || exit 1
+    CMD curl -fs http://localhost:8087/management/health/liveness || exit 1
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]
