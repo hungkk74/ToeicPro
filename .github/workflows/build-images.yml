@@ -11,6 +11,7 @@ on:
       - "examservice/**"
       - "courseservice/**"
       - "notificationservice/**"
+      - "vocabservice/**"
       - ".github/workflows/build-images.yml"
   workflow_dispatch:
 
@@ -32,6 +33,7 @@ jobs:
           - examservice
           - courseservice
           - notificationservice
+          - vocabservice
     steps:
       - uses: actions/checkout@v4
 

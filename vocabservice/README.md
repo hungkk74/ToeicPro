@@ -47,7 +47,7 @@ docker run -p 8087:8087 \
   -e VOCAB_DB_PASSWORD=... -e VOCAB_JWT_ISSUER_URI=... -e CONSUL_ENABLED=false vocab-service
 ```
 
-Heap giới hạn `-Xmx256m` (đổi qua `JAVA_OPTS`), healthcheck `GET /actuator/health/liveness`.
+Heap giới hạn `-Xmx256m` (đổi qua `JAVA_OPTS`), healthcheck `GET /management/health/liveness`.
 
 ## Ví dụ curl
 

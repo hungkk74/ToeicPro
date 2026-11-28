@@ -46,12 +46,13 @@ spring:
       discovery:
         service-name: vocabservice
         instance-id: vocabservice:${random.value}
-        health-check-path: /actuator/health
+        health-check-path: /management/health
         prefer-ip-address: true
 
 management:
   endpoints:
     web:
+      base-path: /management
       exposure:
         include: health,info
   endpoint:
