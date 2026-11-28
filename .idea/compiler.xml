@@ -20,7 +20,7 @@
         </processorPath>
         <module name="gateway" />
       </profile>
-      <profile name="Annotation profile for Userservice" enabled="true">
+      <profile name="Annotation profile for Examservice" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -49,10 +49,10 @@
         </processorPath>
         <module name="subscriptionservice" />
         <module name="paymentservice" />
-        <module name="notificationservice" />
         <module name="courseservice" />
-        <module name="userservice" />
+        <module name="notificationservice" />
         <module name="examservice" />
+        <module name="userservice" />
       </profile>
     </annotationProcessing>
   </component>
