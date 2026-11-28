@@ -14,6 +14,7 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -195,15 +196,36 @@ public class UserProfileResource {
     /**
      * {@code GET  /user-profiles/my-profile} : get current user's profile.
      *
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the userProfileDTO, or with status {@code 404 (Not Found)}.
+     * The profile is created from the token claims ({@code name}, {@code email}) on the first call,
+     * so every Keycloak user gets a profile after their first login.
+     *
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the userProfileDTO.
      */
     @GetMapping("/my-profile")
     public ResponseEntity<UserProfileDTO> getMyProfile() {
         LOG.debug("REST request to get current user profile");
         String currentUser = SecurityUtils.getCurrentUserLogin()
             .orElseThrow(() -> new AccessDeniedException("User is not authenticated"));
-        Optional<UserProfileDTO> userProfileDTO = userProfileService.findByUserId(currentUser);
-        return ResponseEntity.of(userProfileDTO);
+        Optional<UserProfileDTO> existing = userProfileService.findByUserId(currentUser);
+        if (existing.isPresent()) {
+            return ResponseEntity.ok(existing.get());
+        }
+
+        UserProfileDTO newProfile = new UserProfileDTO();
+        newProfile.setUserId(currentUser);
+        newProfile.setName(
+            SecurityUtils.getCurrentUserClaim("name")
+                .or(() -> SecurityUtils.getCurrentUserClaim("given_name"))
+                .orElse(currentUser)
+        );
+        newProfile.setEmail(SecurityUtils.getCurrentUserClaim("email").orElse(""));
+        try {
+            LOG.info("Creating profile on first access for user {}", currentUser);
+            return ResponseEntity.ok(userProfileService.save(newProfile));
+        } catch (DataIntegrityViolationException e) {
+            // Another request created it concurrently (unique user_id): return that one.
+            return ResponseEntity.of(userProfileService.findByUserId(currentUser));
+        }
     }
 
     /**
