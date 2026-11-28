@@ -1,0 +1,54 @@
+name: Build & push BE images (GHCR)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gateway/**"
+      - "userservice/**"
+      - "subscriptionservice/**"
+      - "paymentservice/**"
+      - "examservice/**"
+      - "courseservice/**"
+      - "notificationservice/**"
+      - ".github/workflows/build-images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - gateway
+          - userservice
+          - subscriptionservice
+          - paymentservice
+          - examservice
+          - courseservice
+          - notificationservice
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Build and push image with Jib
+        working-directory: ${{ matrix.service }}
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          IMAGE="ghcr.io/${OWNER}/toeicpro/${{ matrix.service }}"
+          chmod +x mvnw
+          ./mvnw -B -ntp -Pprod -DskipTests verify jib:build \
+            -Djib.to.image="${IMAGE}:latest" \
+            -Djib.to.tags="${GITHUB_SHA::7}" \
+            -Djib.to.auth.username="${{ github.actor }}" \
+            -Djib.to.auth.password="${{ secrets.GITHUB_TOKEN }}"
