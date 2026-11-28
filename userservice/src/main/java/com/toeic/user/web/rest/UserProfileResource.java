@@ -208,7 +208,7 @@ public class UserProfileResource {
             .orElseThrow(() -> new AccessDeniedException("User is not authenticated"));
         Optional<UserProfileDTO> existing = userProfileService.findByUserId(currentUser);
         if (existing.isPresent()) {
-            return ResponseEntity.ok(existing.get());
+            return ResponseEntity.ok(existing.orElseThrow());
         }
 
         UserProfileDTO newProfile = new UserProfileDTO();
