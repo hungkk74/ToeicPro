@@ -167,7 +167,7 @@ public class MediaUrlSigner {
             if (unreserved || (c == '/' && !encodeSlash)) {
                 out.append(c);
             } else {
-                out.append('%').append(String.format("%02X", b & 0xFF));
+                out.append('%').append("%02X".formatted(b & 0xFF));
             }
         }
         return out.toString();
