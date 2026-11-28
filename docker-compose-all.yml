@@ -220,6 +220,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api.toeicpro.me
     image: toeic-frontend:latest
     container_name: toeic-frontend
     networks:
@@ -228,7 +230,6 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_API_URL=http://localhost:8080
       - INTERNAL_API_URL=http://gateway:8080
     depends_on:
       gateway:
