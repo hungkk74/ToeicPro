@@ -26,6 +26,10 @@ export async function POST(request: NextRequest) {
       grant_type: 'refresh_token',
       refresh_token: refresh_token.trim(),
     });
+    // web_app là confidential client: Keycloak yêu cầu client_secret (chỉ dùng phía server).
+    if (process.env.KEYCLOAK_CLIENT_SECRET) {
+      tokenParams.set('client_secret', process.env.KEYCLOAK_CLIENT_SECRET);
+    }
 
     const tokenRes = await fetch(
       `${keycloakBase}/realms/jhipster/protocol/openid-connect/token`,

@@ -39,6 +39,10 @@ export async function POST(request: NextRequest) {
       password: password,
       scope: 'openid profile email',
     });
+    // web_app là confidential client: Keycloak yêu cầu client_secret (chỉ dùng phía server).
+    if (process.env.KEYCLOAK_CLIENT_SECRET) {
+      loginParams.set('client_secret', process.env.KEYCLOAK_CLIENT_SECRET);
+    }
 
     console.log(`[API /api/auth/login] Nhận yêu cầu đăng nhập: ${username}`);
     const tokenRes = await fetch(
