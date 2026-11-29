@@ -3,7 +3,6 @@ package com.toeic.exam.repository;
 import com.toeic.exam.domain.ExamAttempt;
 import com.toeic.exam.domain.enumeration.AttemptStatus;
 import com.toeic.exam.service.dto.ExamAttemptHistoryDTO;
-import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
 import java.util.List;
 import java.util.Optional;
@@ -36,12 +35,12 @@ public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> 
     @Query("select examAttempt from ExamAttempt examAttempt left join fetch examAttempt.exam where examAttempt.id =:id")
     Optional<ExamAttempt> findOneWithToOneRelationships(@Param("id") Long id);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @QueryHints({
-        @QueryHint(name = "jakarta.persistence.lock.timeout", value = "3000"),
-        @QueryHint(name = "jakarta.persistence.query.timeout", value = "5000")
-    })
-    @Query("select a from ExamAttempt a where a.id = :id")
+    /**
+     * Row lock for submit. Native "FOR UPDATE" on purpose: with @Lock(PESSIMISTIC_WRITE) the
+     * MySQL 8 dialect emits "FOR UPDATE OF &lt;alias&gt;", which TiDB rejects as an unknown table.
+     */
+    @QueryHints(@QueryHint(name = "jakarta.persistence.query.timeout", value = "5000"))
+    @Query(value = "select * from exam_attempt where id = :id for update", nativeQuery = true)
     Optional<ExamAttempt> findOneForUpdate(@Param("id") Long id);
 
     @Query(
