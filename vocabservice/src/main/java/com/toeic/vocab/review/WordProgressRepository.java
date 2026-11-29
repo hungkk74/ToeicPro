@@ -1,20 +1,21 @@
 package com.toeic.vocab.review;
 
-import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface WordProgressRepository extends JpaRepository<WordProgress, WordProgress.Key> {
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select p from WordProgress p where p.userId = :userId and p.wordId = :wordId")
+    // Native "FOR UPDATE": @Lock(PESSIMISTIC_WRITE) emits "FOR UPDATE OF <alias>", which TiDB rejects.
+    @Query(
+        value = "select * from user_word_progress where user_id = :userId and word_id = :wordId for update",
+        nativeQuery = true
+    )
     Optional<WordProgress> findForUpdate(@Param("userId") String userId, @Param("wordId") Long wordId);
 
     /** Returns 0 when the user already started this word. */
