@@ -70,7 +70,7 @@ export default function ExamExitDialog({
           </h2>
 
           <p className="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">
-            Hệ thống tự động lưu bài làm của bạn trong 24 giờ để có thể tiếp tục bất cứ lúc nào.
+            Bài làm được lưu để bạn quay lại, nhưng đồng hồ vẫn chạy khi bạn rời trang. Hết giờ thì không thể nộp bài.
           </p>
 
           {/* Compact Stats */}

@@ -40,12 +40,17 @@ public class ExamEventPublisher {
 
     // ponytail: fire-and-forget after commit; a broker outage loses the notification. Add an outbox table if that matters.
     private void send(ExamFinishedEvent event) {
-        kafkaTemplate
-            .send(KafkaTopicConstants.EXAM_FINISHED_TOPIC, event.userId(), event)
-            .whenComplete((result, ex) -> {
-                if (ex != null) {
-                    LOG.error("Failed to publish ExamFinishedEvent for attempt {}", event.attemptId(), ex);
-                }
-            });
+        try {
+            kafkaTemplate
+                .send(KafkaTopicConstants.EXAM_FINISHED_TOPIC, event.userId(), event)
+                .whenComplete((result, ex) -> {
+                    if (ex != null) {
+                        LOG.error("Failed to publish ExamFinishedEvent for attempt {}", event.attemptId(), ex);
+                    }
+                });
+        } catch (RuntimeException ex) {
+            // send() throws synchronously when metadata is unavailable; the submit is already committed, so it must not fail the request.
+            LOG.error("Failed to publish ExamFinishedEvent for attempt {}", event.attemptId(), ex);
+        }
     }
 }
