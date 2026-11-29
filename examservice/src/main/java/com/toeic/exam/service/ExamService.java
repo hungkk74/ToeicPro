@@ -111,17 +111,13 @@ public class ExamService {
     @Transactional(readOnly = true)
     public Page<ExamDTO> search(String keyword, Pageable pageable) {
         LOG.debug("Request to search Exams by keyword : {}", keyword);
-        if (keyword == null || keyword.trim().isEmpty()) {
+        if (keyword == null || keyword.isBlank()) {
             return findAll(pageable);
         }
-        String cleanKeyword = keyword.replaceAll("[+\\-*~\"()<>]", " ").trim();
-        if (cleanKeyword.isEmpty()) {
-            return findAll(pageable);
-        }
-        if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            return examRepository.searchExamsFullText(cleanKeyword + "*", pageable).map(examMapper::toDto);
-        }
-        return examRepository.searchExamsFullTextPublished(cleanKeyword + "*", pageable).map(examMapper::toDto);
+        Page<Exam> page = SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)
+            ? examRepository.findByTitleContainingIgnoreCase(keyword.trim(), pageable)
+            : examRepository.findByTitleContainingIgnoreCaseAndIsPublishedTrue(keyword.trim(), pageable);
+        return page.map(examMapper::toDto);
     }
 
     @Transactional(readOnly = true)

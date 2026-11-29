@@ -1,5 +1,7 @@
 package com.toeic.course.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import org.slf4j.Logger;
@@ -30,6 +32,8 @@ public class SubscriptionClient {
     private final LoadBalancerClient loadBalancerClient;
     private final CircuitBreakerFactory<?, ?> circuitBreakerFactory;
     private final RestClient restClient;
+    // Only "active" is cached: a user who has just bought VIP must not wait for a cached "inactive" to expire.
+    private final Cache<String, Boolean> activeUsers = Caffeine.newBuilder().maximumSize(10_000).expireAfterWrite(Duration.ofMinutes(1)).build();
 
     public SubscriptionClient(LoadBalancerClient loadBalancerClient, CircuitBreakerFactory<?, ?> circuitBreakerFactory) {
         this.loadBalancerClient = loadBalancerClient;
@@ -42,12 +46,21 @@ public class SubscriptionClient {
     }
 
     public boolean hasActiveSubscription(String userId) {
+        if (activeUsers.getIfPresent(userId) != null) {
+            return true;
+        }
         // Read before run(): the circuit breaker may execute the call on another thread without the SecurityContext.
         String bearerToken = currentBearerToken();
         return circuitBreakerFactory
             .create(SERVICE_ID)
             .run(
-                () -> Boolean.TRUE.equals(fetchActiveStatus(userId, bearerToken)),
+                () -> {
+                    boolean active = Boolean.TRUE.equals(fetchActiveStatus(userId, bearerToken));
+                    if (active) {
+                        activeUsers.put(userId, Boolean.TRUE);
+                    }
+                    return active;
+                },
                 error -> {
                     LOG.warn("VIP status check failed for user {}: {}", userId, error.toString());
                     throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Không kiểm tra được gói VIP, vui lòng thử lại sau");

@@ -1,5 +1,6 @@
 package com.toeic.vocab.common;
 
+import jakarta.servlet.DispatcherType;
 import java.time.Clock;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
@@ -28,6 +29,8 @@ class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth ->
                 auth
+                    // Lets an unhandled exception reach Boot's /error and come back as 500, not a misleading 403.
+                    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                     .requestMatchers("/management/health", "/management/health/**", "/management/info").permitAll()
                     .requestMatchers("/api/**").authenticated()
                     .anyRequest().denyAll()

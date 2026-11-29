@@ -12,7 +12,7 @@ import {
  */
 export async function fetchExamsFromBackend(): Promise<ExamDTO[]> {
   try {
-    const data = await fetchApi<ExamDTO[]>('/api/exams?page=0&size=50&sort=id,desc', { skipAuth: true, ...PUBLIC_LIST_CACHE });
+    const data = await fetchApi<ExamDTO[]>('/api/exams?page=0&size=50&sort=createdAt,desc', { skipAuth: true, ...PUBLIC_LIST_CACHE });
     if (Array.isArray(data) && data.length > 0) {
       return data;
     }

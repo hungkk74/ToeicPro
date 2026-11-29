@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Set once PaymentCompletedEvent reaches Kafka; SUCCESS rows still null are re-sent by PaymentEventPublisher. -->
+    <changeSet id="20261130090000-1" author="toeic-pro">
+        <addColumn tableName="payment_transaction">
+            <column name="event_published_at" type="${datetimeType}"/>
+        </addColumn>
+        <!-- Existing successful payments were already handled; do not re-send them. -->
+        <update tableName="payment_transaction">
+            <column name="event_published_at" valueComputed="created_at"/>
+            <where>status = 'SUCCESS'</where>
+        </update>
+    </changeSet>
+</databaseChangeLog>

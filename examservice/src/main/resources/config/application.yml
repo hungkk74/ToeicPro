@@ -105,7 +105,16 @@ spring:
       max-file-size: 200MB
       max-request-size: 200MB
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        # send() runs on the submit request thread; the 60s default stalls the HTTP response when the broker is down.
+        max.block.ms: 3000
+        spring.json.add.type.headers: false
   application:
     name: examservice
   cloud:
@@ -261,10 +270,3 @@ cloudflare:
     access-key: ${CLOUDFLARE_R2_ACCESS_KEY:dummy-access-key}
     secret-key: ${CLOUDFLARE_R2_SECRET_KEY:dummy-secret-key}
     public-url: ${CLOUDFLARE_R2_PUBLIC_URL:https://pub-dd6330b7b23f4753bcc79c10b120c352.r2.dev}
-
-logging:
-  level:
-    org.springframework.security: DEBUG
-    org.springframework.web: DEBUG
-    org.springframework.cloud.gateway: DEBUG
-    org.springframework.security.web.server: DEBUG
