@@ -166,7 +166,11 @@ export function useExamRunner(examId: string, reviewAttemptIdParam: string | nul
                 if (progress.selectedAnswers) setSelectedAnswers(progress.selectedAnswers);
                 if (progress.flaggedQuestions) setFlaggedQuestions(progress.flaggedQuestions);
                 if (progress.currentQuestion) setCurrentQuestion(progress.currentQuestion);
-                if (typeof progress.timeRemaining === 'number') setTimeRemaining(progress.timeRemaining);
+                // The backend deadline runs on wall-clock time, so time away from the page still counts.
+                if (typeof progress.timeRemaining === 'number') {
+                  const awaySeconds = Math.floor((Date.now() - progress.savedAt) / 1000);
+                  setTimeRemaining(Math.max(0, progress.timeRemaining - awaySeconds));
+                }
                 if (progress.backendAttemptId) setBackendAttemptId(progress.backendAttemptId);
                 restored = true;
               } else {

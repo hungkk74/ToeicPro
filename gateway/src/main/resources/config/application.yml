@@ -119,6 +119,11 @@ spring:
       config:
         watch:
           enabled: false
+    # Resilience4j's default 1s TimeLimiter returned 504 on slower calls (exam submit) while the service kept processing;
+    # the overall bound is httpclient.response-timeout below.
+    circuitbreaker:
+      resilience4j:
+        disable-time-limiter: true
     gateway:
       server:
         webflux:
@@ -224,6 +229,8 @@ spring:
               filters:
                 - StripPrefix=2
           httpclient:
+            connect-timeout: 2000
+            response-timeout: 30s
             pool:
               max-connections: 1000
           # See alternatives in https://github.com/spring-cloud/spring-cloud-gateway/issues/3818

@@ -35,6 +35,9 @@ public class KafkaProducerConfig {
                 "all",
                 ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG,
                 true,
+                // send() runs on the submit request thread; the 60s default stalls the HTTP response when the broker is down.
+                ProducerConfig.MAX_BLOCK_MS_CONFIG,
+                3000,
                 JsonSerializer.ADD_TYPE_INFO_HEADERS,
                 false
             )

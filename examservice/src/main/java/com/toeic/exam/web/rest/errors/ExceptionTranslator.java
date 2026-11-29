@@ -67,6 +67,10 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleAnyException(Throwable ex, NativeWebRequest request) {
         LOG.debug("Converting Exception to Problem Details:", ex);
         ProblemDetailWithCause pdCause = wrapAndCustomizeProblem(ex, request);
+        // The prod response hides the cause ("Failure during data access"), so the log is the only place it survives.
+        if (pdCause.getStatus() >= 500) {
+            LOG.error("Unhandled server error on {}", extractURI(request), ex);
+        }
         return handleExceptionInternal((Exception) ex, pdCause, buildHeaders(ex), HttpStatusCode.valueOf(pdCause.getStatus()), request);
     }
 
