@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getCurrentUser } from '@/services/authService';
+import { ApiError } from '@/lib/api-client';
 import {
   fetchExamForTakingFromBackend,
   createExamAttemptInBackend,
@@ -405,10 +406,19 @@ export function useExamRunner(examId: string, reviewAttemptIdParam: string | nul
       const totalDurationSec = examData?.durationMinutes ? examData.durationMinutes * 60 : 7200;
       const actualElapsedSeconds = Math.max(1, totalDurationSec - timeRemaining);
 
-      const result = await submitExamAttemptToBackend(attemptIdToUse, {
-        timeSpentSeconds: actualElapsedSeconds,
-        answers: answersList,
-      });
+      const submission = { timeSpentSeconds: actualElapsedSeconds, answers: answersList };
+      let result: ExamResultDTO;
+      try {
+        result = await submitExamAttemptToBackend(attemptIdToUse, submission);
+      } catch (err) {
+        // The attempt saved in local progress no longer exists on the server (cancelled, or removed by
+        // the 24h cleanup): keep the answers and submit them on a fresh attempt instead.
+        if (!(err instanceof ApiError && err.status === 404)) throw err;
+        const fresh = await createExamAttemptInBackend(Number(examId));
+        if (!fresh?.id) throw err;
+        setBackendAttemptId(fresh.id);
+        result = await submitExamAttemptToBackend(fresh.id, submission);
+      }
 
       setExamResult(result);
       setShowResultModal(true);

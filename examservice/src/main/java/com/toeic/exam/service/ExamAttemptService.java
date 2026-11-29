@@ -20,8 +20,6 @@ import com.toeic.exam.service.dto.StartExamAttemptDTO;
 import com.toeic.exam.service.mapper.ExamAttemptMapper;
 import com.toeic.exam.service.util.ExamScoringEngine;
 import jakarta.persistence.EntityNotFoundException;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -40,8 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class ExamAttemptService {
 
     private static final Logger LOG = LoggerFactory.getLogger(ExamAttemptService.class);
-    // Absorbs network latency and client clock drift on the auto-submit fired when the timer hits zero.
-    private static final Duration SUBMIT_GRACE = Duration.ofMinutes(2);
 
     private final ExamAttemptRepository examAttemptRepository;
     private final ExamAttemptMapper examAttemptMapper;
@@ -164,10 +160,15 @@ public class ExamAttemptService {
         ExamAttempt attempt = examAttemptRepository.findOneForUpdate(attemptId)
             .orElseThrow(() -> new EntityNotFoundException("Attempt not found with id: " + attemptId));
         SecurityUtils.checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền nộp bài thi này!");
+        if (attempt.getStatus() == AttemptStatus.COMPLETED) {
+            // A retry after the first response was lost (network drop, page closed mid-submit, resumed
+            // from saved progress): return the stored result instead of a 409 that strands the client.
+            LOG.debug("ExamAttempt {} already submitted, returning stored result", attemptId);
+            return buildResultDTO(attempt);
+        }
         if (attempt.getStatus() != AttemptStatus.IN_PROGRESS) {
             throw new IllegalStateException("Bài thi đã được nộp trước đó");
         }
-        attempt.validateSubmitDeadline(Instant.now(), SUBMIT_GRACE);
 
         List<Question> allQuestions = questionRepository.findByExamIdForScoring(attempt.getExam().getId());
 

@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.Duration;
 import java.time.Instant;
 
 /**
@@ -301,13 +300,6 @@ public class ExamAttempt implements Serializable {
         this.skippedAnswers = skippedAnswers;
         this.timeSpentSeconds = timeSpentSeconds;
         this.completedAt = completedAt != null ? completedAt : Instant.now();
-    }
-
-    public void validateSubmitDeadline(Instant now, Duration grace) {
-        Instant deadline = this.startedAt.plus(Duration.ofMinutes(this.exam.getDurationMinutes())).plus(grace);
-        if (now.isAfter(deadline)) {
-            throw new IllegalStateException("Đã hết thời gian làm bài, không thể nộp bài!");
-        }
     }
 
     public void validateCanCancel() {
