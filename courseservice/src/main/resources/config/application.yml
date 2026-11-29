@@ -126,6 +126,11 @@ spring:
         spring.json.trusted.packages: com.toeic.course.service.dto
         spring.json.use.type.headers: false
         spring.json.value.default.type: com.toeic.course.service.dto.PaymentCompletedEvent
+    # Used only by the dead-letter recoverer (KafkaErrorHandlingConfiguration) to park failed records on <topic>.DLT.
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
   application:
     name: courseservice
   cloud:

@@ -89,6 +89,10 @@ public class PaymentTransaction implements Serializable {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** Only written by PaymentTransactionRepository.markEventPublished; read by the re-send query. */
+    @Column(name = "event_published_at", insertable = false, updatable = false)
+    private Instant eventPublishedAt;
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {

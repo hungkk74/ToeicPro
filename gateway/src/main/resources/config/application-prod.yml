@@ -50,9 +50,10 @@ spring:
   r2dbc:
     url: r2dbc:mysql://localhost:3306/gateway?useUnicode=true&characterEncoding=utf8&useSSL=false&useLegacyDatetimeCode=false&createDatabaseIfNotExist=true
     pool:
-      initial-size: 10
-      max-size: 30
-      max-idle-time: 30m
+      initial-size: 2
+      max-size: 10
+      # TiDB Cloud closes idle connections (seen after ~5 min); evict them first instead of hitting a dead one.
+      max-idle-time: 4m
   thymeleaf:
     cache: true
 

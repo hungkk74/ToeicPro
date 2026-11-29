@@ -108,11 +108,17 @@ spring:
       group-id: subscription-service-group
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
-        spring.json.trusted.packages: "*"
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: com.toeic.subscription.service.dto
         spring.json.use.type.headers: false
         spring.json.value.default.type: com.toeic.subscription.service.dto.PaymentCompletedEvent
+    # Used only by the dead-letter recoverer (KafkaErrorHandlingConfiguration) to park failed records on <topic>.DLT.
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
   application:
     name: subscriptionservice
   cloud:

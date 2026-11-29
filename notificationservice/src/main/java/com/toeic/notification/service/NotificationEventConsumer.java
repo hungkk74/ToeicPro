@@ -39,7 +39,7 @@ public class NotificationEventConsumer {
         this.frontendUrl = jHipsterProperties.getMail().getBaseUrl();
     }
 
-    @KafkaListener(topics = "payment-completed-topic", groupId = GROUP_ID, containerFactory = "paymentEventListenerFactory")
+    @KafkaListener(topics = "payment-completed-topic", groupId = GROUP_ID, properties = "spring.json.value.default.type=com.toeic.notification.service.dto.PaymentCompletedEvent")
     public void onPaymentCompleted(PaymentCompletedEvent event) {
         if (event == null || !StringUtils.hasText(event.orderCode()) || !StringUtils.hasText(event.userId())) {
             LOG.warn("Skipping malformed PaymentCompletedEvent");
@@ -71,7 +71,7 @@ public class NotificationEventConsumer {
         );
     }
 
-    @KafkaListener(topics = "exam-finished-topic", groupId = GROUP_ID, containerFactory = "examEventListenerFactory")
+    @KafkaListener(topics = "exam-finished-topic", groupId = GROUP_ID, properties = "spring.json.value.default.type=com.toeic.notification.service.dto.ExamFinishedEvent")
     public void onExamFinished(ExamFinishedEvent event) {
         if (event == null || event.attemptId() == null || !StringUtils.hasText(event.userId())) {
             LOG.warn("Skipping malformed ExamFinishedEvent");

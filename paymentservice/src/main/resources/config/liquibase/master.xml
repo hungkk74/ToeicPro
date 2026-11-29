@@ -19,5 +19,6 @@
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
     <include file="config/liquibase/changelog/20261123120000_vip_checkout.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261123130000_course_checkout.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261130090000_payment_event_published.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>
