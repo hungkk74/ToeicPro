@@ -39,20 +39,22 @@ public class XpRepository {
     }
 
     public void addTotal(String userId, String displayName, int xp) {
+        // VALUES(col) rather than the MySQL 8.0.19 row alias ("... AS n"): TiDB rejects the alias syntax.
         jdbc.update(
             """
-            insert into user_xp (user_id, display_name, total_xp) values (:u, :n, :xp) as n
-            on duplicate key update total_xp = user_xp.total_xp + n.total_xp, display_name = n.display_name
+            insert into user_xp (user_id, display_name, total_xp) values (:u, :n, :xp)
+            on duplicate key update total_xp = total_xp + values(total_xp), display_name = values(display_name)
             """,
             Map.of("u", userId, "n", displayName, "xp", xp)
         );
     }
 
     public void addWeekly(LocalDate weekStart, String userId, String displayName, int xp) {
+        // VALUES(col) rather than the MySQL 8.0.19 row alias ("... AS n"): TiDB rejects the alias syntax.
         jdbc.update(
             """
-            insert into leaderboard_weekly (week_start, user_id, display_name, points) values (:w, :u, :n, :xp) as n
-            on duplicate key update points = leaderboard_weekly.points + n.points, display_name = n.display_name
+            insert into leaderboard_weekly (week_start, user_id, display_name, points) values (:w, :u, :n, :xp)
+            on duplicate key update points = points + values(points), display_name = values(display_name)
             """,
             Map.of("w", weekStart, "u", userId, "n", displayName, "xp", xp)
         );

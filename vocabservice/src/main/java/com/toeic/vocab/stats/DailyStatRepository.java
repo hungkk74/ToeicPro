@@ -37,10 +37,11 @@ public class DailyStatRepository {
     }
 
     public void addAnswers(String userId, LocalDate date, int reviewed, int correct) {
+        // VALUES(col) rather than the MySQL 8.0.19 row alias ("... AS n"): TiDB rejects the alias syntax.
         jdbc.update(
             """
-            insert into user_daily_stat (user_id, stat_date, reviewed, correct) values (:u, :d, :r, :c) as n
-            on duplicate key update reviewed = user_daily_stat.reviewed + n.reviewed, correct = user_daily_stat.correct + n.correct
+            insert into user_daily_stat (user_id, stat_date, reviewed, correct) values (:u, :d, :r, :c)
+            on duplicate key update reviewed = reviewed + values(reviewed), correct = correct + values(correct)
             """,
             Map.of("u", userId, "d", date, "r", reviewed, "c", correct)
         );
