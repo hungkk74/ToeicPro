@@ -134,10 +134,6 @@ spring:
       config:
         watch:
           enabled: false
-  docker:
-    compose:
-      enabled: false
-      lifecycle-management: none
   profiles:
     default: dev
     active: dev

@@ -1,6 +1,6 @@
-/* Owl mascot and streak flames. Selectors target layer ids exported from Figma in src/assets/mascot/.
+/* Owl mascot. Selectors target layer ids exported from Figma in src/assets/mascot/.
    Performance: CSS animations on SVG children run on the main thread every frame, so nothing continuous lives there.
-   Owl breathing animates the HTML wrapper (GPU-composited); the flame is posed by a low-rate ticker in StreakFlame.tsx.
+   Owl breathing animates the HTML wrapper (GPU-composited).
    Only short, occasional owl actions animate SVG layers. */
 
 .owl-mascot {
@@ -119,37 +119,6 @@
   from { opacity: 0; scale: 0.94; }
 }
 
-.streak-flame {
-  display: block;
-}
-.streak-flame > svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  transform-origin: 50% 90%;
-  transition: opacity 300ms ease;
-}
-/* Flicker, sparks, smoke and halo are posed by the ticker in StreakFlame.tsx; CSS only sets their pivots. */
-.streak-flame g,
-.streak-flame path {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.streak-flame :is(#flame-outer, #flame-mid, #flame-core) {
-  transform-origin: 50% 100%;
-}
-.streak-flame[data-dimmed] > svg {
-  opacity: 0.45;
-}
-.streak-flame[data-flare] > svg {
-  animation: flame-flare 700ms ease-out;
-}
-.achievement-slide[data-inactive] * {
-  animation-play-state: paused !important;
-}
-
-.achievement-slide-in,
 .hero-achievements-in {
   animation: achievement-slide-in 200ms ease-out both;
 }
@@ -157,23 +126,9 @@
   from { opacity: 0; translate: 6px 0; }
 }
 
-@keyframes flame-flare {
-  35% { scale: 1.16; filter: brightness(1.12); }
-  65% { scale: 0.98; }
-}
-
-.streak-toast {
-  animation: streak-toast-in 200ms ease-out both;
-}
-@keyframes streak-toast-in {
-  from { opacity: 0; translate: 0 6px; }
-}
-
-/* The owl and the flame keep moving even under reduced motion (product decision); only UI transitions are dropped. */
+/* The owl keeps moving even under reduced motion (product decision); only UI transitions are dropped. */
 @media (prefers-reduced-motion: reduce) {
   .owl-bubble,
-  .streak-toast,
-  .achievement-slide-in,
   .hero-achievements-in {
     animation: none !important;
   }

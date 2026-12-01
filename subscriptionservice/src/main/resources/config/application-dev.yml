@@ -29,9 +29,6 @@ management:
       probability: 1.0 # report 100% of traces
 
 spring:
-  docker:
-    compose:
-      enabled: false
   devtools:
     restart:
       enabled: true
