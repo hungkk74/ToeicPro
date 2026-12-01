@@ -24,12 +24,6 @@ springdoc:
   api-docs:
     enabled: false
 ---
-feign:
-  client:
-    config:
-      default:
-        connectTimeout: 2000 # 2 giây kết nối
-        readTimeout: 3000    # 3 giây đọc dữ liệu
 management:
   endpoints:
     web:

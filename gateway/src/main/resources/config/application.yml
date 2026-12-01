@@ -24,16 +24,6 @@ springdoc:
   api-docs:
     enabled: false
 ---
-reactive:
-  feign:
-    circuit:
-      breaker:
-        enabled: true
-  # client:
-  #   config:
-  #     default:
-  #       connectTimeout: 5000
-  #       readTimeout: 5000
 management:
   endpoints:
     web:
@@ -182,7 +172,7 @@ spring:
             - id: examservice-route
               uri: lb://examservice
               predicates:
-                - Path=/api/exams, /api/exams/**, /api/parts, /api/parts/**, /api/question-groups, /api/question-groups/**, /api/questions, /api/questions/**, /api/exam-attempts, /api/exam-attempts/**, /api/user-answers, /api/user-answers/**, /api/score-conversions, /api/score-conversions/**, /api/storage, /api/storage/**
+                - Path=/api/exams, /api/exams/**, /api/parts, /api/parts/**, /api/question-groups, /api/question-groups/**, /api/questions, /api/questions/**, /api/exam-attempts, /api/exam-attempts/**, /api/user-answers, /api/user-answers/**, /api/storage, /api/storage/**
               filters:
                 - name: CircuitBreaker
                   args:
