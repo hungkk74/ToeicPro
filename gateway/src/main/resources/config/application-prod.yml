@@ -43,8 +43,6 @@ spring:
         prefer-ip-address: true
       host: localhost
       port: 8500
-  thymeleaf:
-    cache: true
 
 # ===================================================================
 # To enable TLS in production, generate a certificate using:
