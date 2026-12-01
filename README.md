@@ -43,7 +43,7 @@ flowchart TD
 
     %% STORAGE & CACHE
     subgraph StorageLayer ["6. LƯU TRỮ DỮ LIỆU & CACHING"]
-        MySQL[("MySQL 8.4 Server :3306\n- 7 CSDL độc lập (Database-per-Service)")]
+        MySQL[("MySQL 8.4 Server :3306\n- 6 CSDL độc lập (Database-per-Service)")]
         Redis[("Redis 8.10 Cache :6379\n- Distributed Caching & Rate Limiting")]
     end
 
@@ -88,7 +88,7 @@ flowchart TD
 | **notificationservice** | `8086` | Gửi Email / Thông báo đẩy khi thanh toán thành công, nộp bài thi, nhắc lịch học. |
 | **consul** | `8500` | Service Discovery, Registry và Centralized Configuration Server. |
 | **keycloak** | `9080` | Identity & Access Management (IAM), cấp phát token OIDC JWT, quản trị User/Role. |
-| **mysql** | `3306` | Cơ sở dữ liệu quan hệ MySQL 8.4 (Database-per-Service: 7 DB tách biệt). |
+| **mysql** | `3306` | Cơ sở dữ liệu quan hệ MySQL 8.4 (Database-per-Service: 6 DB tách biệt). |
 | **redis** | `6379` | Bộ nhớ đệm phân tán Redis 8.10 (Cache kết quả truy vấn, Rate limiting). |
 | **kafka** | `9092` | Event Streaming Platform điều phối giao tiếp bất đồng bộ giữa các microservices. |
 | **kafka-ui** | `8989` | Dashboard trực quan quản lý Topics, Consumer Groups và Messages Kafka. |
@@ -105,7 +105,7 @@ flowchart TD
 
 ### Backend Microservices
 - **Core Platform:** Java 25 (Temurin JRE), Spring Boot 3 / JHipster 9.
-- **Gateway & Reactive:** Spring Cloud Gateway (Spring WebFlux, Project Reactor, R2DBC).
+- **Gateway & Reactive:** Spring Cloud Gateway (Spring WebFlux, Project Reactor), stateless, no database.
 - **Security:** Spring Security OAuth2 Resource Server (JWT validation, Stateless), Keycloak OIDC.
 - **Data Persistence:** Spring Data JPA, Hibernate ORM, Liquibase (Schema version control & migrations).
 - **Communication:**

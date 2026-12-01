@@ -864,13 +864,6 @@
             </dependencies>
         </profile>
         <profile>
-            <id>docker-compose</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-
-        </profile>
-        <profile>
             <!-- This is automatically activated when working in Eclipse -->
             <id>eclipse</id>
             <activation>

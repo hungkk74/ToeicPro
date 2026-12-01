@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ChevronRight, ClipboardList, PlayCircle, Search } from 'lucide-react';
-import { CourseItem } from '@/constants/mockCourses';
+import { CourseItem } from '@/types/course';
 
 interface CourseCatalogProps {
   courses: CourseItem[];

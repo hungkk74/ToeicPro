@@ -41,7 +41,6 @@ management:
           - loggers
           - prometheus
           - threaddump
-          - liquibase
   endpoint:
     health:
       show-details: when_authorized
@@ -225,10 +224,6 @@ spring:
               max-connections: 1000
           # See alternatives in https://github.com/spring-cloud/spring-cloud-gateway/issues/3818
           trusted-proxies: '.*'
-  docker:
-    compose:
-      enabled: false
-      lifecycle-management: none
   profiles:
     # The commented value for `active` can be replaced with valid Spring profiles to load.
     # Otherwise, it will be filled in by maven when building the JAR file

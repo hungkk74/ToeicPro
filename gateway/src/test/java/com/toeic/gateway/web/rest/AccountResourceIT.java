@@ -6,12 +6,10 @@ import static com.toeic.gateway.test.util.OAuth2TestUtil.registerAuthenticationT
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.*;
 
 import com.toeic.gateway.IntegrationTest;
-import com.toeic.gateway.repository.UserRepository;
 import com.toeic.gateway.security.AuthoritiesConstants;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,9 +26,6 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 @AutoConfigureWebTestClient(timeout = IntegrationTest.DEFAULT_TIMEOUT)
 @IntegrationTest
 class AccountResourceIT {
-
-    @Autowired
-    private UserRepository userRepository;
 
     private Map<String, Object> claims;
 
@@ -49,13 +44,6 @@ class AccountResourceIT {
         claims.put("groups", List.of(AuthoritiesConstants.ADMIN));
         claims.put("sub", "jane");
         claims.put("email", "jane.doe@jhipster.com");
-    }
-
-    @AfterEach
-    void cleanup() {
-        // Remove syncUserWithIdp users
-        userRepository.deleteAllUserAuthorities().block();
-        userRepository.deleteAll().block();
     }
 
     @Test
