@@ -57,8 +57,6 @@ spring:
       thread-name-prefix: notificationservice-scheduling-
       pool:
         size: 20
-  thymeleaf:
-    mode: HTML
 
 server:
   port: 10344

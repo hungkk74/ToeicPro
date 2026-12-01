@@ -79,8 +79,6 @@ spring:
     url: jdbc:mysql://localhost:3306/courseservice?useUnicode=true&characterEncoding=utf8&useSSL=false&useLegacyDatetimeCode=false&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
   messages:
     cache-duration: PT1S # 1 second, see the ISO 8601 standard
-  thymeleaf:
-    cache: false
   security:
     oauth2:
       client:

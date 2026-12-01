@@ -60,9 +60,6 @@ management:
       mode: full
     env:
       enabled: true
-  health:
-    mail:
-      enabled: false # When using the MailService, configure an SMTP server and set this to true
   prometheus:
     metrics:
       export:
@@ -185,8 +182,6 @@ spring:
       thread-name-prefix: subscriptionservice-scheduling-
       pool:
         size: 2
-  thymeleaf:
-    mode: HTML
   output:
     ansi:
       console-available: true
@@ -212,8 +207,6 @@ info:
 # ===================================================================
 
 jhipster:
-  mail:
-    from: subscriptionservice@localhost
   api-docs:
     default-include-pattern: /api/**
     management-include-pattern: /management/**
