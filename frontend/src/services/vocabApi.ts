@@ -1,5 +1,4 @@
 import { fetchApi } from '@/lib/api-client';
-import { vocabMock } from './vocabMock';
 
 /** Shapes mirror vocab-service responses one to one. */
 export interface VocabTopic {
@@ -148,8 +147,6 @@ export interface VocabStats {
   last7Days: { date: string; newWords: number; reviewed: number; correct: number; xp: number }[];
 }
 
-/** Bật bằng NEXT_PUBLIC_VOCAB_MOCK=true để chạy giao diện khi chưa có backend. */
-const USE_MOCK = process.env.NEXT_PUBLIC_VOCAB_MOCK === 'true';
 const BASE = '/api/vocab';
 const LEADERBOARD_TTL_MS = 30_000;
 
@@ -165,7 +162,7 @@ function post<T>(path: string, body?: unknown): Promise<T> {
 let topicsCache: Promise<VocabTopic[]> | null = null;
 const leaderboardCache = new Map<string, { at: number; data: Promise<Leaderboard> }>();
 
-const httpApi = {
+export const vocabApi = {
   topics(): Promise<VocabTopic[]> {
     topicsCache ??= get<VocabTopic[]>('/topics').catch((err) => {
       topicsCache = null;
@@ -201,10 +198,6 @@ const httpApi = {
   },
   stats: () => get<VocabStats>('/stats/me'),
 };
-
-export type VocabApi = typeof httpApi;
-
-export const vocabApi: VocabApi = USE_MOCK ? vocabMock : httpApi;
 
 /** Call after learning or reviewing so topic progress bars refresh. */
 export function invalidateTopics() {
