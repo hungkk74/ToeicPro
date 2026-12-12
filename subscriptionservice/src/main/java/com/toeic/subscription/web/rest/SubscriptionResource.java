@@ -148,22 +148,15 @@ public class SubscriptionResource {
      * {@code GET  /subscriptions} : get all the Subscriptions.
      *
      * @param pageable the pagination information.
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Subscriptions in body.
      */
     @GetMapping("")
     @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<List<SubscriptionDTO>> getAllSubscriptions(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of Subscriptions");
-        Page<SubscriptionDTO> page;
-        if (eagerload) {
-            page = subscriptionService.findAllWithEagerRelationships(pageable);
-        } else {
-            page = subscriptionService.findAll(pageable);
-        }
+        Page<SubscriptionDTO> page = subscriptionService.findAll(pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

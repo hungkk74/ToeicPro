@@ -4,7 +4,6 @@ import static com.toeic.subscription.domain.SubscriptionAsserts.*;
 import static com.toeic.subscription.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
-import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -19,19 +18,15 @@ import com.toeic.subscription.service.dto.SubscriptionDTO;
 import com.toeic.subscription.service.mapper.SubscriptionMapper;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -74,14 +69,8 @@ class SubscriptionResourceIT {
     @Autowired
     private SubscriptionRepository subscriptionRepository;
 
-    @Mock
-    private SubscriptionRepository subscriptionRepositoryMock;
-
     @Autowired
     private SubscriptionMapper subscriptionMapper;
-
-    @Mock
-    private SubscriptionService subscriptionServiceMock;
 
     @Autowired
     private EntityManager em;
@@ -275,23 +264,6 @@ class SubscriptionResourceIT {
             .andExpect(jsonPath("$.[*].startsAt").value(hasItem(DEFAULT_STARTS_AT.toString())))
             .andExpect(jsonPath("$.[*].expiresAt").value(hasItem(DEFAULT_EXPIRES_AT.toString())))
             .andExpect(jsonPath("$.[*].createdAt").value(hasItem(DEFAULT_CREATED_AT.toString())));
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllSubscriptionsWithEagerRelationshipsIsEnabled() throws Exception {
-        when(subscriptionServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restSubscriptionMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
-
-        verify(subscriptionServiceMock, times(1)).findAllWithEagerRelationships(any());
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllSubscriptionsWithEagerRelationshipsIsNotEnabled() throws Exception {
-        when(subscriptionServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restSubscriptionMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
-        verify(subscriptionRepositoryMock, times(1)).findAll(any(Pageable.class));
     }
 
     @Test

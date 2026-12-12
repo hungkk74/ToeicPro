@@ -4,7 +4,6 @@ import static com.toeic.course.domain.ChapterAsserts.*;
 import static com.toeic.course.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
-import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -18,19 +17,15 @@ import com.toeic.course.service.ChapterService;
 import com.toeic.course.service.dto.ChapterDTO;
 import com.toeic.course.service.mapper.ChapterMapper;
 import jakarta.persistence.EntityManager;
-import java.util.ArrayList;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -67,14 +62,8 @@ class ChapterResourceIT {
     @Autowired
     private ChapterRepository chapterRepository;
 
-    @Mock
-    private ChapterRepository chapterRepositoryMock;
-
     @Autowired
     private ChapterMapper chapterMapper;
-
-    @Mock
-    private ChapterService chapterServiceMock;
 
     @Autowired
     private EntityManager em;
@@ -234,23 +223,6 @@ class ChapterResourceIT {
             .andExpect(jsonPath("$.[*].title").value(hasItem(DEFAULT_TITLE)))
             .andExpect(jsonPath("$.[*].description").value(hasItem(DEFAULT_DESCRIPTION)))
             .andExpect(jsonPath("$.[*].sortOrder").value(hasItem(DEFAULT_SORT_ORDER)));
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllChaptersWithEagerRelationshipsIsEnabled() throws Exception {
-        when(chapterServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restChapterMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
-
-        verify(chapterServiceMock, times(1)).findAllWithEagerRelationships(any());
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllChaptersWithEagerRelationshipsIsNotEnabled() throws Exception {
-        when(chapterServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restChapterMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
-        verify(chapterRepositoryMock, times(1)).findAll(any(Pageable.class));
     }
 
     @Test

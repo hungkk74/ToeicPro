@@ -169,20 +169,11 @@ spring:
                   args:
                     name: paymentserviceCB
 
-            - id: paymentservice-webhooks-route
-              uri: lb://paymentservice
-              predicates:
-                - Path=/api/payment-webhook-logs, /api/payment-webhook-logs/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: paymentserviceCB
-
             # --- Exam Service ---
             - id: examservice-route
               uri: lb://examservice
               predicates:
-                - Path=/api/exams, /api/exams/**, /api/parts, /api/parts/**, /api/question-groups, /api/question-groups/**, /api/questions, /api/questions/**, /api/exam-attempts, /api/exam-attempts/**, /api/user-answers, /api/user-answers/**, /api/score-conversions, /api/score-conversions/**, /api/storage, /api/storage/**
+                - Path=/api/exams, /api/exams/**, /api/parts, /api/parts/**, /api/question-groups, /api/question-groups/**, /api/questions, /api/questions/**, /api/exam-attempts, /api/exam-attempts/**, /api/score-conversions, /api/score-conversions/**, /api/storage, /api/storage/**
               filters:
                 - name: CircuitBreaker
                   args:
@@ -202,7 +193,7 @@ spring:
             - id: notificationservice-route
               uri: lb://notificationservice
               predicates:
-                - Path=/api/notifications, /api/notifications/**, /api/notification-templates, /api/notification-templates/**, /api/notification-logs, /api/notification-logs/**
+                - Path=/api/notifications, /api/notifications/**, /api/notification-templates, /api/notification-templates/**
               filters:
                 - name: CircuitBreaker
                   args:

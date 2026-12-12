@@ -84,23 +84,23 @@ public class SubscriptionService {
     @Transactional(readOnly = true)
     public Page<SubscriptionDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get all Subscriptions");
-        return subscriptionRepository.findAll(pageable).map(subscriptionMapper::toDto);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<SubscriptionDTO> findAllWithEagerRelationships(Pageable pageable) {
-        return subscriptionRepository.findAllWithEagerRelationships(pageable).map(subscriptionMapper::toDto);
+        return subscriptionRepository.findAllWithToOneRelationships(pageable).map(subscriptionMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<SubscriptionDTO> findOne(Long id) {
         LOG.debug("Request to get Subscription : {}", id);
-        return subscriptionRepository.findOneWithEagerRelationships(id).map(subscriptionMapper::toDto);
+        return subscriptionRepository.findOneWithToOneRelationships(id).map(subscriptionMapper::toDto);
     }
 
     public void delete(Long id) {
         LOG.debug("Request to delete Subscription : {}", id);
         subscriptionRepository.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isOrderProcessed(String orderCode) {
+        return paymentTransactionRepository.existsByOrderCode(orderCode);
     }
 
     public void processPaymentCompleted(PaymentCompletedEvent event) {

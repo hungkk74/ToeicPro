@@ -13,22 +13,4 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface PaymentWebhookLogRepository extends JpaRepository<PaymentWebhookLog, Long> {
-    default Optional<PaymentWebhookLog> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<PaymentWebhookLog> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
-    @Query(
-        value = "select paymentWebhookLog from PaymentWebhookLog paymentWebhookLog left join fetch paymentWebhookLog.paymentTransaction",
-        countQuery = "select count(paymentWebhookLog) from PaymentWebhookLog paymentWebhookLog"
-    )
-    Page<PaymentWebhookLog> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query(
-        "select paymentWebhookLog from PaymentWebhookLog paymentWebhookLog left join fetch paymentWebhookLog.paymentTransaction where paymentWebhookLog.id =:id"
-    )
-    Optional<PaymentWebhookLog> findOneWithToOneRelationships(@Param("id") Long id);
 }

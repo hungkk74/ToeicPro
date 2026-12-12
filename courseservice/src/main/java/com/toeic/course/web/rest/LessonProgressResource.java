@@ -160,22 +160,16 @@ public class LessonProgressResource {
      * {@code GET  /lesson-progresses} : get all the Lesson Progresses.
      *
      * @param pageable the pagination information.
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Lesson Progresses in body.
      */
     @GetMapping("")
     public ResponseEntity<List<LessonProgressDTO>> getAllLessonProgresses(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of LessonProgresses");
         Page<LessonProgressDTO> page;
         if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            if (eagerload) {
-                page = lessonProgressService.findAllWithEagerRelationships(pageable);
-            } else {
-                page = lessonProgressService.findAll(pageable);
-            }
+            page = lessonProgressService.findAll(pageable);
         } else {
             String currentUser = SecurityUtils.getCurrentUserLogin()
                 .orElseThrow(() -> new AccessDeniedException("User is not authenticated"));

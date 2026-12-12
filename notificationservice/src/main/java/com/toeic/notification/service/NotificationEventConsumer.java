@@ -131,7 +131,10 @@ public class NotificationEventConsumer {
         boolean created;
         try {
             created = notificationService.createFromEvent(userId, eventKey, type, title, content, targetUrl);
-        } catch (DataIntegrityViolationException concurrentDuplicate) {
+        } catch (DataIntegrityViolationException ex) {
+            if (!notificationService.isEventProcessed(eventKey)) {
+                throw ex;
+            }
             created = false;
         }
         if (!created) {

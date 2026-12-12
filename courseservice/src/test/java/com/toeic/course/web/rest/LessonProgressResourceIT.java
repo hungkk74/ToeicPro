@@ -4,7 +4,6 @@ import static com.toeic.course.domain.LessonProgressAsserts.*;
 import static com.toeic.course.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
-import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -19,19 +18,15 @@ import com.toeic.course.service.dto.LessonProgressDTO;
 import com.toeic.course.service.mapper.LessonProgressMapper;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -74,14 +69,8 @@ class LessonProgressResourceIT {
     @Autowired
     private LessonProgressRepository lessonProgressRepository;
 
-    @Mock
-    private LessonProgressRepository lessonProgressRepositoryMock;
-
     @Autowired
     private LessonProgressMapper lessonProgressMapper;
-
-    @Mock
-    private LessonProgressService lessonProgressServiceMock;
 
     @Autowired
     private EntityManager em;
@@ -281,23 +270,6 @@ class LessonProgressResourceIT {
             .andExpect(jsonPath("$.[*].lastWatchedSecond").value(hasItem(DEFAULT_LAST_WATCHED_SECOND)))
             .andExpect(jsonPath("$.[*].completedAt").value(hasItem(DEFAULT_COMPLETED_AT.toString())))
             .andExpect(jsonPath("$.[*].updatedAt").value(hasItem(DEFAULT_UPDATED_AT.toString())));
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllLessonProgressesWithEagerRelationshipsIsEnabled() throws Exception {
-        when(lessonProgressServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restLessonProgressMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
-
-        verify(lessonProgressServiceMock, times(1)).findAllWithEagerRelationships(any());
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllLessonProgressesWithEagerRelationshipsIsNotEnabled() throws Exception {
-        when(lessonProgressServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restLessonProgressMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
-        verify(lessonProgressRepositoryMock, times(1)).findAll(any(Pageable.class));
     }
 
     @Test

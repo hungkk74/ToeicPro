@@ -79,17 +79,13 @@ public class ChapterService {
     @Transactional(readOnly = true)
     public Page<ChapterDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get all Chapters");
-        return chapterRepository.findAll(pageable).map(chapterMapper::toDto);
-    }
-
-    public Page<ChapterDTO> findAllWithEagerRelationships(Pageable pageable) {
-        return chapterRepository.findAllWithEagerRelationships(pageable).map(chapterMapper::toDto);
+        return chapterRepository.findAllWithToOneRelationships(pageable).map(chapterMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<ChapterDTO> findOne(Long id) {
         LOG.debug("Request to get Chapter : {}", id);
-        return chapterRepository.findOneWithEagerRelationships(id).map(chapterMapper::toDto);
+        return chapterRepository.findOneWithToOneRelationships(id).map(chapterMapper::toDto);
     }
 
     public void delete(Long id) {

@@ -190,6 +190,25 @@ public class ExamService {
             .executeUpdate();
 
         examRepository.deleteById(id);
+        examRepository.flush();
+
+        // Imports may reuse a URL across exams: keep every file that is still referenced.
+        if (!filesToDelete.isEmpty()) {
+            String stillUsedSql = """
+                SELECT audio_full_url FROM exam WHERE audio_full_url IN (:urls)
+                UNION
+                SELECT audio_url FROM question_group WHERE audio_url IN (:urls)
+                UNION
+                SELECT image_url FROM question_group WHERE image_url IN (:urls)
+                UNION
+                SELECT audio_url FROM question WHERE audio_url IN (:urls)
+                UNION
+                SELECT image_url FROM question WHERE image_url IN (:urls)
+                """;
+            @SuppressWarnings("unchecked")
+            List<String> stillUsed = entityManager.createNativeQuery(stillUsedSql).setParameter("urls", filesToDelete).getResultList();
+            stillUsed.forEach(filesToDelete::remove);
+        }
 
         // 3. Sau khi commit DB thành công, kích hoạt async xóa file trên R2 (không block và không gọi HTTP trong transaction)
         if (!filesToDelete.isEmpty()) {
@@ -206,7 +225,7 @@ public class ExamService {
         }
     }
 
-    @Cacheable(cacheNames = "examTake", key = "#examId")
+    @Cacheable(cacheNames = "examTake", key = "#examId", sync = true)
     @Transactional(readOnly = true)
     public ExamTakeDTO getExamForTaking(Long examId) {
         LOG.debug("Request to get exam for taking: {}", examId);

@@ -1,6 +1,7 @@
 package com.toeic.course.repository;
 
 import com.toeic.course.domain.Lesson;
+import com.toeic.course.domain.enumeration.LessonType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -14,14 +15,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface LessonRepository extends JpaRepository<Lesson, Long> {
-    default Optional<Lesson> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<Lesson> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
     @Query(
         value = "select lesson from Lesson lesson left join fetch lesson.chapter",
         countQuery = "select count(lesson) from Lesson lesson"
@@ -39,7 +32,23 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
     @Query("select l from Lesson l join fetch l.chapter ch join fetch ch.course where l.id = :id")
     Optional<Lesson> findWithChapterAndCourseById(@Param("id") Long id);
 
-    List<Lesson> findByChapterCourseIdOrderBySortOrderAscIdAsc(Long courseId);
+    interface CurriculumLesson {
+        Long getId();
+        Long getChapterId();
+        String getTitle();
+        LessonType getLessonType();
+        Integer getDurationSeconds();
+        Boolean getIsFreePreview();
+        Integer getSortOrder();
+    }
+
+    // Projection: the public curriculum must not load every lesson's content.
+    @Query(
+        "select l.id as id, l.chapter.id as chapterId, l.title as title, l.lessonType as lessonType, " +
+        "l.durationSeconds as durationSeconds, l.isFreePreview as isFreePreview, l.sortOrder as sortOrder " +
+        "from Lesson l where l.chapter.course.id = :courseId order by l.sortOrder, l.id"
+    )
+    List<CurriculumLesson> findCurriculumLessons(@Param("courseId") Long courseId);
 
     @Query("select l.id from Lesson l join l.chapter ch where ch.course.id = :courseId order by ch.sortOrder, ch.id, l.sortOrder, l.id")
     List<Long> findIdsByCourseIdInCurriculumOrder(@Param("courseId") Long courseId);

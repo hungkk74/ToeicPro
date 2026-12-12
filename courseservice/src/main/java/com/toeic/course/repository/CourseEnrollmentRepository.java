@@ -16,14 +16,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollment, Long> {
-    default Optional<CourseEnrollment> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<CourseEnrollment> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
     @Query(
         value = "select courseEnrollment from CourseEnrollment courseEnrollment left join fetch courseEnrollment.course",
         countQuery = "select count(courseEnrollment) from CourseEnrollment courseEnrollment"

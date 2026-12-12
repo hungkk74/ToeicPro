@@ -85,17 +85,13 @@ public class LessonService {
     @Transactional(readOnly = true)
     public Page<LessonDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get all Lessons");
-        return lessonRepository.findAll(pageable).map(lessonMapper::toDto);
-    }
-
-    public Page<LessonDTO> findAllWithEagerRelationships(Pageable pageable) {
-        return lessonRepository.findAllWithEagerRelationships(pageable).map(lessonMapper::toDto);
+        return lessonRepository.findAllWithToOneRelationships(pageable).map(lessonMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<LessonDTO> findOne(Long id) {
         LOG.debug("Request to get Lesson : {}", id);
-        return lessonRepository.findOneWithEagerRelationships(id).map(lessonMapper::toDto);
+        return lessonRepository.findOneWithToOneRelationships(id).map(lessonMapper::toDto);
     }
 
     public void delete(Long id) {

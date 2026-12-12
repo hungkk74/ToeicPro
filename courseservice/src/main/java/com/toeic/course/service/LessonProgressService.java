@@ -61,11 +61,7 @@ public class LessonProgressService {
     @Transactional(readOnly = true)
     public Page<LessonProgressDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get all LessonProgresses");
-        return lessonProgressRepository.findAll(pageable).map(lessonProgressMapper::toDto);
-    }
-
-    public Page<LessonProgressDTO> findAllWithEagerRelationships(Pageable pageable) {
-        return lessonProgressRepository.findAllWithEagerRelationships(pageable).map(lessonProgressMapper::toDto);
+        return lessonProgressRepository.findAllWithToOneRelationships(pageable).map(lessonProgressMapper::toDto);
     }
 
     @Transactional(readOnly = true)
@@ -77,7 +73,7 @@ public class LessonProgressService {
     @Transactional(readOnly = true)
     public Optional<LessonProgressDTO> findOne(Long id) {
         LOG.debug("Request to get LessonProgress : {}", id);
-        return lessonProgressRepository.findOneWithEagerRelationships(id).map(lessonProgressMapper::toDto);
+        return lessonProgressRepository.findOneWithToOneRelationships(id).map(lessonProgressMapper::toDto);
     }
 
     public void delete(Long id) {

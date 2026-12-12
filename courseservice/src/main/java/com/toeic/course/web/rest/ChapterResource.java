@@ -144,22 +144,15 @@ public class ChapterResource {
      * {@code GET  /chapters} : get all the Chapters.
      *
      * @param pageable the pagination information.
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Chapters in body.
      */
     @GetMapping("")
     @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<List<ChapterDTO>> getAllChapters(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of Chapters");
-        Page<ChapterDTO> page;
-        if (eagerload) {
-            page = chapterService.findAllWithEagerRelationships(pageable);
-        } else {
-            page = chapterService.findAll(pageable);
-        }
+        Page<ChapterDTO> page = chapterService.findAll(pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

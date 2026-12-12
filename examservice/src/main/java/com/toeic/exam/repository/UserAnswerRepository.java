@@ -14,23 +14,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface UserAnswerRepository extends JpaRepository<UserAnswer, Long> {
-    default Optional<UserAnswer> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<UserAnswer> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
-    @Query(
-        value = "select userAnswer from UserAnswer userAnswer left join fetch userAnswer.question",
-        countQuery = "select count(userAnswer) from UserAnswer userAnswer"
-    )
-    Page<UserAnswer> findAllWithToOneRelationships(Pageable pageable);
-
-    @Query("select userAnswer from UserAnswer userAnswer left join fetch userAnswer.question where userAnswer.id =:id")
-    Optional<UserAnswer> findOneWithToOneRelationships(@Param("id") Long id);
-
     @Query("SELECT ua FROM UserAnswer ua JOIN FETCH ua.question q JOIN FETCH q.part p LEFT JOIN FETCH q.questionGroup WHERE ua.examAttempt.id = :attemptId ORDER BY q.questionNumber ASC")
     List<UserAnswer> findByExamAttemptIdWithQuestion(@Param("attemptId") Long attemptId);
 

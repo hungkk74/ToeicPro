@@ -1,13 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-function getKeycloakUrl(): string {
-  return (
-    process.env.INTERNAL_KEYCLOAK_URL ||
-    process.env.NEXT_PUBLIC_KEYCLOAK_URL ||
-    'http://localhost:9080'
-  );
-}
-
+import { getKeycloakAdminUrl } from '@/lib/keycloak-admin';
 
 export async function POST(request: NextRequest) {
   try {
@@ -29,7 +21,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const keycloakBase = getKeycloakUrl();
+    const keycloakBase = getKeycloakAdminUrl();
 
 
     const loginParams = new URLSearchParams({

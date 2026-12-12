@@ -19,14 +19,6 @@ public interface ChapterRepository extends JpaRepository<Chapter, Long> {
     @Query("select c.course.id from Chapter c where c.id = :id")
     Optional<Long> findCourseIdById(@Param("id") Long id);
 
-    default Optional<Chapter> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<Chapter> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
     @Query(
         value = "select chapter from Chapter chapter left join fetch chapter.course",
         countQuery = "select count(chapter) from Chapter chapter"

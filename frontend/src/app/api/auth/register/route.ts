@@ -1,23 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getAdminToken, getKeycloakAdminUrl } from '@/lib/keycloak-admin';
 
-function getKeycloakAdminUrl(): string {
-  return (
-    process.env.INTERNAL_KEYCLOAK_URL ||
-    process.env.NEXT_PUBLIC_KEYCLOAK_URL ||
-    'http://localhost:9080'
-  );
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT = 10;
+const MAX_TRACKED_IPS = 10_000;
+const attempts = new Map<string, { count: number; resetAt: number }>();
+
+// ponytail: in-memory and per instance; move to the edge proxy or Redis if the frontend is scaled out.
+function isRateLimited(request: NextRequest): boolean {
+  // The last entry is the one appended by the nearest proxy; earlier ones are client-supplied.
+  const ip = request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown';
+  const now = Date.now();
+  if (attempts.size >= MAX_TRACKED_IPS) attempts.clear();
+  const entry = attempts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    attempts.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return false;
+  }
+  return ++entry.count > RATE_LIMIT;
 }
-
 
 export async function POST(request: NextRequest) {
   try {
+    if (isRateLimited(request)) {
+      return NextResponse.json(
+        { success: false, error: 'Bạn đăng ký quá nhiều lần, vui lòng thử lại sau ít phút.' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { username, email, password, firstName, lastName } = body;
 
     // 1. Kiểm tra đầu vào hợp lệ
-    if (!username || typeof username !== 'string' || username.trim().length < 3) {
+    // 36 is the width of the user_id columns that store the username.
+    if (!username || typeof username !== 'string' || !/^[a-zA-Z0-9_.-]{3,36}$/.test(username.trim())) {
       return NextResponse.json(
-        { success: false, error: 'Tên đăng nhập phải có ít nhất 3 ký tự.' },
+        { success: false, error: 'Tên đăng nhập gồm 3-36 ký tự: chữ cái, số, dấu chấm, gạch dưới hoặc gạch nối.' },
         { status: 400 }
       );
     }
@@ -29,49 +48,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!password || typeof password !== 'string' || password.length < 4) {
+    if (!password || typeof password !== 'string' || password.length < 8) {
       return NextResponse.json(
-        { success: false, error: 'Mật khẩu phải có ít nhất 4 ký tự.' },
+        { success: false, error: 'Mật khẩu phải có ít nhất 8 ký tự.' },
         { status: 400 }
       );
     }
 
     const keycloakBase = getKeycloakAdminUrl();
 
-    console.log(`[API /api/auth/register] Bắt đầu đăng ký cho user: ${username}, email: ${email}`);
-
-    // 2. Lấy Admin Access Token từ Realm 'master' qua client 'admin-cli'
-    const adminTokenParams = new URLSearchParams({
-      client_id: 'admin-cli',
-      grant_type: 'password',
-      username: process.env.KEYCLOAK_ADMIN_USERNAME || 'admin',
-      password: process.env.KEYCLOAK_ADMIN_PASSWORD || 'admin',
-    });
-
-    const tokenRes = await fetch(
-      `${keycloakBase}/realms/master/protocol/openid-connect/token`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: adminTokenParams.toString(),
-        signal: AbortSignal.timeout(8000),
-      }
-    );
-
-    if (!tokenRes.ok) {
-      const errText = await tokenRes.text().catch(() => '');
-      console.error(`[API /api/auth/register] Lỗi lấy admin token: status ${tokenRes.status}, ${errText}`);
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Không thể kết nối dịch vụ quản trị Keycloak (${tokenRes.status}): ${errText}`,
-        },
-        { status: 502 }
-      );
-    }
-
-    const tokenData = await tokenRes.json();
-    const adminToken = tokenData.access_token;
+    const adminToken = await getAdminToken(keycloakBase);
 
     // 3. Gọi Keycloak Admin API tạo User trong Realm 'jhipster'
     const cleanUsername = username.trim().toLowerCase();
@@ -83,7 +69,7 @@ export async function POST(request: NextRequest) {
       firstName: (firstName || '').trim(),
       lastName: (lastName || '').trim(),
       enabled: true,
-      emailVerified: true,
+      emailVerified: false,
       credentials: [
         {
           type: 'password',

@@ -4,7 +4,6 @@ import static com.toeic.exam.domain.ExamAttemptAsserts.*;
 import static com.toeic.exam.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
-import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -21,19 +20,15 @@ import com.toeic.exam.service.dto.StartExamAttemptDTO;
 import com.toeic.exam.service.mapper.ExamAttemptMapper;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -94,14 +89,8 @@ class ExamAttemptResourceIT {
     @Autowired
     private ExamAttemptRepository examAttemptRepository;
 
-    @Mock
-    private ExamAttemptRepository examAttemptRepositoryMock;
-
     @Autowired
     private ExamAttemptMapper examAttemptMapper;
-
-    @Mock
-    private ExamAttemptService examAttemptServiceMock;
 
     @Autowired
     private EntityManager em;
@@ -282,23 +271,6 @@ class ExamAttemptResourceIT {
             .andExpect(jsonPath("$.[*].timeSpentSeconds").value(hasItem(DEFAULT_TIME_SPENT_SECONDS)))
             .andExpect(jsonPath("$.[*].startedAt").value(hasItem(DEFAULT_STARTED_AT.toString())))
             .andExpect(jsonPath("$.[*].completedAt").value(hasItem(DEFAULT_COMPLETED_AT.toString())));
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllExamAttemptsWithEagerRelationshipsIsEnabled() throws Exception {
-        when(examAttemptServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restExamAttemptMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
-
-        verify(examAttemptServiceMock, times(1)).findAllWithEagerRelationships(any());
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllExamAttemptsWithEagerRelationshipsIsNotEnabled() throws Exception {
-        when(examAttemptServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restExamAttemptMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
-        verify(examAttemptRepositoryMock, times(1)).findAll(any(Pageable.class));
     }
 
     @Test

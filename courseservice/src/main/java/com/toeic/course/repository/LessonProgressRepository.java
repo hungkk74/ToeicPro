@@ -21,14 +21,6 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
     )
     List<Long> findCompletedLessonIdsByUserIdAndCourseId(@Param("userId") String userId, @Param("courseId") Long courseId);
 
-    default Optional<LessonProgress> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<LessonProgress> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
     @Query(
         value = "select lessonProgress from LessonProgress lessonProgress left join fetch lessonProgress.lesson",
         countQuery = "select count(lessonProgress) from LessonProgress lessonProgress"

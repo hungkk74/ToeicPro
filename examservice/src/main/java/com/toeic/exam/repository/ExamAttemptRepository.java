@@ -18,14 +18,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> {
 
-    default Optional<ExamAttempt> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<ExamAttempt> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
     @Query(
         value = "select examAttempt from ExamAttempt examAttempt left join fetch examAttempt.exam",
         countQuery = "select count(examAttempt) from ExamAttempt examAttempt"

@@ -15,14 +15,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
-    default Optional<Subscription> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<Subscription> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
     @Query(
         value = "select subscription from Subscription subscription left join fetch subscription.plan",
         countQuery = "select count(subscription) from Subscription subscription"

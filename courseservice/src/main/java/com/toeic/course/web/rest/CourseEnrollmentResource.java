@@ -167,22 +167,15 @@ public class CourseEnrollmentResource {
      * {@code GET  /course-enrollments} : get all the Course Enrollments.
      *
      * @param pageable the pagination information.
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Course Enrollments in body.
      */
     @GetMapping("")
     @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<List<CourseEnrollmentDTO>> getAllCourseEnrollments(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of CourseEnrollments");
-        Page<CourseEnrollmentDTO> page;
-        if (eagerload) {
-            page = courseEnrollmentService.findAllWithEagerRelationships(pageable);
-        } else {
-            page = courseEnrollmentService.findAll(pageable);
-        }
+        Page<CourseEnrollmentDTO> page = courseEnrollmentService.findAll(pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

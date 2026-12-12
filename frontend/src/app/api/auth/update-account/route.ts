@@ -1,12 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-function getKeycloakAdminUrl(): string {
-  return (
-    process.env.INTERNAL_KEYCLOAK_URL ||
-    process.env.NEXT_PUBLIC_KEYCLOAK_URL ||
-    'http://localhost:9080'
-  );
-}
+import { getAdminToken, getKeycloakAdminUrl } from '@/lib/keycloak-admin';
 
 export async function PUT(request: NextRequest) {
   try {
@@ -33,34 +26,7 @@ export async function PUT(request: NextRequest) {
     const userInfo = await userInfoRes.json();
     const userId = userInfo.sub;
 
-    // 2. Lấy Admin Access Token từ Realm 'master' qua client 'admin-cli'
-    const adminTokenParams = new URLSearchParams({
-      client_id: 'admin-cli',
-      grant_type: 'password',
-      username: process.env.KEYCLOAK_ADMIN_USERNAME || 'admin',
-      password: process.env.KEYCLOAK_ADMIN_PASSWORD || 'admin',
-    });
-
-    const tokenRes = await fetch(
-      `${keycloakBase}/realms/master/protocol/openid-connect/token`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: adminTokenParams.toString(),
-        signal: AbortSignal.timeout(8000),
-      }
-    );
-
-    if (!tokenRes.ok) {
-      const errText = await tokenRes.text().catch(() => '');
-      return NextResponse.json(
-        { success: false, error: `Không thể kết nối dịch vụ quản trị Keycloak: ${errText}` },
-        { status: 502 }
-      );
-    }
-
-    const tokenData = await tokenRes.json();
-    const adminToken = tokenData.access_token;
+    const adminToken = await getAdminToken(keycloakBase);
 
     // 3. Gọi Keycloak Admin API để update user (chỉ lấy các trường user hiện có trên hệ thống, update firstName, lastName, email)
     // Đầu tiên fetch user detail để không ghi đè các trường khác
@@ -74,8 +40,10 @@ export async function PUT(request: NextRequest) {
 
     userDetail.firstName = (firstName || '').trim();
     userDetail.lastName = (lastName || '').trim();
-    if (email) {
-      userDetail.email = email.trim().toLowerCase();
+    const newEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (newEmail && newEmail !== userDetail.email) {
+      userDetail.email = newEmail;
+      userDetail.emailVerified = false;
     }
 
     const updateRes = await fetch(`${keycloakBase}/admin/realms/jhipster/users/${userId}`, {

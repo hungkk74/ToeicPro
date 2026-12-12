@@ -151,22 +151,15 @@ public class LessonResource {
      * {@code GET  /lessons} : get all the Lessons.
      *
      * @param pageable the pagination information.
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Lessons in body.
      */
     @GetMapping("")
     @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<List<LessonDTO>> getAllLessons(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of Lessons");
-        Page<LessonDTO> page;
-        if (eagerload) {
-            page = lessonService.findAllWithEagerRelationships(pageable);
-        } else {
-            page = lessonService.findAll(pageable);
-        }
+        Page<LessonDTO> page = lessonService.findAll(pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

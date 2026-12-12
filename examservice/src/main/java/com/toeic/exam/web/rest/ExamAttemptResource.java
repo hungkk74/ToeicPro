@@ -156,22 +156,15 @@ public class ExamAttemptResource {
      * {@code GET  /exam-attempts} : get all the Exam Attempts.
      *
      * @param pageable the pagination information.
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Exam Attempts in body.
      */
     @GetMapping("")
     @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<List<ExamAttemptDTO>> getAllExamAttempts(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of ExamAttempts");
-        Page<ExamAttemptDTO> page;
-        if (eagerload) {
-            page = examAttemptService.findAllWithEagerRelationships(pageable);
-        } else {
-            page = examAttemptService.findAll(pageable);
-        }
+        Page<ExamAttemptDTO> page = examAttemptService.findAll(pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

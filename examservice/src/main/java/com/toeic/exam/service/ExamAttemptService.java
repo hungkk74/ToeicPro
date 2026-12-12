@@ -129,19 +129,13 @@ public class ExamAttemptService {
     @Transactional(readOnly = true)
     public Page<ExamAttemptDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get all ExamAttempts");
-        return examAttemptRepository.findAll(pageable).map(examAttemptMapper::toDto);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<ExamAttemptDTO> findAllWithEagerRelationships(Pageable pageable) {
-        LOG.debug("Request to get all ExamAttempts with eager relationships");
-        return examAttemptRepository.findAllWithEagerRelationships(pageable).map(examAttemptMapper::toDto);
+        return examAttemptRepository.findAllWithToOneRelationships(pageable).map(examAttemptMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<ExamAttemptDTO> findOne(Long id) {
         LOG.debug("Request to get ExamAttempt : {}", id);
-        return examAttemptRepository.findOneWithEagerRelationships(id).map(examAttemptMapper::toDto);
+        return examAttemptRepository.findOneWithToOneRelationships(id).map(examAttemptMapper::toDto);
     }
 
     public void delete(Long id) {

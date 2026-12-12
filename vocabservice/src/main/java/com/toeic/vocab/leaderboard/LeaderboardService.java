@@ -26,7 +26,7 @@ class LeaderboardService {
     }
 
     /** One shared copy of the top 100 per scope (and week), refreshed by the cache TTL. */
-    @Cacheable(cacheNames = "leaderboardTop", key = "#scope.name() + ':' + #weekStart")
+    @Cacheable(cacheNames = "leaderboardTop", key = "#scope.name() + ':' + #weekStart", sync = true)
     public List<LeaderboardRepository.Entry> top(Scope scope, LocalDate weekStart) {
         return scope == Scope.WEEK ? repository.topWeek(weekStart, MAX_LIMIT) : repository.topAll(MAX_LIMIT);
     }

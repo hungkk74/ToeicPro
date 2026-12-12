@@ -1,5 +1,7 @@
 package com.toeic.course.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.toeic.course.domain.Course;
 import com.toeic.course.domain.CourseEnrollment;
 import com.toeic.course.domain.Lesson;
@@ -22,6 +24,7 @@ import com.toeic.course.service.dto.MyEnrollmentDTO;
 import com.toeic.course.service.mapper.LessonProgressMapper;
 import jakarta.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,6 +48,12 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CourseLearningService {
+
+    // Public view only. Same 60s staleness as the frontend's page revalidation, so admin edits need no eviction.
+    private final Cache<String, CourseCurriculumDTO> curricula = Caffeine.newBuilder()
+        .maximumSize(500)
+        .expireAfterWrite(Duration.ofSeconds(60))
+        .build();
 
     private final CourseRepository courseRepository;
     private final ChapterRepository chapterRepository;
@@ -75,18 +84,22 @@ public class CourseLearningService {
         this.mediaUrlSigner = mediaUrlSigner;
     }
 
-    @Transactional(readOnly = true)
     public CourseCurriculumDTO getCurriculum(String slug) {
-        Course course = (isAdmin() ? courseRepository.findBySlug(slug) : courseRepository.findBySlugAndIsPublishedTrue(slug)).orElseThrow(
-            () -> new EntityNotFoundException("Khóa học không tồn tại: " + slug)
-        );
+        if (isAdmin()) {
+            return buildCurriculum(courseRepository.findBySlug(slug), slug);
+        }
+        return curricula.get(slug, key -> buildCurriculum(courseRepository.findBySlugAndIsPublishedTrue(key), key));
+    }
+
+    private CourseCurriculumDTO buildCurriculum(Optional<Course> found, String slug) {
+        Course course = found.orElseThrow(() -> new EntityNotFoundException("Khóa học không tồn tại: " + slug));
 
         Map<Long, List<CourseCurriculumDTO.LessonItem>> lessonsByChapter = new HashMap<>();
         int totalDurationSeconds = 0;
-        List<Lesson> lessons = lessonRepository.findByChapterCourseIdOrderBySortOrderAscIdAsc(course.getId());
-        for (Lesson lesson : lessons) {
+        List<LessonRepository.CurriculumLesson> lessons = lessonRepository.findCurriculumLessons(course.getId());
+        for (LessonRepository.CurriculumLesson lesson : lessons) {
             lessonsByChapter
-                .computeIfAbsent(lesson.getChapter().getId(), chapterId -> new ArrayList<>())
+                .computeIfAbsent(lesson.getChapterId(), chapterId -> new ArrayList<>())
                 .add(
                     new CourseCurriculumDTO.LessonItem(
                         lesson.getId(),

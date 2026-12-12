@@ -64,17 +64,13 @@ public class CourseEnrollmentService {
     @Transactional(readOnly = true)
     public Page<CourseEnrollmentDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get all CourseEnrollments");
-        return courseEnrollmentRepository.findAll(pageable).map(courseEnrollmentMapper::toDto);
-    }
-
-    public Page<CourseEnrollmentDTO> findAllWithEagerRelationships(Pageable pageable) {
-        return courseEnrollmentRepository.findAllWithEagerRelationships(pageable).map(courseEnrollmentMapper::toDto);
+        return courseEnrollmentRepository.findAllWithToOneRelationships(pageable).map(courseEnrollmentMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<CourseEnrollmentDTO> findOne(Long id) {
         LOG.debug("Request to get CourseEnrollment : {}", id);
-        return courseEnrollmentRepository.findOneWithEagerRelationships(id).map(courseEnrollmentMapper::toDto);
+        return courseEnrollmentRepository.findOneWithToOneRelationships(id).map(courseEnrollmentMapper::toDto);
     }
 
     public void delete(Long id) {

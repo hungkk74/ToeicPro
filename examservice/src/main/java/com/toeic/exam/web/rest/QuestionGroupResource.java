@@ -145,21 +145,14 @@ public class QuestionGroupResource {
     /**
      * {@code GET  /question-groups} : get all the Question Groups.
      *
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Question Groups in body.
      */
     @GetMapping("")
     public ResponseEntity<List<QuestionGroupDTO>> getAllQuestionGroups(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of QuestionGroups");
-        Page<QuestionGroupDTO> page;
-        if (eagerload) {
-            page = questionGroupService.findAllWithEagerRelationships(pageable);
-        } else {
-            page = questionGroupService.findAll(pageable);
-        }
+        Page<QuestionGroupDTO> page = questionGroupService.findAll(pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

@@ -165,13 +165,23 @@ public class UserService {
                         LOG.debug("Updating user '{}' in local database", user.getLogin());
                         return updateUser(user.getFirstName(), user.getLastName(), user.getEmail(), user.getLangKey(), user.getImageUrl());
                     }
-                } else {
+                } else if (profileChanged(existingUser, user)) {
                     LOG.debug("Updating user '{}' in local database", user.getLogin());
                     return updateUser(user.getFirstName(), user.getLastName(), user.getEmail(), user.getLangKey(), user.getImageUrl());
                 }
                 return Mono.empty();
             })
             .thenReturn(user);
+    }
+
+    private static boolean profileChanged(User stored, User fromIdp) {
+        return (
+            !Objects.equals(stored.getFirstName(), fromIdp.getFirstName()) ||
+            !Objects.equals(stored.getLastName(), fromIdp.getLastName()) ||
+            (fromIdp.getEmail() != null && !fromIdp.getEmail().equalsIgnoreCase(stored.getEmail())) ||
+            !Objects.equals(stored.getLangKey(), fromIdp.getLangKey()) ||
+            !Objects.equals(stored.getImageUrl(), fromIdp.getImageUrl())
+        );
     }
 
     /**

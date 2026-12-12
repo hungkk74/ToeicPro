@@ -30,6 +30,10 @@ public class PaymentEventListener {
         try {
             subscriptionService.processPaymentCompleted(event);
         } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            // Any other constraint violation means the paid order was not applied: let Kafka retry and dead-letter it.
+            if (!subscriptionService.isOrderProcessed(event.orderCode())) {
+                throw ex;
+            }
             log.warn("Payment event already processed for orderCode {} (duplicate event ignored): {}", event.orderCode(), ex.getMessage());
         }
     }
