@@ -1,14 +1,7 @@
 import { ApiError, fetchApi } from '@/lib/api-client';
-import type { CheckoutResponseDTO, PaymentResultDTO } from '@/types/backend';
+import type { PaymentResultDTO } from '@/types/backend';
 
 const BASE = '/api/payment-transactions';
-
-export type CheckoutTarget = { courseId: number } | { planId: number };
-
-/** Creates a VNPay order and returns the URL to send the browser to. */
-export function startCheckout(target: CheckoutTarget): Promise<CheckoutResponseDTO> {
-  return fetchApi<CheckoutResponseDTO>(`${BASE}/checkout`, { method: 'POST', body: JSON.stringify(target) });
-}
 
 /** Forwards VNPay's return query string (checksum-protected) and gets the status recorded by the IPN. */
 export function verifyVnpayReturn(queryString: string): Promise<PaymentResultDTO> {

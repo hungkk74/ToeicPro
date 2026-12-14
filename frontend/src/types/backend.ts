@@ -51,14 +51,6 @@ export interface ExamTakeDTO {
   parts: PartTakeDTO[];
 }
 
-export interface CourseDTO {
-  id: number;
-  title: string;
-  description?: string;
-  price?: number;
-  thumbnailUrl?: string;
-}
-
 export interface QuestionAnswerSubmissionDTO {
   questionId: number;
   selectedOption: 'A' | 'B' | 'C' | 'D';
@@ -143,14 +135,6 @@ export interface UserAccountDTO {
   email?: string;
   imageUrl?: string;
   authorities: string[];
-}
-
-/** Mirrors paymentservice CheckoutResponseDTO. */
-export interface CheckoutResponseDTO {
-  orderCode: string;
-  paymentUrl: string;
-  amount: number;
-  expiresAt: string;
 }
 
 export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'REFUNDED';

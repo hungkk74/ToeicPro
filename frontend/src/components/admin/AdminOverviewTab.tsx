@@ -3,9 +3,7 @@
 import { useState, useEffect } from 'react';
 import { AdminTab } from './AdminSidebar';
 import { fetchExamsFromBackend } from '@/services/examService';
-import { fetchCoursesFromBackend } from '@/services/courseService';
-import { ExamDTO, CourseDTO } from '@/types/backend';
-import { COURSES_ENABLED } from '@/config/features';
+import { ExamDTO } from '@/types/backend';
 import AdminExamStatus from './AdminExamStatus';
 
 interface AdminOverviewTabProps {
@@ -16,15 +14,11 @@ const RECENT_EXAM_LIMIT = 5;
 
 export default function AdminOverviewTab({ onNavigateTab }: AdminOverviewTabProps) {
   const [exams, setExams] = useState<ExamDTO[]>([]);
-  const [courses, setCourses] = useState<CourseDTO[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([fetchExamsFromBackend(), COURSES_ENABLED ? fetchCoursesFromBackend() : Promise.resolve([])])
-      .then(([examsData, coursesData]) => {
-        setExams(examsData);
-        setCourses(coursesData);
-      })
+    fetchExamsFromBackend()
+      .then(setExams)
       .finally(() => setLoading(false));
   }, []);
 
@@ -32,7 +26,6 @@ export default function AdminOverviewTab({ onNavigateTab }: AdminOverviewTabProp
   const stats: { label: string; value: number; tab: AdminTab }[] = [
     { label: 'đề thi', value: exams.length, tab: 'exams' },
     { label: 'bản nháp', value: draftCount, tab: 'exams' },
-    ...(COURSES_ENABLED ? [{ label: 'khóa học', value: courses.length, tab: 'courses' as AdminTab }] : []),
   ];
 
   return (

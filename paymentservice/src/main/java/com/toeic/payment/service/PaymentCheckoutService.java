@@ -28,8 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * VIP and single-course checkout through VNPay. Only the IPN changes an order's status (VNPay forbids updating from the return URL);
- * a confirmed payment publishes PaymentCompletedEvent after commit so subscriptionservice activates the VIP or courseservice grants the course.
+ * VIP checkout through VNPay. Only the IPN changes an order's status (VNPay forbids updating from the return URL);
+ * a confirmed payment publishes PaymentCompletedEvent after commit so subscriptionservice activates the VIP.
  */
 @Service
 public class PaymentCheckoutService {
@@ -40,7 +40,6 @@ public class PaymentCheckoutService {
     private final PaymentWebhookLogRepository paymentWebhookLogRepository;
     private final PaymentEventPublisher paymentEventPublisher;
     private final PlanClient planClient;
-    private final CourseClient courseClient;
     private final VnpayGateway vnpayGateway;
 
     public PaymentCheckoutService(
@@ -48,52 +47,37 @@ public class PaymentCheckoutService {
         PaymentWebhookLogRepository paymentWebhookLogRepository,
         PaymentEventPublisher paymentEventPublisher,
         PlanClient planClient,
-        CourseClient courseClient,
         VnpayGateway vnpayGateway
     ) {
         this.paymentTransactionRepository = paymentTransactionRepository;
         this.paymentWebhookLogRepository = paymentWebhookLogRepository;
         this.paymentEventPublisher = paymentEventPublisher;
         this.planClient = planClient;
-        this.courseClient = courseClient;
         this.vnpayGateway = vnpayGateway;
     }
 
     /**
-     * Not transactional: the plan/course lookup is an HTTP call; the order insert is a single repository write.
+     * Not transactional: the plan lookup is an HTTP call; the order insert is a single repository write.
      */
-    public CheckoutResponseDTO checkout(Long planId, Long courseId, String clientIp) {
+    public CheckoutResponseDTO checkout(Long planId, String clientIp) {
         String userId = currentUserId();
         if (!vnpayGateway.isConfigured()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Cổng thanh toán VNPay chưa được cấu hình");
         }
-        BigDecimal price;
-        String orderPrefix;
-        if (planId != null) {
-            PlanClient.Plan plan = planClient.findActivePlan(planId);
-            if (plan == null) {
-                throw new EntityNotFoundException("Gói VIP không tồn tại hoặc đã ngừng bán: " + planId);
-            }
-            price = plan.price();
-            orderPrefix = "VIP";
-        } else {
-            CourseClient.Course course = courseClient.findPublishedCourse(courseId);
-            if (course == null) {
-                throw new EntityNotFoundException("Khóa học không tồn tại hoặc chưa mở bán: " + courseId);
-            }
-            price = course.effectivePrice();
-            orderPrefix = "CRS";
+        PlanClient.Plan plan = planClient.findActivePlan(planId);
+        if (plan == null) {
+            throw new EntityNotFoundException("Gói VIP không tồn tại hoặc đã ngừng bán: " + planId);
         }
+        BigDecimal price = plan.price();
         if (price == null || price.signum() <= 0) {
             throw new IllegalArgumentException("Mục này không cần thanh toán");
         }
 
         Instant now = Instant.now();
         PaymentTransaction order = new PaymentTransaction()
-            .orderCode(orderPrefix + UUID.randomUUID().toString().replace("-", ""))
+            .orderCode("VIP" + UUID.randomUUID().toString().replace("-", ""))
             .userId(userId)
             .planId(planId)
-            .courseId(courseId)
             .amount(price)
             .currency("VND")
             .gateway(PaymentGateway.VNPAY)

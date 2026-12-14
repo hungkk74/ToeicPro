@@ -12,7 +12,6 @@ public record PaymentCompletedEvent(
     String userId,
     Long subscriptionId,
     Long planId,
-    Long courseId,
     BigDecimal amount,
     String gateway,
     Instant paidAt,

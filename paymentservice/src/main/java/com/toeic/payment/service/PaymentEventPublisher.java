@@ -92,7 +92,6 @@ public class PaymentEventPublisher {
             transaction.getUserId(),
             transaction.getSubscriptionId(),
             transaction.getPlanId(),
-            transaction.getCourseId(),
             transaction.getAmount(),
             transaction.getGateway() != null ? transaction.getGateway().name() : null,
             transaction.getPaymentTime() != null ? transaction.getPaymentTime() : Instant.now(),

@@ -25,11 +25,10 @@ const SERVICES: ServiceItem[] = [
   { name: 'Subscription Service', group: 'Business', port: 8082, tech: 'Spring Boot 4.1', description: 'Gói đăng ký và thời hạn, kích hoạt khi nhận sự kiện thanh toán' },
   { name: 'Payment Service', group: 'Business', port: 8083, tech: 'Spring Boot 4.1', description: 'Giao dịch VNPay, MoMo, ZaloPay, Stripe; phát sự kiện payment-completed' },
   { name: 'Exam Service', group: 'Business', port: 8084, tech: 'Spring Boot 4.1', description: 'Ngân hàng đề, chấm điểm, file audio/ảnh trên Cloudflare R2' },
-  { name: 'Course Service', group: 'Business', port: 8085, tech: 'Spring Boot 4.1', description: 'Khóa học, chương, bài học và tiến độ học viên' },
   { name: 'Notification Service', group: 'Business', port: 8086, tech: 'Spring Boot 4.1', description: 'Thông báo và email từ sự kiện Kafka' },
   { name: 'Keycloak', group: 'IAM', port: 9080, tech: 'Keycloak 26.7.2', url: 'http://localhost:9080/admin/master/console/#/jhipster', description: 'Máy chủ OAuth2 / OIDC, realm jhipster' },
   { name: 'Consul', group: 'Infra', port: 8500, tech: 'Consul 2.0.3', url: 'http://localhost:8500', description: 'Service discovery và cấu hình; xem trạng thái health check thực tế ở đây' },
-  { name: 'Kafka', group: 'Infra', port: 9092, tech: 'Apache Kafka 3.8.0', url: 'http://localhost:8989', description: 'Topic payment-completed, exam-finished, lesson-completed' },
+  { name: 'Kafka', group: 'Infra', port: 9092, tech: 'Apache Kafka 3.8.0', url: 'http://localhost:8989', description: 'Topic payment-completed, exam-finished' },
   { name: 'MySQL', group: 'Infra', port: 3306, tech: 'MySQL 8.4', description: 'Cơ sở dữ liệu của các service' },
   { name: 'Redis', group: 'Infra', port: 6379, tech: 'Redis 8.10.1', description: 'Cache cho các service nghiệp vụ' },
 ];

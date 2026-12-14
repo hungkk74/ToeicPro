@@ -114,10 +114,10 @@ function ResultContent({ view }: { view: ViewState }) {
         <CheckCircle2 aria-hidden="true" className="mx-auto h-10 w-10 text-green-600" />
         <h1 className="mt-4 text-xl font-semibold text-slate-900">Thanh toán thành công</h1>
         <p className="mt-2 text-sm text-slate-600">
-          {result.planId != null ? 'Gói VIP' : 'Khóa học'} sẽ được mở cho tài khoản của bạn trong giây lát.
+          Gói VIP sẽ được mở cho tài khoản của bạn trong giây lát.
         </p>
         {details}
-        <BackLink label="Vào học ngay" />
+        <BackLink label="Vào luyện thi" />
       </>
     );
   }
@@ -150,15 +150,15 @@ function ResultContent({ view }: { view: ViewState }) {
         {result.status === 'REFUNDED' ? 'Đơn hàng này đã được hoàn tiền.' : 'Giao dịch bị từ chối hoặc đã bị hủy. Bạn có thể thử lại.'}
       </p>
       {details}
-      <BackLink label="Quay lại khóa học" />
+      <BackLink />
     </>
   );
 }
 
-function BackLink({ label = 'Quay lại khóa học' }: { label?: string }) {
+function BackLink({ label = 'Về trang chủ' }: { label?: string }) {
   return (
     <Link
-      href="/khoa-hoc"
+      href="/"
       className="mt-6 inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
     >
       {label}

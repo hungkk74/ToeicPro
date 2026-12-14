@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * VIP/course checkout and VNPay callbacks. Shares the gateway route of {@link PaymentTransactionResource}.
+ * VIP checkout and VNPay callbacks. Shares the gateway route of {@link PaymentTransactionResource}.
  */
 @RestController
 @RequestMapping("/api/payment-transactions")
@@ -29,12 +29,12 @@ public class PaymentCheckoutResource {
     }
 
     /**
-     * {@code POST  /payment-transactions/checkout} : create a VNPay order for a VIP plan or a course and return the payment URL.
+     * {@code POST  /payment-transactions/checkout} : create a VNPay order for a VIP plan and return the payment URL.
      */
     @PostMapping("/checkout")
     public ResponseEntity<CheckoutResponseDTO> checkout(@Valid @RequestBody CheckoutRequestDTO request, HttpServletRequest httpRequest) {
-        LOG.debug("REST request to checkout plan {} / course {}", request.planId(), request.courseId());
-        return ResponseEntity.ok(paymentCheckoutService.checkout(request.planId(), request.courseId(), clientIp(httpRequest)));
+        LOG.debug("REST request to checkout plan {}", request.planId());
+        return ResponseEntity.ok(paymentCheckoutService.checkout(request.planId(), clientIp(httpRequest)));
     }
 
     /**
