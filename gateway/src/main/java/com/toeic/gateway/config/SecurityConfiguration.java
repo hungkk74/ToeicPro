@@ -104,7 +104,6 @@ public class SecurityConfiguration {
                         "/swagger-ui/**"
                     ).permitAll()
                     .pathMatchers("/api/authenticate").permitAll()
-                    .pathMatchers("/api/auth-info").permitAll()
                     .pathMatchers("/api/auth/**").permitAll()
                     .pathMatchers(org.springframework.http.HttpMethod.GET, "/api/exams", "/api/exams/**").permitAll()
                     .pathMatchers(org.springframework.http.HttpMethod.GET, "/api/courses", "/api/courses/**").permitAll()

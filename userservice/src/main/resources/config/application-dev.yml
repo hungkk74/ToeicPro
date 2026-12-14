@@ -17,11 +17,8 @@ spring:
   devtools:
     restart:
       enabled: true
-      additional-exclude: static/**,.h2.server.properties
+      additional-exclude: static/**
     livereload:
-      enabled: false
-  docker:
-    compose:
       enabled: false
   jackson:
     serialization:
@@ -54,15 +51,10 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.MySQLDialect
     open-in-view: false
-  h2:
-    console:
-      enabled: false
   liquibase:
     contexts: dev, faker
   messages:
     cache-duration: PT1S
-  thymeleaf:
-    cache: false
   security:
     oauth2:
       client:

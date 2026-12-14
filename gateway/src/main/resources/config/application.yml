@@ -24,16 +24,6 @@ springdoc:
   api-docs:
     enabled: false
 ---
-reactive:
-  feign:
-    circuit:
-      breaker:
-        enabled: true
-  # client:
-  #   config:
-  #     default:
-  #       connectTimeout: 5000
-  #       readTimeout: 5000
 management:
   endpoints:
     web:
@@ -51,7 +41,6 @@ management:
           - loggers
           - prometheus
           - threaddump
-          - liquibase
   endpoint:
     health:
       show-details: when_authorized
@@ -70,9 +59,6 @@ management:
       mode: full
     env:
       enabled: true
-  health:
-    mail:
-      enabled: false # When using the MailService, configure an SMTP server and set this to true
   prometheus:
     metrics:
       export:
@@ -173,7 +159,7 @@ spring:
             - id: examservice-route
               uri: lb://examservice
               predicates:
-                - Path=/api/exams, /api/exams/**, /api/parts, /api/parts/**, /api/question-groups, /api/question-groups/**, /api/questions, /api/questions/**, /api/exam-attempts, /api/exam-attempts/**, /api/score-conversions, /api/score-conversions/**, /api/storage, /api/storage/**
+                - Path=/api/exams, /api/exams/**, /api/parts, /api/parts/**, /api/question-groups, /api/question-groups/**, /api/questions, /api/questions/**, /api/exam-attempts, /api/exam-attempts/**, /api/storage, /api/storage/**
               filters:
                 - name: CircuitBreaker
                   args:
@@ -226,10 +212,6 @@ spring:
               max-connections: 1000
           # See alternatives in https://github.com/spring-cloud/spring-cloud-gateway/issues/3818
           trusted-proxies: '.*'
-  docker:
-    compose:
-      enabled: false
-      lifecycle-management: none
   profiles:
     # The commented value for `active` can be replaced with valid Spring profiles to load.
     # Otherwise, it will be filled in by maven when building the JAR file
@@ -267,8 +249,6 @@ spring:
       thread-name-prefix: gateway-scheduling-
       pool:
         size: 2
-  thymeleaf:
-    mode: HTML
   output:
     ansi:
       console-available: true
@@ -303,8 +283,6 @@ jhipster:
     exposed-headers: "Authorization,Link,X-Total-Count,X-${jhipster.clientApp.name}-alert,X-${jhipster.clientApp.name}-error,X-${jhipster.clientApp.name}-params"
     allow-credentials: true
     max-age: 1800
-  mail:
-    from: gateway@localhost
   api-docs:
     default-include-pattern: /api/**
     management-include-pattern: /management/**

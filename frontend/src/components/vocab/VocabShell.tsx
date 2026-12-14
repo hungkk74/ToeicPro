@@ -27,11 +27,6 @@ export default function VocabShell({ children }: { children: ReactNode }) {
   const [loginOpen, setLoginOpen] = useState(false);
 
   useEffect(() => {
-    // The mock backend needs no account, so the UI can run without Keycloak.
-    if (process.env.NEXT_PUBLIC_VOCAB_MOCK === 'true') {
-      setAuth('signed-in');
-      return;
-    }
     getCurrentUser().then((user) => setAuth(user ? 'signed-in' : 'signed-out'));
     const onAuth = (e: Event) => setAuth((e as CustomEvent<{ user: unknown }>).detail?.user ? 'signed-in' : 'signed-out');
     window.addEventListener('auth-state-changed', onAuth);

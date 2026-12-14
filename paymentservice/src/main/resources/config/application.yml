@@ -24,14 +24,6 @@ springdoc:
   api-docs:
     enabled: false
 ---
-feign:
-  circuitbreaker:
-    enabled: true
-  # client:
-  #   config:
-  #     default:
-  #       connectTimeout: 5000
-  #       readTimeout: 5000
 management:
   endpoints:
     web:
@@ -68,9 +60,6 @@ management:
       mode: full
     env:
       enabled: true
-  health:
-    mail:
-      enabled: false # When using the MailService, configure an SMTP server and set this to true
   prometheus:
     metrics:
       export:
@@ -111,6 +100,8 @@ spring:
       retries: 3
       properties:
         enable.idempotence: true
+        # send() runs on the request thread; the 60s default stalls webhook handling when the broker is down.
+        max.block.ms: 3000
         spring.json.add.type.headers: false
   application:
     name: paymentservice
@@ -123,10 +114,6 @@ spring:
       config:
         watch:
           enabled: false
-  docker:
-    compose:
-      enabled: false
-      lifecycle-management: none
   profiles:
     # The commented value for `active` can be replaced with valid Spring profiles to load.
     # Otherwise, it will be filled in by maven when building the JAR file
@@ -190,8 +177,6 @@ spring:
       thread-name-prefix: paymentservice-scheduling-
       pool:
         size: 2
-  thymeleaf:
-    mode: HTML
   output:
     ansi:
       console-available: true
@@ -217,8 +202,6 @@ info:
 # ===================================================================
 
 jhipster:
-  mail:
-    from: paymentservice@localhost
   api-docs:
     default-include-pattern: /api/**
     management-include-pattern: /management/**

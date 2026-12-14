@@ -144,3 +144,22 @@ export interface UserAccountDTO {
   imageUrl?: string;
   authorities: string[];
 }
+
+/** Mirrors paymentservice CheckoutResponseDTO. */
+export interface CheckoutResponseDTO {
+  orderCode: string;
+  paymentUrl: string;
+  amount: number;
+  expiresAt: string;
+}
+
+export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+
+/** Mirrors paymentservice PaymentResultDTO; PENDING means VNPay's IPN has not been recorded yet. */
+export interface PaymentResultDTO {
+  orderCode: string;
+  status: PaymentStatus;
+  amount: number;
+  planId?: number | null;
+  paymentTime?: string | null;
+}

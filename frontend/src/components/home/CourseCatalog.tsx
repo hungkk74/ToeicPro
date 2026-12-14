@@ -2,8 +2,11 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ChevronRight, ClipboardList, PlayCircle, Search } from 'lucide-react';
-import { CourseItem } from '@/constants/mockCourses';
+import { ChevronRight, ClipboardList, Loader2, PlayCircle, Search } from 'lucide-react';
+import LoginModal from '@/components/account/LoginModal';
+import { getStoredToken } from '@/lib/api-client';
+import { paymentErrorMessage, startCheckout } from '@/services/paymentService';
+import { CourseItem } from '@/types/course';
 
 interface CourseCatalogProps {
   courses: CourseItem[];
@@ -23,6 +26,25 @@ const PREVIEW_COUNT = 3;
 export default function CourseCatalog({ courses, preview = false }: CourseCatalogProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+  const [buyingId, setBuyingId] = useState<number | null>(null);
+  const [loginForCourse, setLoginForCourse] = useState<number | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const buyCourse = async (courseId: number) => {
+    setCheckoutError(null);
+    if (!getStoredToken()) {
+      setLoginForCourse(courseId);
+      return;
+    }
+    setBuyingId(courseId);
+    try {
+      const { paymentUrl } = await startCheckout({ courseId });
+      window.location.assign(paymentUrl);
+    } catch (err) {
+      setCheckoutError(paymentErrorMessage(err));
+      setBuyingId(null);
+    }
+  };
 
   const filteredCourses = useMemo(() => {
     if (preview) return courses.slice(0, PREVIEW_COUNT);
@@ -93,6 +115,12 @@ export default function CourseCatalog({ courses, preview = false }: CourseCatalo
         </div>
       )}
 
+      {checkoutError && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {checkoutError}
+        </p>
+      )}
+
       {filteredCourses.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredCourses.map((course) => (
@@ -121,9 +149,12 @@ export default function CourseCatalog({ courses, preview = false }: CourseCatalo
                 </p>
                 <button
                   type="button"
-                  className="inline-flex h-10 shrink-0 items-center rounded-lg bg-blue-50 px-4 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 hover:text-blue-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  onClick={() => buyCourse(Number(course.id))}
+                  disabled={buyingId !== null}
+                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-blue-50 px-4 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 hover:text-blue-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  Đăng ký học
+                  {buyingId === Number(course.id) && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
+                  {buyingId === Number(course.id) ? 'Đang chuyển tới VNPay…' : 'Đăng ký học'}
                 </button>
               </div>
             </article>
@@ -135,6 +166,16 @@ export default function CourseCatalog({ courses, preview = false }: CourseCatalo
           <p className="mt-1 text-sm text-slate-600">Thử từ khóa khác hoặc chọn nhóm &ldquo;Tất cả&rdquo;.</p>
         </div>
       )}
+
+      <LoginModal
+        isOpen={loginForCourse !== null}
+        onClose={() => setLoginForCourse(null)}
+        onLoginSuccess={() => {
+          const courseId = loginForCourse;
+          setLoginForCourse(null);
+          if (courseId !== null) void buyCourse(courseId);
+        }}
+      />
     </section>
   );
 }

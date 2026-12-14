@@ -3,7 +3,7 @@ import Footer from '@/components/layout/Footer';
 import CourseCatalog from '@/components/home/CourseCatalog';
 import CourseCarousel from '@/components/course/CourseCarousel';
 import { fetchCoursesFromBackend } from '@/services/courseService';
-import { CourseItem } from '@/constants/mockCourses';
+import { CourseItem } from '@/types/course';
 import TargetScoreForm from '@/components/course/TargetScoreForm';
 import Link from 'next/link';
 import { COURSES_ENABLED } from '@/config/features';

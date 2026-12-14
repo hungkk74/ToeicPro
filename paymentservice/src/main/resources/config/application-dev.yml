@@ -35,9 +35,6 @@ spring:
       additional-exclude: static/**
     livereload:
       enabled: false # we use Webpack dev server + BrowserSync for livereload
-  docker:
-    compose:
-      enabled: false
   jackson:
     serialization:
       indent-output: true
@@ -75,8 +72,6 @@ spring:
     contexts: dev, faker
   messages:
     cache-duration: PT1S # 1 second, see the ISO 8601 standard
-  thymeleaf:
-    cache: false
   security:
     oauth2:
       client:

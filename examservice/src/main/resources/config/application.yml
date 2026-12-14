@@ -24,12 +24,6 @@ springdoc:
   api-docs:
     enabled: false
 ---
-feign:
-  client:
-    config:
-      default:
-        connectTimeout: 2000 # 2 giây kết nối
-        readTimeout: 3000    # 3 giây đọc dữ liệu
 management:
   endpoints:
     web:
@@ -66,9 +60,6 @@ management:
       mode: full
     env:
       enabled: true
-  health:
-    mail:
-      enabled: false # When using the MailService, configure an SMTP server and set this to true
   prometheus:
     metrics:
       export:
@@ -126,10 +117,6 @@ spring:
       config:
         watch:
           enabled: false
-  docker:
-    compose:
-      enabled: false
-      lifecycle-management: none
   profiles:
     default: dev
     active: dev
@@ -201,8 +188,6 @@ spring:
       thread-name-prefix: examservice-scheduling-
       pool:
         size: 2
-  thymeleaf:
-    mode: HTML
   output:
     ansi:
       console-available: true
@@ -228,8 +213,6 @@ info:
 # ===================================================================
 
 jhipster:
-  mail:
-    from: examservice@localhost
   api-docs:
     default-include-pattern: /api/**
     management-include-pattern: /management/**

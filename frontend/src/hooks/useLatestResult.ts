@@ -1,11 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getStoredToken } from '@/lib/api-client';
 import { requestMyExamHistory, type MyExamHistoryItem } from '@/services/examService';
 import { getMaxTotalScore } from '@/components/exam/score-report/scoreReportUtils';
 import type { ExamDTO } from '@/types/backend';
-import { useUserData } from './useUserData';
 
 export type ExamMetaMap = Record<number, Pick<ExamDTO, 'category' | 'totalQuestions'>>;
 
@@ -33,6 +32,11 @@ const EXAM_CATEGORY_LABELS: Record<string, string> = {
   READING: 'Reading',
   LISTENING: 'Listening',
 };
+
+type HistoryState = { status: 'loading' } | { status: 'ready'; data: MyExamHistoryItem[] } | { status: 'error' };
+
+// Reload on login/logout and right after a submit.
+const RELOAD_EVENTS = ['auth-state-changed', 'exam-history-updated'] as const;
 
 const VN_DATE = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh',
@@ -70,7 +74,26 @@ function toLatestResult(history: MyExamHistoryItem[], examMeta: ExamMetaMap): La
 }
 
 export function useLatestResult(examMeta: ExamMetaMap): LatestResultState {
-  const history = useUserData(loadMyHistory);
+  const [history, setHistory] = useState<HistoryState>({ status: 'loading' });
+
+  useEffect(() => {
+    let disposed = false;
+    let latestRun = 0;
+    const run = () => {
+      const runId = ++latestRun;
+      const settle = (next: HistoryState) => {
+        if (!disposed && runId === latestRun) setHistory(next);
+      };
+      loadMyHistory().then((data) => settle({ status: 'ready', data }), () => settle({ status: 'error' }));
+    };
+    run();
+    RELOAD_EVENTS.forEach((name) => window.addEventListener(name, run));
+    return () => {
+      disposed = true;
+      RELOAD_EVENTS.forEach((name) => window.removeEventListener(name, run));
+    };
+  }, []);
+
   return useMemo(
     (): LatestResultState =>
       history.status === 'ready' ? { status: 'ready', result: toLatestResult(history.data, examMeta) } : history,

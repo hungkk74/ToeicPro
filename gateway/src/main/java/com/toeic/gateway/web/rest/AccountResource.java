@@ -1,18 +1,17 @@
 package com.toeic.gateway.web.rest;
 
-import com.toeic.gateway.service.UserService;
-import com.toeic.gateway.service.dto.AdminUserDTO;
+import com.toeic.gateway.web.rest.vm.AccountVM;
 import java.io.Serial;
 import java.security.Principal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Mono;
 
 /**
  * REST controller for managing the current user's account.
@@ -33,12 +32,6 @@ public class AccountResource {
 
     private static final Logger LOG = LoggerFactory.getLogger(AccountResource.class);
 
-    private final UserService userService;
-
-    public AccountResource(UserService userService) {
-        this.userService = userService;
-    }
-
     /**
      * {@code GET  /account} : get the current user.
      *
@@ -47,12 +40,14 @@ public class AccountResource {
      * @throws AccountResourceException {@code 500 (Internal Server Error)} if the user couldn't be returned.
      */
     @GetMapping("/account")
-    public Mono<AdminUserDTO> getAccount(Principal principal) {
-        if (principal instanceof AbstractAuthenticationToken authToken) {
-            return userService.getUserFromAuthentication(authToken);
-        } else {
-            throw new AccountResourceException("User could not be found");
+    public AccountVM getAccount(Principal principal) {
+        if (principal instanceof JwtAuthenticationToken jwt) {
+            return AccountVM.from(jwt.getTokenAttributes(), jwt.getAuthorities());
         }
+        if (principal instanceof OAuth2AuthenticationToken oauth2) {
+            return AccountVM.from(oauth2.getPrincipal().getAttributes(), oauth2.getAuthorities());
+        }
+        throw new AccountResourceException("User could not be found");
     }
 
     /**
