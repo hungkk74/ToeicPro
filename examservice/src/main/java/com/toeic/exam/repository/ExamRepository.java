@@ -13,6 +13,9 @@ import org.springframework.stereotype.Repository;
 public interface ExamRepository extends JpaRepository<Exam, Long> {
     boolean existsByIdAndIsPublishedTrue(Long id);
 
+    @org.springframework.data.jpa.repository.Query("select e.isVipOnly from Exam e where e.id = :id")
+    Boolean findIsVipOnlyById(@org.springframework.data.repository.query.Param("id") Long id);
+
     Page<Exam> findByIsPublishedTrue(Pageable pageable);
 
     // LIKE, not MATCH ... AGAINST: TiDB does not run MySQL full-text queries. Spring escapes % and _ in the keyword.

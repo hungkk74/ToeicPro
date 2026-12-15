@@ -6,6 +6,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -17,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 public interface PaymentTransactionRepository extends JpaRepository<PaymentTransaction, Long> {
     Optional<PaymentTransaction> findByOrderCode(String orderCode);
+
+    Page<PaymentTransaction> findByUserIdAndPlanIdIsNotNullOrderByCreatedAtDesc(String userId, Pageable pageable);
 
     // Serializes concurrent gateway callbacks for the same order so it is confirmed (and published) once.
     // Native "FOR UPDATE": @Lock(PESSIMISTIC_WRITE) emits "FOR UPDATE OF <alias>", which TiDB rejects.

@@ -1,4 +1,4 @@
-import { fetchApi, PUBLIC_LIST_CACHE } from '@/lib/api-client';
+import { ApiError, fetchApi, getStoredToken, PUBLIC_LIST_CACHE } from '@/lib/api-client';
 import {
   ExamDTO,
   ExamTakeDTO,
@@ -25,13 +25,23 @@ export async function fetchExamsFromBackend(): Promise<ExamDTO[]> {
 /**
  * Tải đề thi đầy đủ câu hỏi để làm bài (/api/exams/:id/take)
  */
-export async function fetchExamForTakingFromBackend(id: string | number): Promise<ExamTakeDTO | null> {
+export async function fetchExamForTakingFromBackend(id: string | number): Promise<ExamTakeDTO | 'vip-required' | null> {
+  const url = `/api/exams/${id}/take`;
   try {
-    const data = await fetchApi<ExamTakeDTO>(`/api/exams/${id}/take`, { skipAuth: true });
+    let data: ExamTakeDTO;
+    try {
+      // Anonymous first: free exams stay playable by guests and never depend on a possibly stale token.
+      data = await fetchApi<ExamTakeDTO>(url, { skipAuth: true });
+    } catch (err) {
+      if (!(err instanceof ApiError) || (err.status !== 401 && err.status !== 403)) throw err;
+      if (!getStoredToken()) return 'vip-required';
+      data = await fetchApi<ExamTakeDTO>(url);
+    }
     if (data && data.parts && data.parts.length > 0) {
       return data;
     }
   } catch (err) {
+    if (err instanceof ApiError && (err.status === 401 || err.status === 403)) return 'vip-required';
     console.warn(`Backend /api/exams/${id}/take error:`, err);
   }
   return null;
@@ -153,4 +163,13 @@ export async function cancelExamAttemptInBackend(attemptId: number, token?: stri
  */
 export async function deleteExamInBackend(id: number, token?: string): Promise<void> {
   await fetchApi(`/api/exams/${id}`, { method: 'DELETE' }, token);
+}
+
+/** Admin: marks an exam as VIP-only (or open to everyone). */
+export async function setExamVipOnlyInBackend(id: number, isVipOnly: boolean): Promise<void> {
+  await fetchApi(`/api/exams/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/merge-patch+json' },
+    body: JSON.stringify({ id, isVipOnly }),
+  });
 }

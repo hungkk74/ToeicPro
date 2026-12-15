@@ -168,6 +168,7 @@ services:
       /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic payment-completed-topic --partitions 3 --replication-factor 1
       /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic payment-completed-topic.DLT --partitions 3 --replication-factor 1
       /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic exam-finished-topic --partitions 3 --replication-factor 1
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic subscription-expiring-topic --partitions 3 --replication-factor 1
 
       echo 'Kafka topics provisioned successfully.'
       "
@@ -408,6 +409,7 @@ services:
       SPRING_LIQUIBASE_URL: jdbc:mysql://mysql:3306/notificationservice?useUnicode=true&characterEncoding=utf8&useSSL=false&useLegacyDatetimeCode=false&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
       JHIPSTER_CACHE_REDIS_SERVER: redis://redis:6379
       JHIPSTER_CACHE_REDIS_CLUSTER: "false"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     healthcheck:
       test:
         - CMD-SHELL

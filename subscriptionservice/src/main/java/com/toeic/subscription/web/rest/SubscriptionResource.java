@@ -2,6 +2,7 @@ package com.toeic.subscription.web.rest;
 
 import com.toeic.subscription.repository.SubscriptionRepository;
 import com.toeic.subscription.service.SubscriptionService;
+import com.toeic.subscription.service.dto.GrantRequestDTO;
 import com.toeic.subscription.service.dto.MySubscriptionDTO;
 import com.toeic.subscription.service.dto.SubscriptionDTO;
 import com.toeic.subscription.security.AuthoritiesConstants;
@@ -212,5 +213,22 @@ public class SubscriptionResource {
         return ResponseEntity.ok(subscriptionService.getMySubscription(currentUser));
     }
 
+    /**
+     * {@code POST  /subscriptions/me/trial} : one free trial per user.
+     */
+    @PostMapping("/me/trial")
+    public ResponseEntity<MySubscriptionDTO> startTrial() {
+        String currentUser = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new AccessDeniedException("Yêu cầu đăng nhập"));
+        String email = SecurityUtils.getCurrentUserEmail().filter(e -> e.length() <= 254).orElse(null);
+        return ResponseEntity.ok(subscriptionService.startTrial(currentUser, email));
+    }
 
+    /**
+     * {@code POST  /subscriptions/grant} : admin gives a user a plan's duration for free.
+     */
+    @PostMapping("/grant")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
+    public ResponseEntity<SubscriptionDTO> grant(@Valid @RequestBody GrantRequestDTO request) {
+        return ResponseEntity.ok(subscriptionService.grant(request.userId().trim(), request.planId()));
+    }
 }

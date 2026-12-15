@@ -53,6 +53,7 @@ export default async function HomePage() {
           source: examSource,
           targetScore: examTargetScore,
           status: 'untaken' as const,
+            vipOnly: e.isVipOnly === true,
           audioAccents: isReading ? 'Bài thi Đọc' : 'Audio: 4 Giọng đọc',
           listeningQuestions: isReading ? 0 : 100,
           readingQuestions: isListening ? 0 : (e.totalQuestions || 100),

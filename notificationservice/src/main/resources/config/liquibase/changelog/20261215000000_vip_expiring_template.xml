@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261215000000-1" author="toeicpro">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM notification_template WHERE code = 'VIP_EXPIRING_EMAIL'</sqlCheck>
+        </preConditions>
+        <insert tableName="notification_template">
+            <column name="code" value="VIP_EXPIRING_EMAIL"/>
+            <column name="channel" value="EMAIL"/>
+            <column name="subject" value="[TOEIC Pro] Gói VIP sắp hết hạn"/>
+            <column name="body_template"><![CDATA[<p>Xin chào,</p>
+<p>Gói <strong>{{planName}}</strong> của bạn sẽ hết hạn lúc <strong>{{expiresAt}}</strong>.</p>
+<p>Gia hạn ngay để tiếp tục xem lời giải chi tiết (thời hạn mới được cộng dồn vào thời gian còn lại): <a href="{{renewUrl}}">{{renewUrl}}</a></p>]]></column>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="${now}"/>
+            <column name="updated_at" valueComputed="${now}"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

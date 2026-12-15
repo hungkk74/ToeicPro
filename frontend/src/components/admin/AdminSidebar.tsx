@@ -1,8 +1,8 @@
 'use client';
 
-import { LayoutDashboard, FileText, Users, Server, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, FileText, Users, Server, ExternalLink, Crown } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'exams' | 'users' | 'services';
+export type AdminTab = 'overview' | 'exams' | 'users' | 'vip' | 'services';
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
@@ -13,6 +13,7 @@ export const NAV_ITEMS: { id: AdminTab; label: string; icon: React.ElementType }
   { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
   { id: 'exams', label: 'Đề thi', icon: FileText },
   { id: 'users', label: 'Tài khoản', icon: Users },
+  { id: 'vip', label: 'Gói VIP', icon: Crown },
   { id: 'services', label: 'Hạ tầng dịch vụ', icon: Server },
 ];
 

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import Link from 'next/link';
-import { Clock, FileText } from 'lucide-react';
+import { Clock, FileText, Lock } from 'lucide-react';
 import { ExamItem } from '@/types/examList';
 
 interface ExamCardProps {
@@ -27,6 +27,12 @@ function ExamCard({ card }: ExamCardProps) {
         <span className="flex min-w-0 items-center gap-2">
           <span className="shrink-0 rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-700">{card.tag1}</span>
           <span className="truncate">{card.tag2}</span>
+          {card.vipOnly && (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
+              <Lock aria-hidden="true" className="h-3 w-3" />
+              VIP
+            </span>
+          )}
         </span>
         {card.status === 'completed' && <span className="shrink-0 font-semibold text-emerald-700">Đã làm</span>}
         {card.status === 'in_progress' && <span className="shrink-0 font-semibold text-amber-700">Đang làm</span>}

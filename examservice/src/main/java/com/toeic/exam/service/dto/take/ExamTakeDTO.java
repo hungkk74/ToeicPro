@@ -12,5 +12,6 @@ public record ExamTakeDTO(
     Integer durationMinutes,
     Integer totalQuestions,
     String audioFullUrl,
+    Boolean isVipOnly,
     List<PartTakeDTO> parts
 ) implements Serializable {}

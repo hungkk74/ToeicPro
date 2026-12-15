@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, Plus } from 'lucide-react';
-import { deleteExamInBackend, fetchExamsFromBackend } from '@/services/examService';
+import { deleteExamInBackend, fetchExamsFromBackend, setExamVipOnlyInBackend } from '@/services/examService';
 import { ExamDTO } from '@/types/backend';
 import { AdminExamDetailModal } from './AdminExamDetailModal';
 import AdminExamStatus from './AdminExamStatus';
@@ -33,6 +33,17 @@ export default function AdminExamsTab() {
         type: 'error',
         text: `Không xoá được đề thi: ${error instanceof Error ? error.message : 'lỗi không xác định'}. Kiểm tra lại quyền Admin và kết nối tới ExamService.`,
       });
+    }
+  };
+
+  const handleToggleVip = async (exam: ExamDTO) => {
+    const next = !exam.isVipOnly;
+    try {
+      await setExamVipOnlyInBackend(exam.id, next);
+      setExams((prev) => prev.map((e) => (e.id === exam.id ? { ...e, isVipOnly: next } : e)));
+      setNotice({ type: 'success', text: next ? `Đề "${exam.title}" chỉ còn dành cho VIP.` : `Đề "${exam.title}" đã mở cho mọi học viên.` });
+    } catch (error) {
+      setNotice({ type: 'error', text: `Không đổi được chế độ VIP: ${error instanceof Error ? error.message : 'lỗi không xác định'}.` });
     }
   };
 
@@ -92,11 +103,11 @@ export default function AdminExamsTab() {
           <p className="adm-empty">Không có đề nào khớp “{searchQuery}”. Thử từ khoá khác.</p>
         ) : (
           filteredExams.map((exam) => (
-            <div key={exam.id} className="adm-row" style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 1.4fr) 110px 200px' }}>
+            <div key={exam.id} className="adm-row" style={{ gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 1.4fr) 110px 270px' }}>
               <div className="min-w-0">
                 <div className="adm-name truncate">{exam.title}</div>
                 <div className="adm-desc">
-                  {[exam.code, exam.category, exam.createdAt && new Date(exam.createdAt).getFullYear()].filter(Boolean).join(' · ')}
+                  {[exam.code, exam.category, exam.createdAt && new Date(exam.createdAt).getFullYear(), exam.isVipOnly && 'VIP'].filter(Boolean).join(' · ')}
                 </div>
               </div>
               <div className="adm-meta">
@@ -106,6 +117,9 @@ export default function AdminExamsTab() {
               <div className="flex items-center justify-end gap-4">
                 <button type="button" onClick={() => setSelectedExam(exam)} className="adm-lnk">
                   Cấu trúc
+                </button>
+                <button type="button" onClick={() => handleToggleVip(exam)} className="adm-lnk">
+                  {exam.isVipOnly ? 'Bỏ VIP' : 'Đặt VIP'}
                 </button>
                 <Link href={`/exam/${exam.id}`} target="_blank" className="adm-lnk">
                   Thi thử

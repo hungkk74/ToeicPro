@@ -265,6 +265,7 @@ export default function ScoreReportModal({
           {activeTab === 'questions' && (
             <ScoreQuestionsTab
               canViewAnswers={canViewAnswers}
+              review={reviewData}
               completionPercentage={completionPercentage}
               requiredQuestionsToUnlock={requiredQuestionsToUnlock}
               actualAnswered={actualAnswered}

@@ -6,6 +6,7 @@ import java.time.Instant;
 
 /**
  * {@code planId} is set for self-service VIP purchases; {@code subscriptionId} is the legacy target of admin-created orders.
+ * {@code email} may be null.
  */
 public record PaymentCompletedEvent(
     String orderCode,
@@ -14,5 +15,6 @@ public record PaymentCompletedEvent(
     Long planId,
     BigDecimal amount,
     String gateway,
-    Instant paidAt
+    Instant paidAt,
+    String email
 ) implements Serializable {}

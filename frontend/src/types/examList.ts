@@ -17,6 +17,7 @@ export interface ExamItem {
   source: string;
   targetScore: string;
   status: ExamStatus;
+  vipOnly?: boolean;
   userScore?: number;
   userProgress?: string;
   audioAccents?: string;

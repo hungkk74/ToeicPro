@@ -31,6 +31,7 @@ export function useExamRunner(examId: string, reviewAttemptIdParam: string | nul
 
   const [examData, setExamData] = useState<ExamTakeDTO | null>(null);
   const [loading, setLoading] = useState(true);
+  const [vipRequired, setVipRequired] = useState(false);
   const [backendAttemptId, setBackendAttemptId] = useState<number | null>(null);
   const pendingAttemptPromiseRef = useRef<Promise<{ id: number } | null> | null>(null);
   const autoSubmitTriggeredRef = useRef(false);
@@ -102,7 +103,9 @@ export function useExamRunner(examId: string, reviewAttemptIdParam: string | nul
         const data = await fetchExamForTakingFromBackend(examId);
         if (!isMounted) return;
 
-        if (data) {
+        if (data === 'vip-required') {
+          setVipRequired(true);
+        } else if (data) {
           setExamData(data);
 
           // Review mode
@@ -595,6 +598,7 @@ export function useExamRunner(examId: string, reviewAttemptIdParam: string | nul
     progressKey,
     examData,
     loading,
+    vipRequired,
     currentQuestion,
     setCurrentQuestion,
     selectedAnswers,

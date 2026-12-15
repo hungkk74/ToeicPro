@@ -31,5 +31,6 @@
     <include file="config/liquibase/changelog/20260928160000_add_performance_indexes.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261006120000_add_performance_indexes_v2.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261212000000_drop_unused_indexes.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261215000000_add_exam_vip_only.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

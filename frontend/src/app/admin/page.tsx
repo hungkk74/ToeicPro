@@ -11,6 +11,7 @@ import AdminOverviewTab from '@/components/admin/AdminOverviewTab';
 import AdminExamsTab from '@/components/admin/AdminExamsTab';
 import AdminUsersTab from '@/components/admin/AdminUsersTab';
 import AdminServicesTab from '@/components/admin/AdminServicesTab';
+import AdminVipTab from '@/components/admin/AdminVipTab';
 import LoginModal from '@/components/account/LoginModal';
 
 export default function AdminPage() {
@@ -106,6 +107,7 @@ export default function AdminPage() {
           )}
           {activeTab === 'exams' && <AdminExamsTab />}
           {activeTab === 'users' && <AdminUsersTab />}
+          {activeTab === 'vip' && <AdminVipTab />}
           {activeTab === 'services' && <AdminServicesTab />}
         </main>
       </div>

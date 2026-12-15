@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="20261215000000-1" author="toeicpro">
+        <addColumn tableName="subscription">
+            <column name="email" type="varchar(254)" remarks="Địa chỉ nhận thông báo hết hạn, lấy từ lần thanh toán gần nhất"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="20261215000000-2" author="toeicpro">
+        <createIndex indexName="idx_subscription_status_expires" tableName="subscription">
+            <column name="status"/>
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

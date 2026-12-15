@@ -12,7 +12,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 import com.toeic.subscription.domain.PaymentTransaction;
 import com.toeic.subscription.domain.enumeration.PaymentGateway;
@@ -32,6 +34,7 @@ import java.time.temporal.ChronoUnit;
 public class SubscriptionService {
 
     private static final Logger LOG = LoggerFactory.getLogger(SubscriptionService.class);
+    private static final int TRIAL_DAYS = 7;
 
     private final SubscriptionRepository subscriptionRepository;
 
@@ -161,9 +164,47 @@ public class SubscriptionService {
             .findById(event.planId())
             .orElseThrow(() -> new IllegalStateException("Plan " + event.planId() + " not found for paid order " + event.orderCode()));
         Instant now = Instant.now();
+        Subscription subscription = extend(event.userId(), plan, event.email(), now);
+        paymentTransactionRepository.saveAndFlush(toLedgerEntry(event, subscription, now));
+
+        LOG.info("Subscription {} of user {} active until {} (orderCode {})", subscription.getId(), event.userId(), subscription.getExpiresAt(), event.orderCode());
+    }
+
+    /**
+     * Admin gift: same stacking rule as a purchase, without a ledger entry because no money moved.
+     */
+    public SubscriptionDTO grant(String userId, Long planId) {
+        Plan plan = planRepository.findById(planId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy gói: " + planId));
+        Subscription subscription = extend(userId, plan, null, Instant.now());
+        LOG.info("Admin granted plan {} to user {}, active until {}", plan.getCode(), userId, subscription.getExpiresAt());
+        return subscriptionMapper.toDto(subscription);
+    }
+
+    /**
+     * One free trial per user: refused as soon as the user has any subscription row, paid or not.
+     * shortcut: check-then-insert, two simultaneous requests could both pass; add a unique index on user_id if that matters.
+     */
+    public MySubscriptionDTO startTrial(String userId, String email) {
+        if (subscriptionRepository.existsByUserId(userId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Bạn đã dùng thử hoặc đã từng đăng ký VIP");
+        }
+        Instant now = Instant.now();
+        subscriptionRepository.save(
+            new Subscription()
+                .userId(userId)
+                .status(SubscriptionStatus.ACTIVE)
+                .startsAt(now)
+                .expiresAt(now.plus(TRIAL_DAYS, ChronoUnit.DAYS))
+                .createdAt(now)
+                .email(email)
+        );
+        return getMySubscription(userId);
+    }
+
+    private Subscription extend(String userId, Plan plan, String email, Instant now) {
         Subscription subscription = subscriptionRepository
-            .findFirstByUserIdOrderByExpiresAtDesc(event.userId())
-            .orElseGet(() -> new Subscription().userId(event.userId()).createdAt(now));
+            .findFirstByUserIdOrderByExpiresAtDesc(userId)
+            .orElseGet(() -> new Subscription().userId(userId).createdAt(now));
 
         boolean stillActive =
             subscription.getStatus() == SubscriptionStatus.ACTIVE &&
@@ -174,11 +215,11 @@ public class SubscriptionService {
         }
         subscription.setStatus(SubscriptionStatus.ACTIVE);
         subscription.setPlan(plan);
+        if (email != null && !email.isBlank()) {
+            subscription.setEmail(email);
+        }
         subscription.setExpiresAt((stillActive ? subscription.getExpiresAt() : now).plus(plan.getDurationDays(), ChronoUnit.DAYS));
-        subscription = subscriptionRepository.save(subscription);
-        paymentTransactionRepository.saveAndFlush(toLedgerEntry(event, subscription, now));
-
-        LOG.info("Subscription {} of user {} active until {} (orderCode {})", subscription.getId(), event.userId(), subscription.getExpiresAt(), event.orderCode());
+        return subscriptionRepository.save(subscription);
     }
 
     private PaymentTransaction toLedgerEntry(PaymentCompletedEvent event, Subscription subscription, Instant now) {

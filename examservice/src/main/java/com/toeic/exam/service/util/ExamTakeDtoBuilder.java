@@ -84,6 +84,7 @@ public class ExamTakeDtoBuilder {
             exam.getDurationMinutes(),
             exam.getTotalQuestions(),
             exam.getAudioFullUrl(),
+            exam.getIsVipOnly(),
             partDTOs
         );
     }

@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { getCurrentUser, updateUserAccount, UpdateAccountPayload } from '@/services/authService';
-import { UserAccountDTO } from '@/types/backend';
+import { MySubscriptionDTO, UserAccountDTO } from '@/types/backend';
+import { fetchMySubscription } from '@/services/paymentService';
+import Link from 'next/link';
+import OrderHistory from '@/components/vip/OrderHistory';
 import { Loader2 } from 'lucide-react';
 
 export default function AccountProfilePage() {
@@ -17,6 +20,7 @@ export default function AccountProfilePage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [subscription, setSubscription] = useState<MySubscriptionDTO | null>(null);
 
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -29,6 +33,8 @@ export default function AccountProfilePage() {
           setFirstName(currentUser.firstName || '');
           setLastName(currentUser.lastName || '');
           setEmail(currentUser.email || '');
+          // Not awaited: the profile must still load when subscriptionservice is down.
+          fetchMySubscription().then(setSubscription).catch(() => setSubscription(null));
         } else {
           router.push('/dang-nhap');
         }
@@ -128,6 +134,17 @@ export default function AccountProfilePage() {
                 <div className="text-sm text-text-secondary mt-1">
                   Vai trò: {user.authorities.includes('ROLE_ADMIN') ? 'Quản trị viên' : 'Học viên'}
                 </div>
+                {subscription && (
+                  <div className="text-sm text-text-secondary mt-1">
+                    {subscription.active && subscription.expiresAt
+                      ? `VIP đến hết ngày ${new Date(subscription.expiresAt).toLocaleDateString('vi-VN')}`
+                      : 'Chưa có gói VIP'}
+                    {' · '}
+                    <Link href="/goi-vip" className="font-semibold text-blue-700 hover:text-blue-800">
+                      {subscription.active ? 'Gia hạn' : 'Xem gói VIP'}
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -223,6 +240,7 @@ export default function AccountProfilePage() {
               </div>
             </form>
           </div>
+          <OrderHistory />
         </div>
       </main>
 

@@ -73,6 +73,7 @@ flowchart TB
 ```mermaid
 flowchart LR
     PS["paymentservice"] -->|"giá gói VIP"| SS["subscriptionservice"]
+    ES["examservice"] -->|"user còn VIP không?"| SS
 ```
 
 ### Bất đồng bộ (Kafka)
@@ -129,7 +130,7 @@ flowchart TB
 | :--- | :--- |
 | Luyện đề, từ vựng, tài khoản | Đang dùng được |
 | Thông báo | Có backend, frontend chưa có màn hình xem thông báo |
-| Gói VIP | Có API mua và kích hoạt; chưa có màn hình mua và chưa mở khóa quyền lợi nào |
+| Gói VIP | Trang `/goi-vip`, mở khóa lời giải và lời thoại khi xem lại bài. Gói và giá do admin tạo qua `POST /api/plans` |
 
 ### 3.2. Đăng nhập
 
@@ -165,7 +166,9 @@ flowchart TD
     G -->|"sau commit"| H[["exam-finished-topic"]]
     H --> I["Thông báo + email điểm"]
     G --> J{"Đã trả lời từ 80% số câu?"}
-    J -->|"có"| K["Xem đáp án và lời giải"]
+    J -->|"có"| K["Xem đáp án"]
+    K --> N{"Có VIP?"}
+    N -->|"có"| O["Xem lời giải, lời thoại"]
     J -->|"không"| L["Chỉ xem điểm"]
     D -.->|"bỏ dở quá 24 giờ"| M["Job dọn mỗi giờ xóa"]
 ```
@@ -192,7 +195,7 @@ flowchart TD
 
 XP từ học, ôn và luyện tập có trần mỗi ngày; thử thách không tính trần.
 
-### 3.5. Mua gói VIP (mới có API)
+### 3.5. Mua gói VIP
 
 ```mermaid
 sequenceDiagram

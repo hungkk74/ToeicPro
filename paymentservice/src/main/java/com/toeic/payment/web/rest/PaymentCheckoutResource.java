@@ -3,11 +3,15 @@ package com.toeic.payment.web.rest;
 import com.toeic.payment.service.PaymentCheckoutService;
 import com.toeic.payment.service.dto.CheckoutRequestDTO;
 import com.toeic.payment.service.dto.CheckoutResponseDTO;
+import com.toeic.payment.service.dto.OrderHistoryDTO;
 import com.toeic.payment.service.dto.PaymentResultDTO;
 import com.toeic.payment.service.dto.VnpayIpnResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +38,7 @@ public class PaymentCheckoutResource {
     @PostMapping("/checkout")
     public ResponseEntity<CheckoutResponseDTO> checkout(@Valid @RequestBody CheckoutRequestDTO request, HttpServletRequest httpRequest) {
         LOG.debug("REST request to checkout plan {}", request.planId());
-        return ResponseEntity.ok(paymentCheckoutService.checkout(request.planId(), clientIp(httpRequest)));
+        return ResponseEntity.ok(paymentCheckoutService.checkout(request.planId(), request.couponCode(), clientIp(httpRequest)));
     }
 
     /**
@@ -65,6 +69,15 @@ public class PaymentCheckoutResource {
     @GetMapping("/order/{orderCode}")
     public ResponseEntity<PaymentResultDTO> getOrder(@PathVariable("orderCode") String orderCode) {
         return ResponseEntity.ok(paymentCheckoutService.getMyOrder(orderCode));
+    }
+
+    /**
+     * {@code GET  /payment-transactions/my-orders} : the current user's VIP orders, newest first.
+     */
+    @GetMapping("/my-orders")
+    public ResponseEntity<List<OrderHistoryDTO>> getMyOrders(Pageable pageable) {
+        Page<OrderHistoryDTO> page = paymentCheckoutService.getMyOrders(pageable);
+        return ResponseEntity.ok().header("X-Total-Count", String.valueOf(page.getTotalElements())).body(page.getContent());
     }
 
     // VNPay accepts 7-45 characters; behind the gateway the client address is the first X-Forwarded-For entry.

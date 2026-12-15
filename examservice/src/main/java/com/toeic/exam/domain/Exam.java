@@ -57,6 +57,9 @@ public class Exam implements Serializable {
     @Column(name = "is_published", nullable = false)
     private Boolean isPublished;
 
+    @Column(name = "is_vip_only", nullable = false)
+    private Boolean isVipOnly = Boolean.FALSE;
+
     @NotNull
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -152,6 +155,15 @@ public class Exam implements Serializable {
 
     public void setAudioFullUrl(String audioFullUrl) {
         this.audioFullUrl = audioFullUrl;
+    }
+
+    public Boolean getIsVipOnly() {
+        return this.isVipOnly;
+    }
+
+    // Null (DTO without the field) must not violate the NOT NULL column.
+    public void setIsVipOnly(Boolean isVipOnly) {
+        this.isVipOnly = isVipOnly != null ? isVipOnly : Boolean.FALSE;
     }
 
     public Boolean getIsPublished() {

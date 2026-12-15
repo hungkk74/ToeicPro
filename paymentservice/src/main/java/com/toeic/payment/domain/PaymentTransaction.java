@@ -51,6 +51,10 @@ public class PaymentTransaction implements Serializable {
     @Column(name = "customer_email", length = 254)
     private String customerEmail;
 
+    @Size(max = 50)
+    @Column(name = "coupon_code", length = 50)
+    private String couponCode;
+
     @NotNull
     @Column(name = "amount", precision = 21, scale = 2, nullable = false)
     private BigDecimal amount;
@@ -288,6 +292,15 @@ public class PaymentTransaction implements Serializable {
 
     public void setPlanId(Long planId) {
         this.planId = planId;
+    }
+
+    public String getCouponCode() {
+        return this.couponCode;
+    }
+
+    public PaymentTransaction couponCode(String couponCode) {
+        this.couponCode = couponCode;
+        return this;
     }
 
     public String getCustomerEmail() {

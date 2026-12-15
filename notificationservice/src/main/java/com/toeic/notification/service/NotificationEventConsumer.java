@@ -3,6 +3,7 @@ package com.toeic.notification.service;
 import com.toeic.notification.domain.enumeration.NotificationType;
 import com.toeic.notification.service.dto.ExamFinishedEvent;
 import com.toeic.notification.service.dto.PaymentCompletedEvent;
+import com.toeic.notification.service.dto.SubscriptionExpiringEvent;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.Instant;
@@ -112,6 +113,28 @@ public class NotificationEventConsumer {
                 "reviewUrl",
                 frontendUrl + targetUrl
             )
+        );
+    }
+
+    @KafkaListener(topics = "subscription-expiring-topic", groupId = GROUP_ID, properties = "spring.json.value.default.type=com.toeic.notification.service.dto.SubscriptionExpiringEvent")
+    public void onSubscriptionExpiring(SubscriptionExpiringEvent event) {
+        if (event == null || event.subscriptionId() == null || event.expiresAt() == null || !StringUtils.hasText(event.userId())) {
+            LOG.warn("Skipping malformed SubscriptionExpiringEvent");
+            return;
+        }
+        String expiresAt = VN_TIME.format(event.expiresAt());
+        String targetUrl = "/goi-vip";
+        // Keyed by expiry instant: renewing moves expiresAt, so the next period gets its own reminder.
+        deliver(
+            event.userId(),
+            event.email(),
+            "VIP_EXPIRING:" + event.subscriptionId() + ":" + event.expiresAt().getEpochSecond(),
+            NotificationType.SYSTEM_ANNOUNCEMENT,
+            "Gói VIP sắp hết hạn",
+            "Gói VIP của bạn hết hạn lúc " + expiresAt + ". Gia hạn để không bị gián đoạn.",
+            targetUrl,
+            "VIP_EXPIRING_EMAIL",
+            Map.of("expiresAt", expiresAt, "planName", event.planName() == null ? "VIP" : event.planName(), "renewUrl", frontendUrl + targetUrl)
         );
     }
 

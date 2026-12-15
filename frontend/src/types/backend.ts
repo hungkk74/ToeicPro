@@ -7,6 +7,7 @@ export interface ExamDTO {
   totalQuestions: number;
   audioFullUrl?: string;
   isPublished?: boolean;
+  isVipOnly?: boolean;
   createdAt?: string;
   parts?: PartTakeDTO[];
 }
@@ -48,6 +49,7 @@ export interface ExamTakeDTO {
   durationMinutes: number;
   totalQuestions: number;
   audioFullUrl?: string;
+  isVipOnly?: boolean;
   parts: PartTakeDTO[];
 }
 
@@ -125,6 +127,50 @@ export interface ExamReviewDTO {
   partSummaries?: PartScoreSummaryDTO[];
   questions?: QuestionReviewDTO[];
   canViewAnswers?: boolean;
+  /** Missing when the VIP status could not be checked. */
+  vip?: boolean;
+}
+
+export interface PlanDTO {
+  id: number;
+  code?: string;
+  name: string;
+  price: number;
+  durationDays: number;
+  features?: string;
+  isActive: boolean;
+}
+
+export interface MySubscriptionDTO {
+  active: boolean;
+  /** Null when the user has never had a subscription, which is also when a free trial is still available. */
+  status?: 'TRIAL' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | null;
+  planName?: string | null;
+  expiresAt?: string | null;
+}
+
+export interface OrderHistoryDTO {
+  orderCode: string;
+  status: PaymentStatus;
+  amount: number;
+  planId?: number | null;
+  couponCode?: string | null;
+  createdAt?: string | null;
+  paymentTime?: string | null;
+}
+
+export interface CouponDTO {
+  id?: number;
+  code: string;
+  percentOff: number;
+  maxUses?: number | null;
+  usedCount?: number;
+  expiresAt?: string | null;
+  active: boolean;
+}
+
+export interface CheckoutResponseDTO {
+  paymentUrl: string;
 }
 
 export interface UserAccountDTO {
