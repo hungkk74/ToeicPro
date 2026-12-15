@@ -109,6 +109,8 @@ public class SecurityConfiguration {
                     .pathMatchers(org.springframework.http.HttpMethod.GET, "/api/plans", "/api/plans/**").permitAll()
                     // VNPay IPN and the payment return page carry no JWT; paymentservice verifies the VNPay checksum.
                     .pathMatchers(org.springframework.http.HttpMethod.GET, "/api/payment-transactions/vnpay-ipn", "/api/payment-transactions/vnpay-return").permitAll()
+                    // MoMo posts its callback without a JWT; paymentservice verifies the signature.
+                    .pathMatchers(org.springframework.http.HttpMethod.POST, "/api/payment-transactions/momo-ipn").permitAll()
                     .pathMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .pathMatchers("/api/**").authenticated()
                     .pathMatchers("/services/*/management/health/readiness").permitAll()

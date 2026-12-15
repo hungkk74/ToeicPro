@@ -129,3 +129,11 @@ jhipster:
 # ===================================================================
 
 # application:
+
+# MoMo's public sandbox test merchant (published in MoMo's own sample code). Test money only; production keys
+# come from MOMO_* environment variables. MoMo calls ipn-url from the internet, so set MOMO_IPN_URL to a tunnel URL.
+application:
+  momo:
+    partner-code: ${MOMO_PARTNER_CODE:MOMO}
+    access-key: ${MOMO_ACCESS_KEY:F8BBA842ECF85}
+    secret-key: ${MOMO_SECRET_KEY:K951B6PE1waDMi640xX08PD3vg6EkVlz}

@@ -1,6 +1,6 @@
 # TOEIC Pro — Nền tảng Luyện thi & Học TOEIC Trực tuyến
 
-Hệ thống luyện thi TOEIC theo kiến trúc microservices: thi thử và chấm điểm, từ vựng, gói VIP và thanh toán VNPay.
+Hệ thống luyện thi TOEIC theo kiến trúc microservices: thi thử và chấm điểm, từ vựng, gói VIP và thanh toán VNPay, MoMo.
 
 ---
 
@@ -21,7 +21,7 @@ flowchart TB
         direction LR
         ES["examservice :8084<br/>đề thi, chấm điểm"]
         VS["vocabservice :8087<br/>từ vựng, XP"]
-        PS["paymentservice :8083<br/>đơn hàng, VNPay"]
+        PS["paymentservice :8083<br/>đơn hàng, VNPay, MoMo"]
         SS["subscriptionservice :8082<br/>gói VIP"]
         US["userservice :8081<br/>hồ sơ"]
         NS["notificationservice :8086<br/>thông báo, email"]
@@ -39,6 +39,7 @@ flowchart TB
     subgraph External["Dịch vụ ngoài"]
         direction LR
         VNPay["VNPay"]
+        MoMo["MoMo"]
         R2["Cloudflare R2"]
         SMTP["SMTP"]
     end
@@ -57,6 +58,7 @@ flowchart TB
     Services --> Data
 
     PS <--> VNPay
+    PS <--> MoMo
     ES -->|"upload"| R2
     NS --> SMTP
     Browser -.->|"tải audio, ảnh"| R2
@@ -94,6 +96,7 @@ Consumer lỗi được retry rồi chuyển sang `<topic>.DLT`.
 | Dịch vụ | Dùng ở | Mục đích |
 | :--- | :--- | :--- |
 | VNPay | paymentservice | Thanh toán, IPN và trang trả về |
+| MoMo | paymentservice | Thanh toán ví MoMo (captureWallet), IPN có chữ ký HMAC-SHA256 |
 | Cloudflare R2 | examservice | Upload audio/ảnh đề thi; trình duyệt tải thẳng từ CDN |
 | SMTP | notificationservice | Gửi email (chỉ khi cấu hình `spring.mail.host`) |
 
@@ -195,10 +198,11 @@ Mỗi phần chỉ làm một việc: flashcard để học, luyện tập để
 sequenceDiagram
     participant B as Trình duyệt
     participant P as paymentservice
-    participant V as VNPay
+    participant V as VNPay / MoMo
     participant K as Kafka
     participant C as subscription / notification
-    B->>P: POST /api/payment-transactions/checkout
+    B->>P: POST /api/payment-transactions/checkout (gateway: VNPAY hoặc MOMO)
+    P->>V: MoMo: xin link thanh toán (VNPay: tự ký URL)
     P-->>B: URL thanh toán (đơn PENDING)
     B->>V: thanh toán
     V->>P: IPN (kiểm tra chữ ký, số tiền)
@@ -208,6 +212,8 @@ sequenceDiagram
 ```
 
 Sự kiện chưa được Kafka xác nhận sẽ được gửi lại mỗi 5 phút; consumer chống xử lý trùng theo mã đơn.
+
+**MoMo:** đơn được lưu trước khi gọi MoMo, nên thanh toán nào MoMo nhận cũng có đơn để IPN tìm. Chỉ `resultCode = 0` mới tính là đã trả tiền; mã khác giữ đơn ở `PENDING` vì MoMo cũng gửi mã chưa kết thúc. MoMo không gọi được `localhost`: đặt `MOMO_IPN_URL` thành URL HTTPS công khai trỏ tới `POST /api/payment-transactions/momo-ipn` (gateway). Cấu hình qua `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT` (mặc định sandbox), `MOMO_REDIRECT_URL`; profile dev dùng sẵn khoá sandbox công khai của MoMo.
 
 ---
 

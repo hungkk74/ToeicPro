@@ -241,3 +241,13 @@ application:
     # Frontend page VNPay redirects the browser to after payment.
     return-url: ${VNPAY_RETURN_URL:http://localhost:3000/thanh-toan/ket-qua}
     expire-minutes: 15
+  momo:
+    # Merchant keys from the MoMo business portal; supply via environment, never commit them.
+    partner-code: ${MOMO_PARTNER_CODE:}
+    access-key: ${MOMO_ACCESS_KEY:}
+    secret-key: ${MOMO_SECRET_KEY:}
+    endpoint: ${MOMO_ENDPOINT:https://test-payment.momo.vn/v2/gateway/api/create}
+    # Frontend page MoMo sends the browser back to after payment.
+    redirect-url: ${MOMO_REDIRECT_URL:http://localhost:3000/thanh-toan/ket-qua}
+    # Public HTTPS URL of POST /api/payment-transactions/momo-ipn (the gateway); MoMo cannot call localhost.
+    ipn-url: ${MOMO_IPN_URL:}

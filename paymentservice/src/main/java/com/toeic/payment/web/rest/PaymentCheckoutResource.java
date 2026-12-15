@@ -3,6 +3,7 @@ package com.toeic.payment.web.rest;
 import com.toeic.payment.service.PaymentCheckoutService;
 import com.toeic.payment.service.dto.CheckoutRequestDTO;
 import com.toeic.payment.service.dto.CheckoutResponseDTO;
+import com.toeic.payment.service.dto.MomoIpnRequest;
 import com.toeic.payment.service.dto.OrderHistoryDTO;
 import com.toeic.payment.service.dto.PaymentResultDTO;
 import com.toeic.payment.service.dto.VnpayIpnResponse;
@@ -38,7 +39,7 @@ public class PaymentCheckoutResource {
     @PostMapping("/checkout")
     public ResponseEntity<CheckoutResponseDTO> checkout(@Valid @RequestBody CheckoutRequestDTO request, HttpServletRequest httpRequest) {
         LOG.debug("REST request to checkout plan {}", request.planId());
-        return ResponseEntity.ok(paymentCheckoutService.checkout(request.planId(), request.couponCode(), clientIp(httpRequest)));
+        return ResponseEntity.ok(paymentCheckoutService.checkout(request.planId(), request.couponCode(), request.gateway(), clientIp(httpRequest)));
     }
 
     /**
@@ -52,6 +53,20 @@ public class PaymentCheckoutResource {
         } catch (RuntimeException e) {
             LOG.error("VNPay IPN processing failed for order {}", params.get("vnp_TxnRef"), e);
             return ResponseEntity.ok(VnpayIpnResponse.UNKNOWN_ERROR);
+        }
+    }
+
+    /**
+     * {@code POST /payment-transactions/momo-ipn} : server-to-server callback from MoMo (public, signature-protected).
+     * 204 tells MoMo to stop retrying; a rejected callback gets 400 and a server error gets 500 so MoMo retries.
+     */
+    @PostMapping("/momo-ipn")
+    public ResponseEntity<Void> momoIpn(@RequestBody MomoIpnRequest ipn) {
+        try {
+            return paymentCheckoutService.handleMomoIpn(ipn) ? ResponseEntity.noContent().build() : ResponseEntity.badRequest().build();
+        } catch (RuntimeException e) {
+            LOG.error("MoMo IPN processing failed for order {}", ipn.orderId(), e);
+            return ResponseEntity.internalServerError().build();
         }
     }
 

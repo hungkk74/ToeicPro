@@ -29,17 +29,21 @@ export default function PaymentResultPage() {
   useEffect(() => {
     const query = window.location.search;
     const params = new URLSearchParams(query);
-    if (!params.get('vnp_TxnRef')) {
+    const isVnpay = Boolean(params.get('vnp_TxnRef'));
+    const momoOrderId = params.get('orderId');
+    if (!isVnpay && !momoOrderId) {
       setView({ kind: 'invalid' });
       return;
     }
-    // VNPay already reports a declined or cancelled payment (e.g. code 24) on the redirect; no need to wait for the IPN.
-    const declined = params.get('vnp_ResponseCode') !== '00';
+    // Both gateways report a declined or cancelled payment on the redirect; no need to wait for the IPN then.
+    // These redirect values are not trusted: the status shown always comes from the order recorded by the IPN.
+    const declined = isVnpay ? params.get('vnp_ResponseCode') !== '00' : params.get('resultCode') !== '0';
     let cancelled = false;
 
     (async () => {
       try {
-        let result = await verifyVnpayReturn(query);
+        // MoMo's return carries no checksum we verify, so the order is read as its owner, who must be signed in.
+        let result = isVnpay ? await verifyVnpayReturn(query) : await fetchMyOrder(momoOrderId as string);
         for (let i = 0; i < POLL_ATTEMPTS && result.status === 'PENDING' && !declined && getStoredToken(); i++) {
           await sleep(POLL_DELAY_MS);
           if (cancelled) return;
@@ -87,7 +91,7 @@ function ResultContent({ view }: { view: ViewState }) {
         <XCircle aria-hidden="true" className="mx-auto h-10 w-10 text-red-600" />
         <h1 className="mt-4 text-xl font-semibold text-slate-900">Không xác minh được giao dịch</h1>
         <p className="mt-2 text-sm text-slate-600">
-          {view.kind === 'error' ? view.message : 'Thiếu thông tin giao dịch từ VNPay.'}
+          {view.kind === 'error' ? view.message : 'Thiếu thông tin giao dịch từ cổng thanh toán.'}
         </p>
         <BackLink />
       </>
@@ -125,7 +129,7 @@ function ResultContent({ view }: { view: ViewState }) {
     return (
       <>
         <Clock aria-hidden="true" className="mx-auto h-10 w-10 text-amber-600" />
-        <h1 className="mt-4 text-xl font-semibold text-slate-900">Đang chờ VNPay xác nhận</h1>
+        <h1 className="mt-4 text-xl font-semibold text-slate-900">Đang chờ cổng thanh toán xác nhận</h1>
         <p className="mt-2 text-sm text-slate-600">
           Kết quả thường được cập nhật trong vài phút. Bạn có thể tải lại trang này để kiểm tra.
         </p>

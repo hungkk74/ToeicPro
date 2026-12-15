@@ -10,7 +10,8 @@ import org.springframework.data.repository.query.Param;
 public interface CouponRepository extends JpaRepository<Coupon, Long> {
     Optional<Coupon> findByCode(String code);
 
+    /** Returns 0 when the coupon is already used up, so usedCount never goes above maxUses. */
     @Modifying
-    @Query("update Coupon c set c.usedCount = c.usedCount + 1 where c.code = :code")
-    void incrementUsed(@Param("code") String code);
+    @Query("update Coupon c set c.usedCount = c.usedCount + 1 where c.code = :code and (c.maxUses is null or c.usedCount < c.maxUses)")
+    int incrementUsed(@Param("code") String code);
 }

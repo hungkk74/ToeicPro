@@ -44,8 +44,6 @@ public class PaymentTransaction implements Serializable {
     @Column(name = "plan_id")
     private Long planId;
 
-    @Column(name = "course_id")
-    private Long courseId;
 
     @Size(max = 254)
     @Column(name = "customer_email", length = 254)
@@ -268,19 +266,6 @@ public class PaymentTransaction implements Serializable {
         this.createdAt = createdAt;
     }
 
-    public Long getCourseId() {
-        return this.courseId;
-    }
-
-    public PaymentTransaction courseId(Long courseId) {
-        this.setCourseId(courseId);
-        return this;
-    }
-
-    public void setCourseId(Long courseId) {
-        this.courseId = courseId;
-    }
-
     public Long getPlanId() {
         return this.planId;
     }
@@ -344,7 +329,6 @@ public class PaymentTransaction implements Serializable {
             ", userId='" + getUserId() + "'" +
             ", subscriptionId=" + getSubscriptionId() +
             ", planId=" + getPlanId() +
-            ", courseId=" + getCourseId() +
             ", amount=" + getAmount() +
             ", currency='" + getCurrency() + "'" +
             ", gateway='" + getGateway() + "'" +

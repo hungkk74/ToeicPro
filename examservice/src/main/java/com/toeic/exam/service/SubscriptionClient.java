@@ -25,8 +25,9 @@ public class SubscriptionClient {
     private final LoadBalancerClient loadBalancerClient;
     private final CircuitBreakerFactory<?, ?> circuitBreakerFactory;
     private final RestClient restClient;
-    // Only "active" is cached: a user who has just bought VIP must not wait for a cached "inactive" to expire.
+    // "Active" is cached for a minute; "not VIP" only for seconds so a user who has just bought VIP is not kept waiting.
     private final Cache<String, Boolean> activeUsers = Caffeine.newBuilder().maximumSize(10_000).expireAfterWrite(Duration.ofMinutes(1)).build();
+    private final Cache<String, Boolean> inactiveUsers = Caffeine.newBuilder().maximumSize(10_000).expireAfterWrite(Duration.ofSeconds(10)).build();
 
     public SubscriptionClient(LoadBalancerClient loadBalancerClient, CircuitBreakerFactory<?, ?> circuitBreakerFactory) {
         this.loadBalancerClient = loadBalancerClient;
@@ -42,6 +43,9 @@ public class SubscriptionClient {
     public Boolean hasActiveSubscription(String userId) {
         if (activeUsers.getIfPresent(userId) != null) {
             return true;
+        }
+        if (inactiveUsers.getIfPresent(userId) != null) {
+            return false;
         }
         // Read before run(): the circuit breaker may execute the call on another thread without the SecurityContext.
         if (!(SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken jwt)) {
@@ -73,6 +77,8 @@ public class SubscriptionClient {
             .body(Boolean.class);
         if (Boolean.TRUE.equals(active)) {
             activeUsers.put(userId, Boolean.TRUE);
+        } else if (Boolean.FALSE.equals(active)) {
+            inactiveUsers.put(userId, Boolean.TRUE);
         }
         return active;
     }
