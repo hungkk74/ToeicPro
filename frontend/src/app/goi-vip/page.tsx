@@ -87,7 +87,7 @@ export default function VipPlansPage() {
       <main className="w-full flex-1 max-w-4xl mx-auto px-6 py-16">
         <h1 className="text-3xl font-bold tracking-tight">Gói VIP</h1>
         <p className="mt-3 max-w-prose text-base leading-relaxed text-slate-600">
-          Làm đề, chấm điểm và xem đáp án luôn miễn phí. VIP mở thêm lời giải chi tiết và lời thoại khi xem lại bài thi.
+          Làm đề, chấm điểm và xem đáp án luôn miễn phí. VIP mở thêm lời giải chi tiết, lời thoại khi xem lại bài thi và học từ vựng không giới hạn số từ mới mỗi ngày.
         </p>
 
         {subscription?.active && subscription.expiresAt && (

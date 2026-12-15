@@ -6,13 +6,11 @@ import com.toeic.vocab.common.VnTime;
 import com.toeic.vocab.practice.QuizDtos.Answer;
 import com.toeic.vocab.practice.QuizDtos.QuestionDto;
 import com.toeic.vocab.practice.QuizDtos.QuestionResult;
-import com.toeic.vocab.review.WordProgressRepository;
+import com.toeic.vocab.learn.WordProgressRepository;
 import com.toeic.vocab.stats.DailyStatRepository;
 import com.toeic.vocab.word.Word;
 import com.toeic.vocab.word.WordDto;
 import com.toeic.vocab.word.WordRepository;
-import com.toeic.vocab.xp.XpService;
-import com.toeic.vocab.xp.XpSource;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,14 +27,13 @@ public class PracticeService {
 
     public record Started(long sessionId, QuestionMode mode, List<QuestionDto> questions) {}
 
-    public record Result(long sessionId, int correct, int total, int xpGained, List<QuestionResult> results) {}
+    public record Result(long sessionId, int correct, int total, List<QuestionResult> results) {}
 
     private final PracticeSessionRepository sessionRepository;
     private final PracticeQuestionRepository questionRepository;
     private final WordRepository wordRepository;
     private final WordProgressRepository progressRepository;
     private final DailyStatRepository dailyStatRepository;
-    private final XpService xpService;
     private final QuestionFactory questionFactory;
     private final Clock clock;
 
@@ -46,7 +43,6 @@ public class PracticeService {
         WordRepository wordRepository,
         WordProgressRepository progressRepository,
         DailyStatRepository dailyStatRepository,
-        XpService xpService,
         QuestionFactory questionFactory,
         Clock clock
     ) {
@@ -55,7 +51,6 @@ public class PracticeService {
         this.wordRepository = wordRepository;
         this.progressRepository = progressRepository;
         this.dailyStatRepository = dailyStatRepository;
-        this.xpService = xpService;
         this.questionFactory = questionFactory;
         this.clock = clock;
     }
@@ -115,7 +110,6 @@ public class PracticeService {
         List<Long> wrongWordIds = questions.stream().filter(q -> !isCorrect(q, selected)).map(PracticeQuestion::getWordId).toList();
         progressRepository.addPracticeResults(user.id(), correctWordIds.isEmpty() ? List.of(-1L) : correctWordIds, wrongWordIds.isEmpty() ? List.of(-1L) : wrongWordIds);
         dailyStatRepository.addAnswers(user.id(), VnTime.today(clock), questions.size(), correct);
-        int xp = xpService.award(user, XpSource.PRACTICE, correctWordIds.stream().map(String::valueOf).toList(), XpService.PRACTICE_CORRECT_XP);
 
         Map<Long, Word> words = wordRepository
             .findAllById(questions.stream().map(PracticeQuestion::getWordId).toList())
@@ -125,7 +119,7 @@ public class PracticeService {
             .stream()
             .map(q -> new QuestionResult(q.getId(), selected.get(q.getId()), q.getCorrectIndex(), isCorrect(q, selected), WordDto.from(words.get(q.getWordId()))))
             .toList();
-        return new Result(sessionId, correct, questions.size(), xp, results);
+        return new Result(sessionId, correct, questions.size(), results);
     }
 
     private static final QuestionMode[] MIXED_ROTATION = {QuestionMode.MEANING, QuestionMode.FILL_BLANK};
@@ -136,7 +130,7 @@ public class PracticeService {
         return QuestionFactory.supports(word, candidate) ? candidate : QuestionMode.MEANING;
     }
 
-    /** Prioritises words with the most mistakes and those due, then tops up with random words. */
+    /** Prioritises learned words with the most mistakes, then tops up with random words. */
     private List<Word> pickWords(String userId, Long topicId, QuestionMode mode, int size) {
         Map<Long, Word> picked = new LinkedHashMap<>();
         List<Long> priority = progressRepository.findPracticePriority(userId, topicId, size);

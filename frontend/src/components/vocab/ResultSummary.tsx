@@ -8,7 +8,7 @@ interface ResultSummaryProps {
   title: string;
   correct: number;
   total: number;
-  xpGained: number;
+  xpGained?: number;
   extra?: ReactNode;
   questions: QuizQuestionDto[];
   results: QuestionResult[];
@@ -24,7 +24,13 @@ export default function ResultSummary({ title, correct, total, xpGained, extra, 
         <div>
           <h1 className="text-xl font-bold text-slate-900">{title}</h1>
           <p className="mt-1 text-slate-700">
-            Đúng <strong className="tabular-nums">{correct}/{total}</strong> câu · <strong className="text-blue-700 tabular-nums">+{numberVi.format(xpGained)} XP</strong>
+            Đúng <strong className="tabular-nums">{correct}/{total}</strong> câu
+            {xpGained != null && (
+              <>
+                {' · '}
+                <strong className="text-blue-700 tabular-nums">+{numberVi.format(xpGained)} XP</strong>
+              </>
+            )}
           </p>
           {extra}
         </div>

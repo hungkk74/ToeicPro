@@ -13,7 +13,7 @@ export default function LearnTopicsPage() {
   return (
     <div>
       <h1 className="text-xl font-bold text-slate-900">Chọn chủ đề để học</h1>
-      <p className="mt-1 text-sm text-slate-600">Mỗi ngày học tối đa một số thẻ mới; thẻ đã học sẽ vào lịch ôn tập.</p>
+      <p className="mt-1 text-sm text-slate-600">Học từ mới bằng flashcard. Mỗi ngày có giới hạn số từ mới (VIP không giới hạn); từ đã học vẫn xem lại được bất cứ lúc nào.</p>
       <div className="mt-5">
         {state.status === 'loading' && <LoadingBlock label="Đang tải chủ đề" />}
         {state.status === 'error' && <ErrorState onRetry={reload} />}

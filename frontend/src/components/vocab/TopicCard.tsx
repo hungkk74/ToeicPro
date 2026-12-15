@@ -13,13 +13,13 @@ export default function TopicCard({ topic }: { topic: VocabTopic }) {
         )}
       </div>
       <div className="mt-4">
-        <ProgressBar value={topic.masteredCount} max={topic.wordCount} label={`Đã thuộc ${topic.masteredCount} trên ${topic.wordCount} từ`} />
+        <ProgressBar value={topic.learnedCount} max={topic.wordCount} label={`Đã học ${topic.learnedCount} trên ${topic.wordCount} từ`} />
         <p className="mt-2 text-sm text-slate-600 tabular-nums">
-          Đã thuộc {numberVi.format(topic.masteredCount)}/{numberVi.format(topic.wordCount)} · Đã học {numberVi.format(topic.learnedCount)}
+          Đã học {numberVi.format(topic.learnedCount)}/{numberVi.format(topic.wordCount)} từ
         </p>
       </div>
       <Link href={`/vocab/learn/${topic.id}`} className={`mt-4 ${done ? 'btn-secondary' : 'btn-primary'}`}>
-        {done ? 'Xem lại' : 'Học'}
+        {done ? 'Xem lại' : 'Học flashcard'}
       </Link>
     </article>
   );

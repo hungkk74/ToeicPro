@@ -1,6 +1,6 @@
 # vocab-service
 
-Từ vựng TOEIC: flashcard ôn tập ngắt quãng (Leitner 5 hộp), luyện tập trắc nghiệm, thử thách hằng ngày, XP, bảng xếp hạng và thống kê cá nhân.
+Từ vựng TOEIC, ba phần mỗi phần một việc: flashcard để học, luyện tập trắc nghiệm để củng cố, thi đấu (thử thách hằng ngày) để xếp hạng. Kèm bảng xếp hạng và thống kê cá nhân.
 Java 25, Spring Boot 4.1, MySQL 8 + Flyway, Caffeine. Không dùng Redis/Kafka/WebSocket.
 
 ## Chạy local
@@ -28,8 +28,7 @@ Test (cần Docker cho Testcontainers, dùng image `mysql:8.4`): `./mvnw verify`
 | `VOCAB_JWT_JWK_SET_URI` | `<issuer>/protocol/openid-connect/certs` | JWKS (mặc định theo Keycloak) |
 | `VOCAB_JWT_AUDIENCES` | `account,api://default` | Token phải có ít nhất một `aud` trong danh sách |
 | `CONSUL_ENABLED` / `CONSUL_HOST` / `CONSUL_PORT` | `true` / `localhost` / `8500` | Service discovery |
-| `VOCAB_NEW_WORDS_PER_DAY` | `15` | Giới hạn thẻ mới/ngày |
-| `VOCAB_PRACTICE_XP_DAILY_CAP` | `300` | Trần XP học/ôn/luyện tập mỗi ngày (thử thách không tính trần) |
+| `VOCAB_NEW_WORDS_PER_DAY` | `20` | Giới hạn từ mới/ngày (VIP và admin không giới hạn) |
 | `VOCAB_CHALLENGE_MAX_DURATION` | `10m` | Thời gian tối đa từ lúc bắt đầu tới lúc nộp thử thách |
 | `PORT` | `8087` | Cổng HTTP |
 | `SPRING_PROFILES_ACTIVE` | `dev` (image Docker: `prod`) | `prod` bật log JSON (ECS) |
@@ -57,10 +56,8 @@ H="Authorization: Bearer $TOKEN"
 B=http://localhost:8087/api/vocab
 
 curl -H "$H" $B/topics
-curl -H "$H" "$B/learn/new?topicId=1&limit=10"
-curl -H "$H" -X POST $B/learn/2
-curl -H "$H" "$B/review/due?limit=20"
-curl -H "$H" -H 'Content-Type: application/json' -d '{"wordId":2,"rating":"GOOD"}' $B/review
+curl -H "$H" "$B/learn/cards?topicId=1&limit=20"
+curl -H "$H" -H 'Content-Type: application/json' -d '{"known":true}' $B/learn/2
 curl -H "$H" -H 'Content-Type: application/json' -d '{"mode":"MEANING","size":10}' $B/practice/start
 curl -H "$H" -H 'Content-Type: application/json' -d '{"answers":[{"questionId":1,"selectedIndex":2}]}' $B/practice/1/submit
 curl -H "$H" $B/challenges/today

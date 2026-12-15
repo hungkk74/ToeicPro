@@ -7,5 +7,3 @@ spring:
 vocab:
   jwt:
     issuer-uri: http://localhost/test-issuer
-  # Small cap so tests can reach it with the 30-word seed.
-  practice-xp-daily-cap: 25

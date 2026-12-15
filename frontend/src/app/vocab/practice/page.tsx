@@ -5,7 +5,6 @@ import { Languages, PenLine, type LucideIcon } from 'lucide-react';
 import QuizQuestion from '@/components/vocab/QuizQuestion';
 import ResultSummary from '@/components/vocab/ResultSummary';
 import { ProgressBar } from '@/components/vocab/VocabUi';
-import { notifyXp } from '@/components/vocab/XpToast';
 import { useVocabQuery } from '@/hooks/useVocabQuery';
 import { ApiError } from '@/lib/api-client';
 import { invalidateTopics, vocabApi, type PracticeResult, type PracticeStarted, type QuizMode } from '@/services/vocabApi';
@@ -55,7 +54,6 @@ export default function PracticePage() {
         Object.entries(answers).map(([questionId, selectedIndex]) => ({ questionId: Number(questionId), selectedIndex })),
       );
       invalidateTopics();
-      notifyXp(result.xpGained);
       setPhase({ name: 'result', session, result });
     } catch (err) {
       setError(err instanceof ApiError && err.status === 409 ? 'Bài này đã được nộp trước đó. Hãy bắt đầu bài mới.' : 'Chưa nộp được bài. Kiểm tra kết nối rồi bấm Nộp bài lần nữa.');
@@ -70,7 +68,6 @@ export default function PracticePage() {
         title="Kết quả luyện tập"
         correct={phase.result.correct}
         total={phase.result.total}
-        xpGained={phase.result.xpGained}
         questions={phase.session.questions}
         results={phase.result.results}
         actions={

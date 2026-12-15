@@ -115,7 +115,7 @@ flowchart TB
 
     subgraph Vocab["Từ vựng (vocabservice)"]
         direction LR
-        V1["Học từ mới"] --> V2["Ôn flashcard"] --> V3["Luyện tập, thử thách ngày"] --> V4["XP, bảng xếp hạng"]
+        V1["Flashcard: học từ mới"] --> V2["Luyện tập các dạng bài"] --> V3["Thi đấu, bảng xếp hạng"]
     end
 
     Learner --> Exam
@@ -179,21 +179,15 @@ Nộp lại một lượt đã nộp trả về kết quả cũ, không chấm l
 
 ```mermaid
 flowchart TD
-    A["Chọn chủ đề"] --> B["Học từ mới<br/>giới hạn số từ mỗi ngày"]
-    B --> C["Từ vào hộp Leitner 1"]
-    C --> D["Đến hạn: ôn flashcard"]
-    D -->|"nhớ: lên hộp, giãn lịch ôn"| D
-    D -->|"quên: ôn lại sớm"| D
+    A["Chọn chủ đề"] --> B["Flashcard<br/>từ mới trước, rồi từ đã học"]
+    B -->|"Đã nhớ (từ mới)"| C["Từ được tính là đã học<br/>giới hạn từ mới mỗi ngày, VIP không giới hạn"]
+    B -->|"Chưa nhớ"| B
     C --> E["Luyện tập trắc nghiệm<br/>ưu tiên từ hay sai"]
-    F["Thử thách hằng ngày<br/>10 câu, mỗi người 1 lần"]
-    B --> X["Cộng XP"]
-    D --> X
-    E --> X
-    F --> X
+    F["Thi đấu: thử thách hằng ngày<br/>10 câu, mỗi người 1 lần"] --> X["Cộng XP"]
     X --> R["Bảng xếp hạng tuần và toàn thời gian"]
 ```
 
-XP từ học, ôn và luyện tập có trần mỗi ngày; thử thách không tính trần.
+Mỗi phần chỉ làm một việc: flashcard để học, luyện tập để củng cố, thi đấu để xếp hạng. Không có lịch ôn theo ngày. Chỉ thử thách hằng ngày cộng XP; học và luyện tập không cộng XP.
 
 ### 3.5. Mua gói VIP
 

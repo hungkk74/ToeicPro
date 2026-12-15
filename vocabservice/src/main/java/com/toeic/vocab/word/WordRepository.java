@@ -38,4 +38,17 @@ public interface WordRepository extends JpaRepository<Word, Long> {
         nativeQuery = true
     )
     List<Word> findNewWords(@Param("userId") String userId, @Param("topicId") Long topicId, @Param("limit") int limit);
+
+    /** Words this user already learned, the longest unseen first (never-reviewed rows sort first in MySQL/TiDB). */
+    @Query(
+        value = """
+        select w.* from vocab_word w
+        join user_word_progress p on p.word_id = w.id and p.user_id = :userId
+        where (:topicId is null or w.topic_id = :topicId)
+        order by p.last_reviewed_at, w.id
+        limit :limit
+        """,
+        nativeQuery = true
+    )
+    List<Word> findLearnedWords(@Param("userId") String userId, @Param("topicId") Long topicId, @Param("limit") int limit);
 }

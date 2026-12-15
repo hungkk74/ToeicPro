@@ -34,7 +34,7 @@ class PracticeFlowIT extends AbstractIT {
         mvc.perform(submit(sessionId, answers).with(user("p1")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.correct").value(10))
-            .andExpect(jsonPath("$.xpGained").value(20))
+            .andExpect(jsonPath("$.xpGained").doesNotExist())
             .andExpect(jsonPath("$.results[0].correctIndex").exists());
         mvc.perform(submit(sessionId, answers).with(user("p1"))).andExpect(status().isConflict());
     }

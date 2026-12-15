@@ -18,8 +18,8 @@ class StatsService {
 
     record Day(LocalDate date, int newWords, int reviewed, int correct, long xp) {}
 
-    /** accuracy covers every graded answer: flashcard reviews, practice and challenges. */
-    record MyStats(long masteredWords, long learnedWords, long answered, long correct, Double accuracy, List<Day> last7Days) {}
+    /** accuracy covers every graded answer: flashcards on learned words, practice and challenges. */
+    record MyStats(long learnedWords, long answered, long correct, Double accuracy, List<Day> last7Days) {}
 
     private final NamedParameterJdbcTemplate jdbc;
     private final DailyStatRepository dailyStatRepository;
@@ -34,18 +34,14 @@ class StatsService {
     @Transactional(readOnly = true)
     MyStats me(String userId) {
         Map<String, Object> u = Map.of("u", userId);
-        long[] words = jdbc.queryForObject(
-            "select coalesce(sum(case when box >= 4 then 1 else 0 end), 0), count(*) from user_word_progress where user_id = :u",
-            u,
-            (rs, i) -> new long[] { rs.getLong(1), rs.getLong(2) }
-        );
+        long learned = jdbc.queryForObject("select count(*) from user_word_progress where user_id = :u", u, Long.class);
         long[] answers = jdbc.queryForObject(
             "select coalesce(sum(reviewed), 0), coalesce(sum(correct), 0) from user_daily_stat where user_id = :u",
             u,
             (rs, i) -> new long[] { rs.getLong(1), rs.getLong(2) }
         );
         Double accuracy = answers[0] == 0 ? null : Math.round(1000.0 * answers[1] / answers[0]) / 10.0;
-        return new MyStats(words[0], words[1], answers[0], answers[1], accuracy, last7Days(userId));
+        return new MyStats(learned, answers[0], answers[1], accuracy, last7Days(userId));
     }
 
     private List<Day> last7Days(String userId) {

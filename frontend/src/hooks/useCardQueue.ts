@@ -13,13 +13,14 @@ export function useCardQueue<T>(items: T[] | null) {
   useEffect(() => setQueue(items ?? []), [items]);
 
   const advance = useCallback(
-    (send: () => Promise<unknown>) => {
+    (send: () => Promise<unknown>, options?: { requeue?: boolean }) => {
       const card = queue[0];
       if (card === undefined) return;
       setError(null);
-      setQueue((q) => q.slice(1));
+      // requeue puts the card at the end of this session instead of dropping it.
+      setQueue((q) => (options?.requeue ? [...q.slice(1), card] : q.slice(1)));
       send().catch(() => {
-        setQueue((q) => [card, ...q]);
+        setQueue((q) => [card, ...(options?.requeue ? q.filter((c) => c !== card) : q)]);
         setError('Chưa lưu được thẻ vừa rồi. Kiểm tra kết nối rồi thử lại.');
       });
     },
