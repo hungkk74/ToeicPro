@@ -24,5 +24,6 @@ public record ExamReviewDTO(
     Instant completedAt,
     List<PartScoreSummaryDTO> partSummaries,
     List<QuestionReviewDTO> questions,
-    Boolean canViewAnswers
+    Boolean canViewAnswers,
+    Boolean vip
 ) implements Serializable {}

@@ -1,201 +1,281 @@
-# TOEIC Pro — Nền tảng Luyện thi & Học TOEIC Trực tuyến (Microservices Architecture)
+# TOEIC Pro — Nền tảng Luyện thi & Học TOEIC Trực tuyến
 
-Hệ thống luyện thi và đào tạo TOEIC chuẩn quốc tế xây dựng trên kiến trúc **Microservices phân tán**, đảm bảo tính mở rộng cao (high scalability), khả năng chịu lỗi (fault tolerance), bảo mật OIDC/OAuth2 và tối ưu chi phí hạ tầng (Zero Egress CDN/Storage).
+Hệ thống luyện thi TOEIC theo kiến trúc microservices: thi thử và chấm điểm, từ vựng, gói VIP và thanh toán VNPay.
 
 ---
 
-## 1. Sơ đồ Kiến trúc Tổng thể (System Architecture)
+## 1. Kiến trúc tổng thể
+
+```mermaid
+flowchart TB
+    Browser(["Trình duyệt"])
+
+    subgraph Edge["Tầng truy cập"]
+        direction LR
+        FE["frontend :3000<br/>Next.js 14"]
+        GW["gateway :8080<br/>Spring Cloud Gateway"]
+        KC["Keycloak :9080<br/>đăng nhập, JWT"]
+    end
+
+    subgraph Services["Tầng nghiệp vụ"]
+        direction LR
+        ES["examservice :8084<br/>đề thi, chấm điểm"]
+        VS["vocabservice :8087<br/>từ vựng, XP"]
+        PS["paymentservice :8083<br/>đơn hàng, VNPay"]
+        SS["subscriptionservice :8082<br/>gói VIP"]
+        US["userservice :8081<br/>hồ sơ"]
+        NS["notificationservice :8086<br/>thông báo, email"]
+    end
+
+    Kafka[["Kafka :9092<br/>payment-completed, exam-finished"]]
+
+    subgraph Data["Dữ liệu và hạ tầng"]
+        direction LR
+        DB[("MySQL<br/>một database mỗi service")]
+        Redis[("Redis :6379<br/>cache")]
+        Consul["Consul :8500<br/>service discovery"]
+    end
+
+    subgraph External["Dịch vụ ngoài"]
+        direction LR
+        VNPay["VNPay"]
+        R2["Cloudflare R2"]
+        SMTP["SMTP"]
+    end
+
+    Browser -->|"trang web"| FE
+    Browser -->|"REST + JWT"| GW
+    FE -->|"SSR"| GW
+    FE -->|"đăng nhập, quản trị user"| KC
+    GW -->|"định tuyến /api/**"| Services
+
+    ES -->|"exam-finished"| Kafka
+    PS -->|"payment-completed"| Kafka
+    Kafka --> SS
+    Kafka --> NS
+
+    Services --> Data
+
+    PS <--> VNPay
+    ES -->|"upload"| R2
+    NS --> SMTP
+    Browser -.->|"tải audio, ảnh"| R2
+```
+
+- Mũi tên nối với cả khối áp dụng cho các service bên trong. Mỗi service tự xác minh JWT với Keycloak và đăng ký vào Consul.
+- `vocabservice` dùng Flyway và cache Caffeine, không dùng Redis/Kafka. Các service còn lại dùng Liquibase.
+- `gateway` không có database, chỉ định tuyến và chuyển tiếp token.
+
+## 2. Giao tiếp giữa các service
+
+### Đồng bộ (REST qua Consul)
+
+```mermaid
+flowchart LR
+    PS["paymentservice"] -->|"giá gói VIP"| SS["subscriptionservice"]
+    ES["examservice"] -->|"user còn VIP không?"| SS
+```
+
+### Bất đồng bộ (Kafka)
+
+```mermaid
+flowchart LR
+    PS["paymentservice"] --> T1[["payment-completed-topic"]]
+    ES["examservice"] --> T2[["exam-finished-topic"]]
+    T1 -->|"đơn mua gói: kích hoạt VIP"| SS["subscriptionservice"]
+    T1 -->|"thông báo, biên lai"| NS["notificationservice"]
+    T2 -->|"thông báo điểm thi"| NS
+```
+
+Consumer lỗi được retry rồi chuyển sang `<topic>.DLT`.
+
+### Dịch vụ ngoài
+
+| Dịch vụ | Dùng ở | Mục đích |
+| :--- | :--- | :--- |
+| VNPay | paymentservice | Thanh toán, IPN và trang trả về |
+| Cloudflare R2 | examservice | Upload audio/ảnh đề thi; trình duyệt tải thẳng từ CDN |
+| SMTP | notificationservice | Gửi email (chỉ khi cấu hình `spring.mail.host`) |
+
+---
+
+## 3. Luồng nghiệp vụ
+
+### 3.1. Tổng quan
+
+```mermaid
+flowchart TB
+    Guest(["Khách"]) -->|"xem danh sách đề, lấy đề"| Exam
+    Guest -->|"đăng ký, đăng nhập"| Learner(["Học viên"])
+
+    subgraph Exam["Luyện đề thi (examservice)"]
+        direction LR
+        E1["Chọn đề"] --> E2["Làm bài"] --> E3["Nộp, chấm điểm"] --> E4["Xem lại, lịch sử"]
+    end
+
+    subgraph Vocab["Từ vựng (vocabservice)"]
+        direction LR
+        V1["Học từ mới"] --> V2["Ôn flashcard"] --> V3["Luyện tập, thử thách ngày"] --> V4["XP, bảng xếp hạng"]
+    end
+
+    Learner --> Exam
+    Learner --> Vocab
+    E3 -->|"sự kiện kết quả"| Notify["Thông báo + email<br/>(notificationservice)"]
+
+    Admin(["Admin"]) -->|"nhập đề, upload audio/ảnh, công bố"| Exam
+    Admin -->|"cấp/gỡ quyền admin"| Users["Tài khoản (Keycloak)"]
+```
+
+| Nghiệp vụ | Trạng thái |
+| :--- | :--- |
+| Luyện đề, từ vựng, tài khoản | Đang dùng được |
+| Thông báo | Có backend, frontend chưa có màn hình xem thông báo |
+| Gói VIP | Trang `/goi-vip`, mở khóa lời giải và lời thoại khi xem lại bài. Gói và giá do admin tạo qua `POST /api/plans` |
+
+### 3.2. Đăng nhập
+
+```mermaid
+sequenceDiagram
+    participant B as Trình duyệt
+    participant F as frontend
+    participant K as Keycloak
+    participant G as gateway
+    participant S as service
+    B->>F: POST /api/auth/login
+    F->>K: password grant (client web_app)
+    K-->>F: access token + refresh token
+    F-->>B: token (lưu localStorage)
+    B->>G: /api/** + Bearer JWT
+    G->>S: chuyển tiếp kèm token
+    S-->>B: dữ liệu (qua gateway)
+    Note over B,F: Gặp 401 thì gọi /api/auth/refresh
+```
+
+Mỗi service tự xác minh JWT, kiểm tra `ROLE_ADMIN` và quyền sở hữu dữ liệu. `vocabservice` định danh user bằng claim `sub`, các service khác bằng `preferred_username` (tối đa 36 ký tự).
+
+### 3.3. Luyện đề thi
 
 ```mermaid
 flowchart TD
-    %% CLIENT LAYER
-    subgraph ClientLayer ["1. TẦNG TRUY CẬP (CLIENT & GATEWAY)"]
-        User(["Client (Web Browser / Mobile)"])
-        Frontend["Frontend Web :3000\n- Next.js 14 (App Router) + React 18\n- Tailwind CSS + TypeScript"]
-        Gateway["API Gateway :8080\n- Spring Cloud Gateway (Reactive WebFlux)\n- Reverse Proxy & Dynamic Routing\n- Security Token Relay (JWT)"]
-    end
-
-    %% INFRA & SECURITY LAYER
-    subgraph InfraSecurity ["2. BẢO MẬT & ĐIỀU PHỐI (IAM & SERVICE DISCOVERY)"]
-        Keycloak[("Keycloak IAM :9080\n- OAuth2 / OIDC Authorization Code Flow\n- Quản lý User, Role, Permissions")]
-        Consul[("Consul Registry & Config :8500\n- Service Discovery & Dynamic IP Resolution\n- Health Check & Centralized Configuration")]
-    end
-
-    %% BUSINESS MICROSERVICES
-    subgraph ServicesLayer ["3. DỊCH VỤ NGHIỆP VỤ (MICROSERVICES)"]
-        UserService["userservice :8081\n- Hồ sơ người dùng (UserProfile)\n- Mục tiêu điểm, thông tin cá nhân"]
-        SubService["subscriptionservice :8082\n- Quản lý gói VIP, bảng giá\n- Chu kỳ thuê bao (ACTIVE/EXPIRED)"]
-        PayService["paymentservice :8083\n- Giao dịch thanh toán (VNPay/MoMo)\n- Nhận Webhook IPN & Đối soát"]
-        ExamService["examservice :8084\n- Ngân hàng đề thi TOEIC (Part 1-7)\n- Làm bài, Chấm điểm tự động, Review"]
-        CourseService["courseservice :8085\n- Khóa học, chương, bài giảng\n- Theo dõi tiến độ học tập (LessonProgress)"]
-        NotifService["notificationservice :8086\n- Email thông báo, hóa đơn, điểm thi\n- Quản lý Template thông báo"]
-    end
-
-    %% MESSAGE BROKER
-    subgraph KafkaBroker ["4. TRUYỀN THÔNG HƯỚNG SỰ KIỆN (KAFKA BROKER)"]
-        Kafka[("Apache Kafka Broker :9092\n- payment-completed-topic\n- exam-finished-topic\n- lesson-completed-topic")]
-    end
-
-    %% OBJECT STORAGE & CDN
-    subgraph MediaStorage ["5. LƯU TRỮ MEDIA & CDN (CLOUDFLARE R2)"]
-        R2Storage[("Cloudflare R2 Object Storage\nBucket: 'toeic-sever'\n- Audio MP3 Listening Part 1-4, Full Exam\n- Hình ảnh Part 1, biểu đồ Part 3,4,7\n- Băng thông tải 0đ (Zero Egress Fee)")]
-    end
-
-    %% STORAGE & CACHE
-    subgraph StorageLayer ["6. LƯU TRỮ DỮ LIỆU & CACHING"]
-        MySQL[("MySQL 8.4 Server :3306\n- 6 CSDL độc lập (Database-per-Service)")]
-        Redis[("Redis 8.10 Cache :6379\n- Distributed Caching & Rate Limiting")]
-    end
-
-    %% INTERACTION FLOWS
-    User --> Frontend
-    Frontend --> Gateway
-    Gateway <-->|"Xác thực OIDC & Cấp JWT"| Keycloak
-    Gateway <-->|"Tra cứu địa chỉ Service"| Consul
-    ServicesLayer -.->|"Đăng ký & Báo cáo Health"| Consul
-
-    Gateway -->|"Route + Bearer JWT"| UserService
-    Gateway -->|"Route + Bearer JWT"| SubService
-    Gateway -->|"Route + Bearer JWT"| PayService
-    Gateway -->|"Route + Bearer JWT"| ExamService
-    Gateway -->|"Route + Bearer JWT"| CourseService
-
-    ExamService -.->|"OpenFeign check VIP"| SubService
-    PayService ==>|"Publish PaymentCompletedEvent"| Kafka
-    Kafka ==>|"Consume: Kích hoạt gói VIP"| SubService
-    Kafka ==>|"Consume: Gửi Email biên lai"| NotifService
-
-    ExamService -->|"AWS S3 SDK: Upload Audio/Ảnh"| R2Storage
-    User -.->|"Stream Audio & Tải ảnh trực tiếp từ CDN"| R2Storage
-
-    ServicesLayer --> MySQL
-    ServicesLayer --> Redis
+    A["Chọn đề đã công bố"] --> B["GET /api/exams/{id}/take<br/>đề không kèm đáp án, cache Redis"]
+    B --> C["Làm bài, tiến độ lưu ở trình duyệt"]
+    C -->|"chọn đáp án đầu tiên"| D["POST /api/exam-attempts<br/>tạo lượt làm, hủy lượt dở cũ cùng đề"]
+    D --> E["POST /api/exam-attempts/{id}/submit<br/>nộp tay hoặc hết giờ"]
+    E --> F["Khóa bản ghi, chấm Listening + Reading"]
+    F --> G["Lưu kết quả"]
+    G -->|"sau commit"| H[["exam-finished-topic"]]
+    H --> I["Thông báo + email điểm"]
+    G --> J{"Đã trả lời từ 80% số câu?"}
+    J -->|"có"| K["Xem đáp án"]
+    K --> N{"Có VIP?"}
+    N -->|"có"| O["Xem lời giải, lời thoại"]
+    J -->|"không"| L["Chỉ xem điểm"]
+    D -.->|"bỏ dở quá 24 giờ"| M["Job dọn mỗi giờ xóa"]
 ```
 
+Nộp lại một lượt đã nộp trả về kết quả cũ, không chấm lại.
+
+### 3.4. Học từ vựng
+
+```mermaid
+flowchart TD
+    A["Chọn chủ đề"] --> B["Học từ mới<br/>giới hạn số từ mỗi ngày"]
+    B --> C["Từ vào hộp Leitner 1"]
+    C --> D["Đến hạn: ôn flashcard"]
+    D -->|"nhớ: lên hộp, giãn lịch ôn"| D
+    D -->|"quên: ôn lại sớm"| D
+    C --> E["Luyện tập trắc nghiệm<br/>ưu tiên từ hay sai"]
+    F["Thử thách hằng ngày<br/>10 câu, mỗi người 1 lần"]
+    B --> X["Cộng XP"]
+    D --> X
+    E --> X
+    F --> X
+    X --> R["Bảng xếp hạng tuần và toàn thời gian"]
+```
+
+XP từ học, ôn và luyện tập có trần mỗi ngày; thử thách không tính trần.
+
+### 3.5. Mua gói VIP
+
+```mermaid
+sequenceDiagram
+    participant B as Trình duyệt
+    participant P as paymentservice
+    participant V as VNPay
+    participant K as Kafka
+    participant C as subscription / notification
+    B->>P: POST /api/payment-transactions/checkout
+    P-->>B: URL thanh toán (đơn PENDING)
+    B->>V: thanh toán
+    V->>P: IPN (kiểm tra chữ ký, số tiền)
+    P->>K: PaymentCompletedEvent (sau commit)
+    K->>C: kích hoạt VIP, thông báo
+    V-->>B: quay về /thanh-toan/ket-qua
+```
+
+Sự kiện chưa được Kafka xác nhận sẽ được gửi lại mỗi 5 phút; consumer chống xử lý trùng theo mã đơn.
+
 ---
 
-## 2. Bảng Danh mục Dịch vụ & Cổng Mạng (Port Mapping)
+## 4. Cổng mạng
 
-| Dịch vụ / Hạ tầng | Cổng Host | Vai trò & Trách nhiệm chính |
+| Thành phần | Cổng | Ghi chú |
 | :--- | :--- | :--- |
-| **frontend** | `3000` | Ứng dụng Web Client cho học viên (Next.js App Router). |
-| **gateway** | `8080` | API Gateway duy nhất tiếp nhận request từ Client, kiểm tra bảo mật, định tuyến động. |
-| **userservice** | `8081` | Quản lý User Profile, Avatar, Mục tiêu điểm TOEIC, OTP xác thực. |
-| **subscriptionservice** | `8082` | Quản lý gói cước (Plans), trạng thái thuê bao VIP, gia hạn tự động. |
-| **paymentservice** | `8083` | Tích hợp cổng thanh toán (VNPay, MoMo), xử lý webhook IPN, xuất bản event Kafka. |
-| **examservice** | `8084` | Quản lý kho đề thi 7 Parts, làm bài trắc nghiệm, chấm điểm tự động, upload media R2. |
-| **courseservice** | `8085` | Quản lý khóa học, bài học, video bài giảng, ghi nhận tiến độ học từng học viên. |
-| **notificationservice** | `8086` | Gửi Email / Thông báo đẩy khi thanh toán thành công, nộp bài thi, nhắc lịch học. |
-| **consul** | `8500` | Service Discovery, Registry và Centralized Configuration Server. |
-| **keycloak** | `9080` | Identity & Access Management (IAM), cấp phát token OIDC JWT, quản trị User/Role. |
-| **mysql** | `3306` | Cơ sở dữ liệu quan hệ MySQL 8.4 (Database-per-Service: 6 DB tách biệt). |
-| **redis** | `6379` | Bộ nhớ đệm phân tán Redis 8.10 (Cache kết quả truy vấn, Rate limiting). |
-| **kafka** | `9092` | Event Streaming Platform điều phối giao tiếp bất đồng bộ giữa các microservices. |
-| **kafka-ui** | `8989` | Dashboard trực quan quản lý Topics, Consumer Groups và Messages Kafka. |
+| frontend | 3000 | |
+| gateway | 8080 | Cửa vào duy nhất của API |
+| userservice … notificationservice | 8081–8084, 8086 | Chỉ trong mạng Docker |
+| vocabservice | 8087 | **Chưa có trong `docker-compose-all.yml`**, chạy riêng (xem `vocabservice/README.md`) |
+| Keycloak | 9080 | |
+| MySQL, Redis, Consul, Kafka | 3306, 6379, 8500, 9092 | Chỉ mở ở `127.0.0.1` |
+| Kafka UI | 8989 | Chỉ mở ở `127.0.0.1` |
 
----
+## 5. Công nghệ
 
-## 3. Techstack Chi tiết
+- **Frontend:** Next.js 14 (App Router), React 18, TypeScript 5, Tailwind CSS.
+- **Backend:** Java 25, Spring Boot 4.1, JHipster 9 (gateway dùng WebFlux, không có database; `vocabservice` không dùng JHipster).
+- **Dữ liệu:** MySQL 8.4 khi chạy local; code tương thích TiDB cho production.
+- **Hạ tầng:** Keycloak 26, Consul 2.0, Kafka 3.8 (KRaft, 3 partition), Redis 8.10.
+- **CI:** GitHub Actions build image bằng Jib, đẩy lên GHCR khi merge vào `main`.
 
-### Frontend
-- **Framework:** Next.js 14 (App Router), React 18.
-- **Language:** TypeScript 5.
-- **Styling & UI:** Tailwind CSS, PostCSS, Lucide React Icons.
-- **Networking:** Fetch API / Next Server Actions tích hợp Gateway reverse-proxy.
-
-### Backend Microservices
-- **Core Platform:** Java 25 (Temurin JRE), Spring Boot 3 / JHipster 9.
-- **Gateway & Reactive:** Spring Cloud Gateway (Spring WebFlux, Project Reactor), stateless, no database.
-- **Security:** Spring Security OAuth2 Resource Server (JWT validation, Stateless), Keycloak OIDC.
-- **Data Persistence:** Spring Data JPA, Hibernate ORM, Liquibase (Schema version control & migrations).
-- **Communication:**
-  - **Đồng bộ (Synchronous):** Spring Cloud OpenFeign + Consul Discovery.
-  - **Bất đồng bộ (Asynchronous):** Spring Kafka, Apache Kafka 3.8.
-- **Media & Cloud Storage:** AWS S3 SDK v2 (`S3AsyncClient`, `S3Client`) tích hợp Cloudflare R2 Storage.
-- **Build Tool:** Apache Maven 3.
-
-### Hạ tầng & DevOps (Infrastructure)
-- **Containerization:** Docker, Docker Compose orchestration (`docker-compose-all.yml`).
-- **Identity Provider:** Keycloak 26 (Realm: `jhipster`, OIDC Authorization Code Flow).
-- **Service Mesh / Discovery:** HashiCorp Consul 2.0.
-- **Database:** MySQL 8.4 (InnoDB, Full-text Search index trên bảng Exam).
-- **Cache:** Redis 8.10.
-- **Message Broker:** Apache Kafka 3.8 (Kraft mode, 3 partitions/topic, Dead Letter Topic support).
-- **Object Storage & CDN:** Cloudflare R2 (S3-compatible, Zero Egress Fee).
-
----
-
-## 4. Các Luồng Hoạt động Trọng tâm (Core Flows)
-
-### 4.1. Xác thực & Phân quyền (Authentication & Authorization)
-1. Client gửi yêu cầu đăng nhập $\rightarrow$ Gateway chuyển hướng sang Keycloak (Port 9080).
-2. Keycloak xác thực qua OIDC Authorization Code Flow và cấp phát JWT Token (`preferred_username`, `roles`).
-3. Gateway chuyển tiếp request đến microservice kèm header `Authorization: Bearer <JWT_TOKEN>`.
-4. Mỗi service sử dụng `SecurityUtils` và `@PreAuthorize` để kiểm tra phân quyền (ROLE_ADMIN, ROLE_USER) và quyền sở hữu tài nguyên (IDOR prevention).
-
-### 4.2. Quản lý & Làm bài thi TOEIC (Exam & Scoring)
-1. **Duyệt đề thi:** Học viên chỉ xem và tìm kiếm các bộ đề đã xuất bản (`isPublished = true`). Đề nháp chỉ Admin được xem.
-2. **Làm bài (`/api/exams/{id}/take`):** Endpoint trả về cấu trúc câu hỏi gọn nhẹ (`QuestionTakeDTO`) **không chứa** đáp án đúng (`correctOption`) và lời giải (`explanation`) để chống gian lận.
-3. **Nộp bài (`/api/exam-attempts/{id}/submit`):**
-   - Lấy lock `findOneForUpdate` chống nộp trùng / race condition.
-   - `ExamScoringEngine` tự động chấm điểm Listening và Reading theo bảng quy đổi điểm TOEIC chuẩn (chuẩn 990 điểm).
-   - Lưu bài làm bằng batch insert qua `UserAnswerBatchRepository`.
-4. **Xem lại (`/api/exam-attempts/{id}/review`):** Chỉ người làm bài hoặc Admin mới có quyền xem lại kết quả và lời giải chi tiết.
-
-### 4.3. Thanh toán & Kích hoạt gói VIP (Event-Driven Kafka)
-1. Học viên tạo giao dịch thanh toán gói VIP qua cổng thanh toán tích hợp trong `paymentservice`.
-2. Khi nhận IPN Webhook callback thành công (`SUCCESS`):
-   - `paymentservice` cập nhật trạng thái đơn hàng.
-   - `PaymentEventPublisher` bắn sự kiện `PaymentCompletedEvent` vào topic `payment-completed-topic`.
-3. `subscriptionservice` lắng nghe event $\rightarrow$ tự động kích hoạt gói VIP (`ACTIVE`) và tính toán ngày hết hạn (`endDate = now + durationDays`).
-4. `notificationservice` lắng nghe cùng event $\rightarrow$ sinh email biên lai và gửi thông báo xác nhận cho học viên.
-
-### 4.4. Quản lý File Âm thanh & Hình ảnh (Cloudflare R2)
-- Admin upload file âm thanh (`.mp3`) hoặc hình ảnh qua `examservice` bằng AWS S3 SDK v2 bất đồng bộ.
-- File được lưu trữ trên Cloudflare R2 Bucket `toeic-sever`.
-- Học viên nghe audio và tải hình ảnh bài thi trực tiếp từ Cloudflare CDN với độ trễ thấp và hoàn toàn miễn phí băng thông chiều tải ra.
-
----
-
-## 5. Cấu trúc Thư mục Dự án
+## 6. Cấu trúc thư mục
 
 ```text
 Toeic_Pro/
-├── docker-compose-all.yml         # File Docker Compose khởi chạy toàn bộ hệ thống
-├── docker-compose-kafka.yml       # Docker Compose chạy độc lập cụm Kafka & Kafka UI
-├── .env                           # Biến môi trường chung (Cloudflare R2, DB credentials)
-│
-├── frontend/                      # Ứng dụng Web Client (Next.js 14, React 18, Tailwind CSS)
-├── gateway/                       # API Gateway (Spring Cloud Gateway, Port 8080)
-├── userservice/                   # User Profile & Target Service (Port 8081)
-├── subscriptionservice/           # Subscription & VIP Plan Service (Port 8082)
-├── paymentservice/                # Payment Transaction & Webhook Service (Port 8083)
-├── examservice/                   # Exam, Question Bank & Scoring Service (Port 8084)
-├── courseservice/                 # Course, Lesson & Progress Service (Port 8085)
-├── notificationservice/           # Notification & Email Template Service (Port 8086)
-└── .doc/                          # Tài liệu thiết kế hệ thống, file SQL seed, template đề thi mẫu
+├── frontend/              # Next.js
+├── gateway/               # API Gateway
+├── userservice/
+├── subscriptionservice/
+├── paymentservice/
+├── examservice/
+├── notificationservice/
+├── vocabservice/
+├── docker/                # Script khởi tạo database MySQL
+├── docker-compose-all.yml
+├── docker-compose-kafka.yml
+└── .doc/                  # Tài liệu, dữ liệu seed, Postman
 ```
 
----
+## 7. Chạy hệ thống
 
-## 6. Hướng dẫn Khởi chạy Hệ thống
+Yêu cầu: Docker Compose, JDK 25, Node.js 20+.
 
-### 6.1. Yêu cầu Môi trường
-- **Docker & Docker Compose** (khuyên dùng Docker Desktop bản mới nhất).
-- **JDK 25** (nếu chạy build local bằng Maven).
-- **Node.js 20+** & **npm** (nếu chạy frontend local).
-
-### 6.2. Khởi chạy toàn bộ hệ thống bằng Docker Compose
-Chạy toàn bộ cụm Hạ tầng (MySQL, Redis, Consul, Keycloak, Kafka) và 7 Microservices + Frontend chỉ bằng 1 câu lệnh:
+Compose dùng image có sẵn trên máy (frontend tự build), nên build image backend trước:
 
 ```bash
+for s in gateway userservice subscriptionservice paymentservice examservice notificationservice; do
+  (cd $s && ./mvnw -Pprod -DskipTests verify jib:dockerBuild)
+done
 docker compose -f docker-compose-all.yml up -d
 ```
 
-### 6.3. Kiểm tra Trạng thái Dịch vụ
-- **API Gateway:** [http://localhost:8080](http://localhost:8080)
-- **Frontend App:** [http://localhost:3000](http://localhost:3000)
-- **Consul Discovery UI:** [http://localhost:8500](http://localhost:8500)
-- **Keycloak Admin Console:** [http://localhost:9080](http://localhost:9080) *(Tài khoản: `admin` / `admin`)*
-- **Kafka UI:** [http://localhost:8989](http://localhost:8989)
-- **Health Check Endpoint:** `http://localhost:8080/management/health`
+- Frontend: <http://localhost:3000>
+- Gateway health: <http://localhost:8080/management/health>
+- Consul: <http://localhost:8500>
+- Keycloak: <http://localhost:9080> (mặc định `admin` / `admin`, chỉ dùng cho local)
+- Kafka UI: <http://localhost:8989>
+
+Chạy test: các service JHipster **bỏ qua test mặc định**.
+
+```bash
+./mvnw verify -DskipTests=false -DskipITs=false
+```

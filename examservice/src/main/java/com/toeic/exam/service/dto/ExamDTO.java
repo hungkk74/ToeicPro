@@ -39,8 +39,18 @@ public class    ExamDTO implements Serializable {
     @NotNull
     private Boolean isPublished;
 
+    private Boolean isVipOnly;
+
     @NotNull
     private Instant createdAt;
+
+    public Boolean getIsVipOnly() {
+        return isVipOnly;
+    }
+
+    public void setIsVipOnly(Boolean isVipOnly) {
+        this.isVipOnly = isVipOnly;
+    }
 
     public Long getId() {
         return id;

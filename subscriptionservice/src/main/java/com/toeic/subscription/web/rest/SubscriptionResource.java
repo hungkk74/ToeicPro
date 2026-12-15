@@ -2,6 +2,7 @@ package com.toeic.subscription.web.rest;
 
 import com.toeic.subscription.repository.SubscriptionRepository;
 import com.toeic.subscription.service.SubscriptionService;
+import com.toeic.subscription.service.dto.GrantRequestDTO;
 import com.toeic.subscription.service.dto.MySubscriptionDTO;
 import com.toeic.subscription.service.dto.SubscriptionDTO;
 import com.toeic.subscription.security.AuthoritiesConstants;
@@ -148,22 +149,15 @@ public class SubscriptionResource {
      * {@code GET  /subscriptions} : get all the Subscriptions.
      *
      * @param pageable the pagination information.
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Subscriptions in body.
      */
     @GetMapping("")
     @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<List<SubscriptionDTO>> getAllSubscriptions(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of Subscriptions");
-        Page<SubscriptionDTO> page;
-        if (eagerload) {
-            page = subscriptionService.findAllWithEagerRelationships(pageable);
-        } else {
-            page = subscriptionService.findAll(pageable);
-        }
+        Page<SubscriptionDTO> page = subscriptionService.findAll(pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
@@ -219,5 +213,22 @@ public class SubscriptionResource {
         return ResponseEntity.ok(subscriptionService.getMySubscription(currentUser));
     }
 
+    /**
+     * {@code POST  /subscriptions/me/trial} : one free trial per user.
+     */
+    @PostMapping("/me/trial")
+    public ResponseEntity<MySubscriptionDTO> startTrial() {
+        String currentUser = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new AccessDeniedException("Yêu cầu đăng nhập"));
+        String email = SecurityUtils.getCurrentUserEmail().filter(e -> e.length() <= 254).orElse(null);
+        return ResponseEntity.ok(subscriptionService.startTrial(currentUser, email));
+    }
 
+    /**
+     * {@code POST  /subscriptions/grant} : admin gives a user a plan's duration for free.
+     */
+    @PostMapping("/grant")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
+    public ResponseEntity<SubscriptionDTO> grant(@Valid @RequestBody GrantRequestDTO request) {
+        return ResponseEntity.ok(subscriptionService.grant(request.userId().trim(), request.planId()));
+    }
 }

@@ -90,6 +90,11 @@ export default function RegisterModal({
       return;
     }
 
+    if (cleanUsername.length > 36) {
+      setErrorMessage('Tên đăng nhập tối đa 36 ký tự.');
+      return;
+    }
+
     // Kiểm tra email
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setErrorMessage('Vui lòng nhập địa chỉ email hợp lệ.');
@@ -97,8 +102,8 @@ export default function RegisterModal({
     }
 
     // Kiểm tra mật khẩu
-    if (password.length < 4) {
-      setErrorMessage('Mật khẩu phải có ít nhất 4 ký tự.');
+    if (password.length < 8) {
+      setErrorMessage('Mật khẩu phải có ít nhất 8 ký tự.');
       return;
     }
 
@@ -226,6 +231,7 @@ export default function RegisterModal({
                 type="text"
                 required
                 value={username}
+                maxLength={36}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Ví dụ: hocvien2026"
                 className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors"
@@ -269,7 +275,7 @@ export default function RegisterModal({
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Tối thiểu 4 ký tự"
+                placeholder="Tối thiểu 8 ký tự"
                 className="w-full pl-9 pr-10 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-colors"
                 autoComplete="new-password"
               />

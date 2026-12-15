@@ -73,6 +73,7 @@ let refreshTokenPromise: Promise<string | null> | null = null;
 async function refreshAccessToken(): Promise<string | null> {
   const refreshToken = getStoredRefreshToken();
   if (!refreshToken) {
+    setStoredToken(null);
     return null;
   }
 
@@ -88,7 +89,8 @@ async function refreshAccessToken(): Promise<string | null> {
         body: JSON.stringify({ refresh_token: refreshToken }),
       });
 
-      if (!res.ok) {
+      // Only a rejected refresh token ends the session; a network or server error keeps it for the next try.
+      if (res.status === 401) {
         setStoredToken(null);
         setStoredRefreshToken(null);
         if (typeof window !== 'undefined') {
@@ -96,6 +98,7 @@ async function refreshAccessToken(): Promise<string | null> {
         }
         return null;
       }
+      if (!res.ok) return null;
 
       const data = await res.json();
       if (data.success && data.access_token) {
@@ -165,9 +168,6 @@ export async function fetchApi<T = unknown>(
         ...fetchOptions,
         headers,
       });
-    } else {
-      setStoredToken(null);
-      setStoredRefreshToken(null);
     }
   }
 

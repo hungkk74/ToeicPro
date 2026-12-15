@@ -1,13 +1,9 @@
 package com.toeic.payment.service.dto;
 
-import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
- * Checkout request for exactly one of a VIP plan or a single course. The price is always looked up server-side.
+ * Checkout request for a VIP plan. The price is always looked up server-side; {@code couponCode} is optional.
  */
-public record CheckoutRequestDTO(Long planId, Long courseId) {
-    @AssertTrue(message = "Chỉ chọn một trong planId hoặc courseId")
-    public boolean isExactlyOneTarget() {
-        return (planId == null) != (courseId == null);
-    }
-}
+public record CheckoutRequestDTO(@NotNull Long planId, @Size(max = 50) String couponCode) {}

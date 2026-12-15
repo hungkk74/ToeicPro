@@ -15,8 +15,8 @@ export default function Navbar() {
   const navItems = [
     { label: 'Trang chủ', href: '/', exact: true },
     { label: 'Đề thi', href: '/de-thi', pattern: /^\/(de-thi|exam)/ },
-    { label: 'Khóa học', href: '/khoa-hoc', pattern: /^\/khoa-hoc/ },
     { label: 'Từ vựng', href: '/vocab', pattern: /^\/vocab/ },
+    { label: 'Gói VIP', href: '/goi-vip', pattern: /^\/goi-vip/ },
   ];
 
   const isItemActive = (item: { href: string; exact?: boolean; pattern?: RegExp }) => {

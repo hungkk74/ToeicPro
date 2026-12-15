@@ -144,21 +144,14 @@ public class PartResource {
     /**
      * {@code GET  /parts} : get all the Parts.
      *
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Parts in body.
      */
     @GetMapping("")
     public ResponseEntity<List<PartDTO>> getAllParts(
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get a page of Parts");
-        Page<PartDTO> page;
-        if (eagerload) {
-            page = partService.findAllWithEagerRelationships(pageable);
-        } else {
-            page = partService.findAll(pageable);
-        }
+        Page<PartDTO> page = partService.findAll(pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

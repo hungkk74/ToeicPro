@@ -63,19 +63,13 @@ public class PartService {
     @Transactional(readOnly = true)
     public Page<PartDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get a page of Parts");
-        return findAllWithEagerRelationships(pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<PartDTO> findAllWithEagerRelationships(Pageable pageable) {
-        LOG.debug("Request to get a page of Parts with eager relationships");
-        return partRepository.findAllWithEagerRelationships(pageable).map(partMapper::toDto);
+        return partRepository.findAllWithToOneRelationships(pageable).map(partMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<PartDTO> findOne(Long id) {
         LOG.debug("Request to get Part : {}", id);
-        return partRepository.findOneWithEagerRelationships(id).map(partMapper::toDto);
+        return partRepository.findOneWithToOneRelationships(id).map(partMapper::toDto);
     }
 
     @CacheEvict(cacheNames = "examTake", allEntries = true)

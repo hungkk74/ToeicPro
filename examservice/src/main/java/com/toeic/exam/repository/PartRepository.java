@@ -14,14 +14,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface PartRepository extends JpaRepository<Part, Long> {
-    default Optional<Part> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<Part> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
     @Query(value = "select part from Part part left join fetch part.exam", countQuery = "select count(part) from Part part")
     Page<Part> findAllWithToOneRelationships(Pageable pageable);
 

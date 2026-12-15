@@ -16,10 +16,12 @@ import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCusto
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import tech.jhipster.config.JHipsterProperties;
 
 @Configuration
-@EnableCaching
+// Outside the transaction advice, so evictions run after commit and cache hits open no transaction.
+@EnableCaching(order = Ordered.LOWEST_PRECEDENCE - 1)
 public class CacheConfiguration {
 
     @Bean
@@ -70,9 +72,6 @@ public class CacheConfiguration {
     public JCacheManagerCustomizer cacheManagerCustomizer(javax.cache.configuration.Configuration<Object, Object> jcacheConfiguration) {
         return cm -> {
             createCache(cm, com.toeic.exam.domain.Exam.class.getName(), jcacheConfiguration);
-            createCache(cm, com.toeic.exam.domain.Part.class.getName(), jcacheConfiguration);
-            createCache(cm, com.toeic.exam.domain.QuestionGroup.class.getName(), jcacheConfiguration);
-            createCache(cm, com.toeic.exam.domain.Question.class.getName(), jcacheConfiguration);
             createCache(cm, "examTake", jcacheConfiguration);
             // jhipster-needle-redis-add-entry
         };

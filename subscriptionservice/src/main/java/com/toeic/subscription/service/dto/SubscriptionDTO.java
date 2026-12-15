@@ -29,7 +29,18 @@ public class SubscriptionDTO implements Serializable {
 
     private Instant createdAt;
 
+    @Size(max = 254)
+    private String email;
+
     private PlanDTO plan;
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
     public Long getId() {
         return id;

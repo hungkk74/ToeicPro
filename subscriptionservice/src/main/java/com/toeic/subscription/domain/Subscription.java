@@ -45,6 +45,10 @@ public class Subscription implements Serializable {
     @Column(name = "created_at")
     private Instant createdAt;
 
+    @Size(max = 254)
+    @Column(name = "email", length = 254)
+    private String email;
+
     @ManyToOne(fetch = FetchType.LAZY)
     private Plan plan;
 
@@ -126,6 +130,19 @@ public class Subscription implements Serializable {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getEmail() {
+        return this.email;
+    }
+
+    public Subscription email(String email) {
+        this.email = email;
+        return this;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public Plan getPlan() {

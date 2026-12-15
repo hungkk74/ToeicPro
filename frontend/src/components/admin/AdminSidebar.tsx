@@ -1,24 +1,21 @@
 'use client';
 
-import { LayoutDashboard, FileText, Users, GraduationCap, Server, ExternalLink } from 'lucide-react';
-import { COURSES_ENABLED } from '@/config/features';
+import { LayoutDashboard, FileText, Users, Server, ExternalLink, Crown } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'exams' | 'users' | 'courses' | 'services';
+export type AdminTab = 'overview' | 'exams' | 'users' | 'vip' | 'services';
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
   onSelectTab: (tab: AdminTab) => void;
 }
 
-const ALL_NAV_ITEMS: { id: AdminTab; label: string; icon: React.ElementType }[] = [
+export const NAV_ITEMS: { id: AdminTab; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
   { id: 'exams', label: 'Đề thi', icon: FileText },
   { id: 'users', label: 'Tài khoản', icon: Users },
-  { id: 'courses', label: 'Khóa học', icon: GraduationCap },
+  { id: 'vip', label: 'Gói VIP', icon: Crown },
   { id: 'services', label: 'Hạ tầng dịch vụ', icon: Server },
 ];
-
-export const NAV_ITEMS = COURSES_ENABLED ? ALL_NAV_ITEMS : ALL_NAV_ITEMS.filter((item) => item.id !== 'courses');
 
 const CONSOLES = [
   { label: 'Keycloak', href: 'http://localhost:9080/admin/master/console/#/jhipster' },

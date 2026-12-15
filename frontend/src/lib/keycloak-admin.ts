@@ -32,8 +32,13 @@ export function getKeycloakAdminUrl(): string {
 }
 
 export async function getAdminToken(keycloakBase: string): Promise<string> {
-  const adminUsername = process.env.KEYCLOAK_ADMIN_USERNAME || 'admin';
-  const adminPassword = process.env.KEYCLOAK_ADMIN_PASSWORD || 'admin';
+  // The admin/admin fallback is for local development only.
+  const devDefault = process.env.NODE_ENV === 'production' ? undefined : 'admin';
+  const adminUsername = process.env.KEYCLOAK_ADMIN_USERNAME || devDefault;
+  const adminPassword = process.env.KEYCLOAK_ADMIN_PASSWORD || devDefault;
+  if (!adminUsername || !adminPassword) {
+    throw new Error('KEYCLOAK_ADMIN_USERNAME and KEYCLOAK_ADMIN_PASSWORD are required');
+  }
 
   const adminTokenParams = new URLSearchParams({
     client_id: 'admin-cli',
@@ -48,6 +53,7 @@ export async function getAdminToken(keycloakBase: string): Promise<string> {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: adminTokenParams.toString(),
+      signal: AbortSignal.timeout(8000),
     }
   );
 
@@ -189,6 +195,13 @@ export async function fetchUsersWithRoles(
   });
 }
 
+async function adminRequest(url: string, init: RequestInit): Promise<void> {
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8000) });
+  if (!res.ok) {
+    throw new Error(`Keycloak từ chối cập nhật quyền (HTTP ${res.status})`);
+  }
+}
+
 export async function updateUserAdminRole(
   keycloakBase: string,
   adminToken: string,
@@ -213,7 +226,7 @@ export async function updateUserAdminRole(
   const adminsGroup = groups.find((g: { name: string }) => g.name === 'Admins');
 
   if (makeAdmin) {
-    await fetch(
+    await adminRequest(
       `${keycloakBase}/admin/realms/jhipster/users/${userId}/role-mappings/realm`,
       {
         method: 'POST',
@@ -226,7 +239,7 @@ export async function updateUserAdminRole(
     );
 
     if (adminsGroup) {
-      await fetch(
+      await adminRequest(
         `${keycloakBase}/admin/realms/jhipster/users/${userId}/groups/${adminsGroup.id}`,
         {
           method: 'PUT',
@@ -235,7 +248,7 @@ export async function updateUserAdminRole(
       );
     }
   } else {
-    await fetch(
+    await adminRequest(
       `${keycloakBase}/admin/realms/jhipster/users/${userId}/role-mappings/realm`,
       {
         method: 'DELETE',
@@ -248,7 +261,7 @@ export async function updateUserAdminRole(
     );
 
     if (adminsGroup) {
-      await fetch(
+      await adminRequest(
         `${keycloakBase}/admin/realms/jhipster/users/${userId}/groups/${adminsGroup.id}`,
         {
           method: 'DELETE',

@@ -10,8 +10,8 @@ import AdminSidebar, { AdminTab, NAV_ITEMS } from '@/components/admin/AdminSideb
 import AdminOverviewTab from '@/components/admin/AdminOverviewTab';
 import AdminExamsTab from '@/components/admin/AdminExamsTab';
 import AdminUsersTab from '@/components/admin/AdminUsersTab';
-import AdminCoursesTab from '@/components/admin/AdminCoursesTab';
 import AdminServicesTab from '@/components/admin/AdminServicesTab';
+import AdminVipTab from '@/components/admin/AdminVipTab';
 import LoginModal from '@/components/account/LoginModal';
 
 export default function AdminPage() {
@@ -107,7 +107,7 @@ export default function AdminPage() {
           )}
           {activeTab === 'exams' && <AdminExamsTab />}
           {activeTab === 'users' && <AdminUsersTab />}
-          {activeTab === 'courses' && <AdminCoursesTab />}
+          {activeTab === 'vip' && <AdminVipTab />}
           {activeTab === 'services' && <AdminServicesTab />}
         </main>
       </div>

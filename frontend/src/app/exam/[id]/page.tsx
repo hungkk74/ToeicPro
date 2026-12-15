@@ -1,7 +1,8 @@
 'use client';
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { Loader2, Lock } from 'lucide-react';
 import ExamHeader from '@/components/exam/ExamHeader';
 import ExamFixedAudioPlayer from '@/components/exam/ExamFixedAudioPlayer';
 import { ExamWorkspace } from '@/components/exam/ExamWorkspace';
@@ -9,6 +10,7 @@ import { ExamModalsContainer } from '@/components/exam/ExamModalsContainer';
 import { useExamRunner } from '@/hooks/useExamRunner';
 import { useExamAudio } from '@/hooks/useExamAudio';
 import BackendUnavailableNotice from '@/components/common/BackendUnavailableNotice';
+import VipNotice from '@/components/vip/VipNotice';
 
 export default function ExamRoomPage() {
   const params = useParams();
@@ -27,6 +29,28 @@ export default function ExamRoomPage() {
         <span className="text-sm font-medium text-slate-600">
           Đang tải đề thi và câu hỏi từ hệ thống...
         </span>
+      </div>
+    );
+  }
+
+  if (runner.vipRequired) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans">
+        <div role="status" className="max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center">
+          <Lock aria-hidden="true" className="mx-auto h-6 w-6 text-slate-500" />
+          <h1 className="mt-3 text-lg font-bold text-slate-900">Đề thi dành riêng cho VIP</h1>
+          <p className="mt-2 text-sm text-slate-600">
+            {runner.currentUser ? 'Gói VIP của bạn chưa có hiệu lực.' : 'Hãy đăng nhập tài khoản VIP để làm đề này.'}
+          </p>
+          <div className="mt-5 flex justify-center gap-3">
+            <Link href="/goi-vip" className="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700">
+              Xem gói VIP
+            </Link>
+            <Link href="/de-thi" className="inline-flex h-10 items-center rounded-lg border border-slate-200 px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              Về danh sách đề
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
@@ -92,6 +116,11 @@ export default function ExamRoomPage() {
           audio.isListeningPart && audio.activeAudioUrl ? 'pt-36 sm:pt-28' : 'pt-20'
         } bg-slate-50 min-h-screen`}
       >
+        {runner.isReviewMode && (
+          <div className="mx-auto mb-3 max-w-7xl px-4 empty:hidden">
+            <VipNotice review={runner.reviewDetails} />
+          </div>
+        )}
         <ExamWorkspace
           currentQData={runner.currentQData}
           currentQuestion={runner.currentQuestion}

@@ -106,6 +106,11 @@ public class NotificationService {
         return notificationRepository.markAllAsReadForUser(userId);
     }
 
+    @Transactional(readOnly = true)
+    public boolean isEventProcessed(String eventKey) {
+        return notificationRepository.existsByEventKey(eventKey);
+    }
+
     // The unique event_key index is the backstop when two deliveries of one event race past the exists check.
     public boolean createFromEvent(String userId, String eventKey, NotificationType type, String title, String content, String targetUrl) {
         if (notificationRepository.existsByEventKey(eventKey)) {

@@ -14,14 +14,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface QuestionGroupRepository extends JpaRepository<QuestionGroup, Long> {
-    default Optional<QuestionGroup> findOneWithEagerRelationships(Long id) {
-        return this.findOneWithToOneRelationships(id);
-    }
-
-    default Page<QuestionGroup> findAllWithEagerRelationships(Pageable pageable) {
-        return this.findAllWithToOneRelationships(pageable);
-    }
-
     @Query(
         value = "select questionGroup from QuestionGroup questionGroup left join fetch questionGroup.part",
         countQuery = "select count(questionGroup) from QuestionGroup questionGroup"

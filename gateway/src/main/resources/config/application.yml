@@ -155,40 +155,21 @@ spring:
                   args:
                     name: paymentserviceCB
 
-            - id: paymentservice-webhooks-route
-              uri: lb://paymentservice
-              predicates:
-                - Path=/api/payment-webhook-logs, /api/payment-webhook-logs/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: paymentserviceCB
-
             # --- Exam Service ---
             - id: examservice-route
               uri: lb://examservice
               predicates:
-                - Path=/api/exams, /api/exams/**, /api/parts, /api/parts/**, /api/question-groups, /api/question-groups/**, /api/questions, /api/questions/**, /api/exam-attempts, /api/exam-attempts/**, /api/user-answers, /api/user-answers/**, /api/storage, /api/storage/**
+                - Path=/api/exams, /api/exams/**, /api/parts, /api/parts/**, /api/question-groups, /api/question-groups/**, /api/questions, /api/questions/**, /api/exam-attempts, /api/exam-attempts/**, /api/storage, /api/storage/**
               filters:
                 - name: CircuitBreaker
                   args:
                     name: examserviceCB
 
-            # --- Course Service ---
-            - id: courseservice-route
-              uri: lb://courseservice
-              predicates:
-                - Path=/api/courses, /api/courses/**, /api/chapters, /api/chapters/**, /api/lessons, /api/lessons/**, /api/course-enrollments, /api/course-enrollments/**, /api/lesson-progresses, /api/lesson-progresses/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: courseserviceCB
-
             # --- Notification Service ---
             - id: notificationservice-route
               uri: lb://notificationservice
               predicates:
-                - Path=/api/notifications, /api/notifications/**, /api/notification-templates, /api/notification-templates/**, /api/notification-logs, /api/notification-logs/**
+                - Path=/api/notifications, /api/notifications/**, /api/notification-templates, /api/notification-templates/**
               filters:
                 - name: CircuitBreaker
                   args:

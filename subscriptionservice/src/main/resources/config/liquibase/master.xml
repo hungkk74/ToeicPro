@@ -19,5 +19,7 @@
     <include file="config/liquibase/changelog/20231221024222_added_entity_constraints_Subscription.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20231221024322_added_entity_constraints_PaymentTransaction.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
+    <include file="config/liquibase/changelog/20261212000000_add_subscription_indexes.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261215000000_subscription_email.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

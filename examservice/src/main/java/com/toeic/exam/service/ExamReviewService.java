@@ -7,6 +7,7 @@ import com.toeic.exam.domain.UserAnswer;
 import com.toeic.exam.domain.enumeration.AttemptStatus;
 import com.toeic.exam.repository.ExamAttemptRepository;
 import com.toeic.exam.repository.UserAnswerRepository;
+import com.toeic.exam.security.AuthoritiesConstants;
 import com.toeic.exam.security.SecurityUtils;
 import com.toeic.exam.service.dto.review.ExamReviewDTO;
 import com.toeic.exam.service.dto.review.PartScoreSummaryDTO;
@@ -20,26 +21,28 @@ import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Service xử lý xem lại và thống kê bài thi TOEIC.
  */
+// No class transaction: the VIP check is an HTTP call, and both queries fetch everything read below.
 @Service
-@Transactional(readOnly = true)
 public class ExamReviewService {
 
     private static final Logger LOG = LoggerFactory.getLogger(ExamReviewService.class);
 
     private final ExamAttemptRepository examAttemptRepository;
     private final UserAnswerRepository userAnswerRepository;
+    private final SubscriptionClient subscriptionClient;
 
     public ExamReviewService(
         ExamAttemptRepository examAttemptRepository,
-        UserAnswerRepository userAnswerRepository
+        UserAnswerRepository userAnswerRepository,
+        SubscriptionClient subscriptionClient
     ) {
         this.examAttemptRepository = examAttemptRepository;
         this.userAnswerRepository = userAnswerRepository;
+        this.subscriptionClient = subscriptionClient;
     }
 
     public ExamReviewDTO getExamReview(Long attemptId) {
@@ -55,6 +58,9 @@ public class ExamReviewService {
         SecurityUtils.checkOwnershipOrAdmin(attempt.getUserId(), "Bạn không có quyền xem lại bài thi này!");
 
         boolean canViewAnswers = attempt.canViewAnswers();
+        // Explanations and transcripts are the VIP benefit; answers and scores stay free.
+        Boolean vip = canViewAnswers ? vipStatus() : null;
+        boolean showDetails = Boolean.TRUE.equals(vip);
 
         List<UserAnswer> userAnswers = userAnswerRepository.findByExamAttemptIdWithQuestion(attemptId);
 
@@ -79,7 +85,7 @@ public class ExamReviewService {
 
             // Chỉ đính kèm transcript nếu được phép xem đáp án và câu làm sai và có passageText
             String transcript = null;
-            if (canViewAnswers && Boolean.FALSE.equals(ua.getIsCorrect()) && q != null && q.getQuestionGroup() != null) {
+            if (showDetails && Boolean.FALSE.equals(ua.getIsCorrect()) && q != null && q.getQuestionGroup() != null) {
                 transcript = q.getQuestionGroup().getPassageText();
             }
 
@@ -97,7 +103,7 @@ public class ExamReviewService {
                 ua.getSelectedOption(),
                 canViewAnswers && q != null ? q.getCorrectOption() : null,
                 canViewAnswers ? ua.getIsCorrect() : null,
-                canViewAnswers && q != null ? q.getExplanation() : null,
+                showDetails && q != null ? q.getExplanation() : null,
                 transcript,
                 ua.getTimeSpentSeconds()
             );
@@ -133,7 +139,15 @@ public class ExamReviewService {
             attempt.getCompletedAt(),
             partSummaries,
             questionReviews,
-            canViewAnswers
+            canViewAnswers,
+            vip
         );
+    }
+
+    private Boolean vipStatus() {
+        if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
+            return true;
+        }
+        return SecurityUtils.getCurrentUserLogin().map(subscriptionClient::hasActiveSubscription).orElse(null);
     }
 }

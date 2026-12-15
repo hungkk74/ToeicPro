@@ -2,11 +2,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import HomeHero from '@/components/home/HomeHero';
 import ExamListPage from '@/components/home/ExamListPage';
-import CourseCatalog from '@/components/home/CourseCatalog';
 import { fetchExamsFromBackend } from '@/services/examService';
-import { fetchCoursesFromBackend } from '@/services/courseService';
-import { COURSES_ENABLED } from '@/config/features';
-import { CourseItem } from '@/types/course';
 import { ExamItem } from '@/types/examList';
 import type { ExamMetaMap } from '@/hooks/useLatestResult';
 
@@ -21,10 +17,7 @@ const CATEGORY_MAP: Record<string, ExamItem['category']> = {
 };
 
 export default async function HomePage() {
-  const [backendExams, backendCourses] = await Promise.all([
-    fetchExamsFromBackend(),
-    COURSES_ENABLED ? fetchCoursesFromBackend() : Promise.resolve([]),
-  ]);
+  const backendExams = await fetchExamsFromBackend();
 
   const examCards: ExamItem[] =
     backendExams && backendExams.length > 0
@@ -60,6 +53,7 @@ export default async function HomePage() {
           source: examSource,
           targetScore: examTargetScore,
           status: 'untaken' as const,
+            vipOnly: e.isVipOnly === true,
           audioAccents: isReading ? 'Bài thi Đọc' : 'Audio: 4 Giọng đọc',
           listeningQuestions: isReading ? 0 : 100,
           readingQuestions: isListening ? 0 : (e.totalQuestions || 100),
@@ -70,21 +64,6 @@ export default async function HomePage() {
   const examMeta: ExamMetaMap = Object.fromEntries(
     backendExams.map((e) => [e.id, { category: e.category, totalQuestions: e.totalQuestions }]),
   );
-
-  const courses: CourseItem[] =
-    backendCourses && backendCourses.length > 0
-      ? backendCourses.map((c) => ({
-        id: c.id,
-        tag: 'TOEIC Pro Master',
-        tagClass: 'bg-slate-100 text-slate-700',
-        title: c.title,
-        desc: c.description || 'Khóa học ôn luyện TOEIC chuẩn format quốc tế.',
-        lessons: '36 bài giảng video',
-        tests: '10 bài test thực hành',
-        price: c.price ? `${Math.round(c.price).toLocaleString('vi-VN')}₫` : '1.890.000₫',
-        originalPrice: '2.500.000₫',
-      }))
-      : [];
 
   return (
     <div className="bg-white text-slate-900 antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950 font-sans">
@@ -100,14 +79,6 @@ export default async function HomePage() {
             <ExamListPage initialExams={examCards} preview />
           </div>
         </section>
-
-        {courses.length > 0 && (
-          <section className="border-t border-slate-100 bg-white py-16 lg:py-20">
-            <div className="max-w-7xl mx-auto px-6">
-              <CourseCatalog courses={courses} preview />
-            </div>
-          </section>
-        )}
       </main>
 
       <Footer />

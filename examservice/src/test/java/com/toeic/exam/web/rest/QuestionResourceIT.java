@@ -4,7 +4,6 @@ import static com.toeic.exam.domain.QuestionAsserts.*;
 import static com.toeic.exam.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
-import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -18,19 +17,15 @@ import com.toeic.exam.service.QuestionService;
 import com.toeic.exam.service.dto.QuestionDTO;
 import com.toeic.exam.service.mapper.QuestionMapper;
 import jakarta.persistence.EntityManager;
-import java.util.ArrayList;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -88,14 +83,8 @@ class QuestionResourceIT {
     @Autowired
     private QuestionRepository questionRepository;
 
-    @Mock
-    private QuestionRepository questionRepositoryMock;
-
     @Autowired
     private QuestionMapper questionMapper;
-
-    @Mock
-    private QuestionService questionServiceMock;
 
     @Autowired
     private EntityManager em;
@@ -282,23 +271,6 @@ class QuestionResourceIT {
             .andExpect(jsonPath("$.[*].optionD").value(hasItem(DEFAULT_OPTION_D)))
             .andExpect(jsonPath("$.[*].correctOption").value(hasItem(DEFAULT_CORRECT_OPTION.toString())))
             .andExpect(jsonPath("$.[*].explanation").value(hasItem(DEFAULT_EXPLANATION)));
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllQuestionsWithEagerRelationshipsIsEnabled() throws Exception {
-        when(questionServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restQuestionMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
-
-        verify(questionServiceMock, times(1)).findAllWithEagerRelationships(any());
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllQuestionsWithEagerRelationshipsIsNotEnabled() throws Exception {
-        when(questionServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
-
-        restQuestionMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
-        verify(questionRepositoryMock, times(1)).findAll(any(Pageable.class));
     }
 
     @Test

@@ -106,11 +106,9 @@ public class SecurityConfiguration {
                     .pathMatchers("/api/authenticate").permitAll()
                     .pathMatchers("/api/auth/**").permitAll()
                     .pathMatchers(org.springframework.http.HttpMethod.GET, "/api/exams", "/api/exams/**").permitAll()
-                    .pathMatchers(org.springframework.http.HttpMethod.GET, "/api/courses", "/api/courses/**").permitAll()
                     .pathMatchers(org.springframework.http.HttpMethod.GET, "/api/plans", "/api/plans/**").permitAll()
                     // VNPay IPN and the payment return page carry no JWT; paymentservice verifies the VNPay checksum.
                     .pathMatchers(org.springframework.http.HttpMethod.GET, "/api/payment-transactions/vnpay-ipn", "/api/payment-transactions/vnpay-return").permitAll()
-                    .pathMatchers("/api/payment-webhook-logs/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .pathMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .pathMatchers("/api/**").authenticated()
                     .pathMatchers("/services/*/management/health/readiness").permitAll()

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="20261212000000-1" author="toeicpro">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="exam_attempt" indexName="idx_exam_attempt_user_status"/>
+        </preConditions>
+        <dropIndex indexName="idx_exam_attempt_user_status" tableName="exam_attempt"/>
+    </changeSet>
+    <changeSet id="20261212000000-2" author="toeicpro">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="exam" indexName="idx_exam_title"/>
+        </preConditions>
+        <dropIndex indexName="idx_exam_title" tableName="exam"/>
+    </changeSet>
+</databaseChangeLog>

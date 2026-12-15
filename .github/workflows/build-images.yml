@@ -9,7 +9,6 @@ on:
       - "subscriptionservice/**"
       - "paymentservice/**"
       - "examservice/**"
-      - "courseservice/**"
       - "notificationservice/**"
       - "vocabservice/**"
       - ".github/workflows/build-images.yml"
@@ -31,7 +30,6 @@ jobs:
           - subscriptionservice
           - paymentservice
           - examservice
-          - courseservice
           - notificationservice
           - vocabservice
     steps:

@@ -1,11 +1,13 @@
 'use client';
 
 import { Lock, ExternalLink } from 'lucide-react';
-import { QuestionReviewDTO } from '@/types/backend';
+import { ExamReviewDTO, QuestionReviewDTO } from '@/types/backend';
+import VipNotice from '@/components/vip/VipNotice';
 import { QuestionReviewCard } from './QuestionReviewCard';
 
 interface ScoreQuestionsTabProps {
   canViewAnswers: boolean;
+  review: ExamReviewDTO | null;
   completionPercentage: number;
   requiredQuestionsToUnlock: number;
   actualAnswered: number;
@@ -26,6 +28,7 @@ interface ScoreQuestionsTabProps {
 
 export function ScoreQuestionsTab({
   canViewAnswers,
+  review,
   completionPercentage,
   requiredQuestionsToUnlock,
   actualAnswered,
@@ -71,6 +74,7 @@ export function ScoreQuestionsTab({
 
   return (
     <div className="space-y-4 font-sans">
+      <VipNotice review={review} />
       {/* Subfilter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
         <div className="flex items-center gap-1.5 flex-wrap">

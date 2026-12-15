@@ -63,19 +63,13 @@ public class QuestionGroupService {
     @Transactional(readOnly = true)
     public Page<QuestionGroupDTO> findAll(Pageable pageable) {
         LOG.debug("Request to get a page of QuestionGroups");
-        return findAllWithEagerRelationships(pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<QuestionGroupDTO> findAllWithEagerRelationships(Pageable pageable) {
-        LOG.debug("Request to get a page of QuestionGroups with eager relationships");
-        return questionGroupRepository.findAllWithEagerRelationships(pageable).map(questionGroupMapper::toDto);
+        return questionGroupRepository.findAllWithToOneRelationships(pageable).map(questionGroupMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<QuestionGroupDTO> findOne(Long id) {
         LOG.debug("Request to get QuestionGroup : {}", id);
-        return questionGroupRepository.findOneWithEagerRelationships(id).map(questionGroupMapper::toDto);
+        return questionGroupRepository.findOneWithToOneRelationships(id).map(questionGroupMapper::toDto);
     }
 
     @CacheEvict(cacheNames = "examTake", allEntries = true)

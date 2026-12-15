@@ -3,6 +3,7 @@ package com.toeic.exam.web.rest;
 import com.toeic.exam.repository.ExamRepository;
 import com.toeic.exam.service.ExamBulkImportService;
 import com.toeic.exam.service.ExamService;
+import com.toeic.exam.service.VipAccessGuard;
 import com.toeic.exam.service.dto.ExamDTO;
 import com.toeic.exam.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
@@ -49,10 +50,18 @@ public class ExamResource {
 
     private final ExamRepository examRepository;
 
-    public ExamResource(ExamService examService, ExamBulkImportService examBulkImportService, ExamRepository examRepository) {
+    private final VipAccessGuard vipAccessGuard;
+
+    public ExamResource(
+        ExamService examService,
+        ExamBulkImportService examBulkImportService,
+        ExamRepository examRepository,
+        VipAccessGuard vipAccessGuard
+    ) {
         this.examService = examService;
         this.examBulkImportService = examBulkImportService;
         this.examRepository = examRepository;
+        this.vipAccessGuard = vipAccessGuard;
     }
 
     /**
@@ -226,6 +235,7 @@ public class ExamResource {
     public ResponseEntity<ExamTakeDTO> getExamForTaking(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Exam for taking : {}", id);
         ExamTakeDTO examTakeDTO = examService.getExamForTaking(id);
+        vipAccessGuard.requireVip(examTakeDTO.isVipOnly());
         return ResponseEntity.ok(examTakeDTO);
     }
 
