@@ -30,7 +30,6 @@ public class PaymentTransactionDTO implements Serializable {
 
     private Long planId;
 
-    private Long courseId;
 
     @Size(max = 254)
     private String customerEmail;
@@ -92,14 +91,6 @@ public class PaymentTransactionDTO implements Serializable {
 
     public void setSubscriptionId(Long subscriptionId) {
         this.subscriptionId = subscriptionId;
-    }
-
-    public Long getCourseId() {
-        return courseId;
-    }
-
-    public void setCourseId(Long courseId) {
-        this.courseId = courseId;
     }
 
     public Long getPlanId() {
@@ -220,7 +211,6 @@ public class PaymentTransactionDTO implements Serializable {
             ", userId='" + getUserId() + "'" +
             ", subscriptionId=" + getSubscriptionId() +
             ", planId=" + getPlanId() +
-            ", courseId=" + getCourseId() +
             ", amount=" + getAmount() +
             ", currency='" + getCurrency() + "'" +
             ", gateway='" + getGateway() + "'" +

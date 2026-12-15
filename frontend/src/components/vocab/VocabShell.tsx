@@ -10,8 +10,7 @@ import { EmptyState, LoadingBlock } from './VocabUi';
 
 const TABS = [
   { label: 'Tổng quan', href: '/vocab', exact: true },
-  { label: 'Học', href: '/vocab/learn' },
-  { label: 'Ôn tập', href: '/vocab/review' },
+  { label: 'Flashcard', href: '/vocab/learn' },
   { label: 'Luyện tập', href: '/vocab/practice' },
   { label: 'Thi đấu', href: '/vocab/challenge' },
   { label: 'Xếp hạng', href: '/vocab/leaderboard' },

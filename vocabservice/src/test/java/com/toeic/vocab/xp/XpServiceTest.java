@@ -4,20 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.toeic.vocab.common.CurrentUser;
-import com.toeic.vocab.common.VocabProperties;
-import com.toeic.vocab.stats.DailyStatRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,46 +25,38 @@ class XpServiceTest {
     private static final CurrentUser USER = new CurrentUser("u1", "Tester");
 
     private final XpRepository xpRepository = mock(XpRepository.class);
-    private final DailyStatRepository dailyStatRepository = mock(DailyStatRepository.class);
     private XpService xpService;
 
     @BeforeEach
     void setUp() {
-        VocabProperties properties = new VocabProperties(15, 10, null, null, null);
-        xpService = new XpService(xpRepository, dailyStatRepository, properties, CLOCK);
-        when(xpRepository.insertEvent(anyString(), any(), anyString(), any(), anyInt(), any())).thenReturn(true);
+        xpService = new XpService(xpRepository, CLOCK);
     }
 
     @Test
-    void grantsUpToTheDailyCapThenZero() {
-        when(dailyStatRepository.lockPracticeXp("u1", TODAY)).thenReturn(7);
+    void grantsTheXpAndCreditsTotalAndWeek() {
+        when(xpRepository.insertEvent(anyString(), any(), anyString(), any(), anyInt(), any())).thenReturn(true);
 
-        int granted = xpService.award(USER, XpSource.PRACTICE, List.of("1", "2", "3"), 2);
+        assertThat(xpService.award(USER, XpSource.CHALLENGE, "9", 180)).isEqualTo(180);
 
-        // 3 left under the cap of 10: 2 + 1 + 0, every word still recorded so it cannot earn again today.
-        assertThat(granted).isEqualTo(3);
-        verify(xpRepository).insertEvent("u1", XpSource.PRACTICE, "1", TODAY, 2, CLOCK.instant());
-        verify(xpRepository).insertEvent("u1", XpSource.PRACTICE, "2", TODAY, 1, CLOCK.instant());
-        verify(xpRepository).insertEvent("u1", XpSource.PRACTICE, "3", TODAY, 0, CLOCK.instant());
-        verify(dailyStatRepository).addPracticeXp("u1", TODAY, 3);
-        verify(xpRepository).addTotal("u1", "Tester", 3);
-        verify(xpRepository).addWeekly(TODAY, "u1", "Tester", 3);
+        verify(xpRepository).insertEvent("u1", XpSource.CHALLENGE, "9", TODAY, 180, CLOCK.instant());
+        verify(xpRepository).addTotal("u1", "Tester", 180);
+        verify(xpRepository).addWeekly(TODAY, "u1", "Tester", 180);
     }
 
     @Test
     void duplicateEventEarnsNothing() {
-        when(dailyStatRepository.lockPracticeXp("u1", TODAY)).thenReturn(0);
-        when(xpRepository.insertEvent(eq("u1"), eq(XpSource.REVIEW), eq("42"), any(), anyInt(), any())).thenReturn(false);
+        when(xpRepository.insertEvent(anyString(), any(), anyString(), any(), anyInt(), any())).thenReturn(false);
 
-        assertThat(xpService.award(USER, XpSource.REVIEW, "42", 1)).isZero();
+        assertThat(xpService.award(USER, XpSource.CHALLENGE, "9", 180)).isZero();
+
         verify(xpRepository, never()).addTotal(anyString(), anyString(), anyInt());
         verify(xpRepository, never()).addWeekly(any(), anyString(), anyString(), anyInt());
     }
 
     @Test
-    void challengeIsNotCapped() {
-        assertThat(xpService.award(USER, XpSource.CHALLENGE, "9", 180)).isEqualTo(180);
-        verify(dailyStatRepository, never()).lockPracticeXp(anyString(), any());
-        verify(dailyStatRepository, never()).addPracticeXp(anyString(), any(), anyInt());
+    void zeroXpWritesNothing() {
+        assertThat(xpService.award(USER, XpSource.CHALLENGE, "9", 0)).isZero();
+
+        verify(xpRepository, never()).insertEvent(anyString(), any(), anyString(), any(), anyInt(), any());
     }
 }

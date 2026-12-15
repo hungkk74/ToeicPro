@@ -1,5 +1,5 @@
 import { ApiError, fetchApi } from '@/lib/api-client';
-import type { CheckoutResponseDTO, CouponDTO, MySubscriptionDTO, OrderHistoryDTO, PaymentResultDTO, PlanDTO } from '@/types/backend';
+import type { CheckoutResponseDTO, CouponDTO, MySubscriptionDTO, OrderHistoryDTO, PaymentMethod, PaymentResultDTO, PlanDTO } from '@/types/backend';
 
 const BASE = '/api/payment-transactions';
 
@@ -13,11 +13,11 @@ export function fetchMySubscription(): Promise<MySubscriptionDTO> {
   return fetchApi<MySubscriptionDTO>('/api/subscriptions/me');
 }
 
-/** Creates a VNPay order for a plan and returns the URL to send the browser to. */
-export function startCheckout(planId: number, couponCode?: string): Promise<CheckoutResponseDTO> {
+/** Creates an order for a plan with the chosen gateway and returns the URL to send the browser to. */
+export function startCheckout(planId: number, couponCode?: string, gateway: PaymentMethod = 'VNPAY'): Promise<CheckoutResponseDTO> {
   return fetchApi<CheckoutResponseDTO>(`${BASE}/checkout`, {
     method: 'POST',
-    body: JSON.stringify({ planId, couponCode: couponCode || null }),
+    body: JSON.stringify({ planId, couponCode: couponCode || null, gateway }),
   });
 }
 

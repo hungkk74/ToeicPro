@@ -16,6 +16,8 @@ public class ApplicationProperties {
 
     private final Vnpay vnpay = new Vnpay();
 
+    private final Momo momo = new Momo();
+
     // jhipster-needle-application-properties-property
 
     public Liquibase getLiquibase() {
@@ -24,6 +26,10 @@ public class ApplicationProperties {
 
     public Vnpay getVnpay() {
         return vnpay;
+    }
+
+    public Momo getMomo() {
+        return momo;
     }
 
     // jhipster-needle-application-properties-property-getter
@@ -98,6 +104,84 @@ public class ApplicationProperties {
 
         public void setExpireMinutes(int expireMinutes) {
             this.expireMinutes = expireMinutes;
+        }
+    }
+
+    /**
+     * MoMo merchant settings (v2 gateway). Keys come from the environment and are never committed; the sandbox keys MoMo
+     * publishes for testing are only set in the dev profile.
+     */
+    public static class Momo {
+
+        private String partnerCode;
+
+        private String accessKey;
+
+        private String secretKey;
+
+        private String endpoint;
+
+        private String redirectUrl;
+
+        private String ipnUrl;
+
+        public boolean isConfigured() {
+            return (
+                StringUtils.hasText(partnerCode) &&
+                StringUtils.hasText(accessKey) &&
+                StringUtils.hasText(secretKey) &&
+                StringUtils.hasText(endpoint) &&
+                StringUtils.hasText(redirectUrl) &&
+                StringUtils.hasText(ipnUrl)
+            );
+        }
+
+        public String getPartnerCode() {
+            return partnerCode;
+        }
+
+        public void setPartnerCode(String partnerCode) {
+            this.partnerCode = partnerCode;
+        }
+
+        public String getAccessKey() {
+            return accessKey;
+        }
+
+        public void setAccessKey(String accessKey) {
+            this.accessKey = accessKey;
+        }
+
+        public String getSecretKey() {
+            return secretKey;
+        }
+
+        public void setSecretKey(String secretKey) {
+            this.secretKey = secretKey;
+        }
+
+        public String getEndpoint() {
+            return endpoint;
+        }
+
+        public void setEndpoint(String endpoint) {
+            this.endpoint = endpoint;
+        }
+
+        public String getRedirectUrl() {
+            return redirectUrl;
+        }
+
+        public void setRedirectUrl(String redirectUrl) {
+            this.redirectUrl = redirectUrl;
+        }
+
+        public String getIpnUrl() {
+            return ipnUrl;
+        }
+
+        public void setIpnUrl(String ipnUrl) {
+            this.ipnUrl = ipnUrl;
         }
     }
 

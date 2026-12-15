@@ -7,7 +7,6 @@ export interface VocabTopic {
   level: number | null;
   wordCount: number;
   learnedCount: number;
-  masteredCount: number;
 }
 
 export interface VocabWord {
@@ -32,35 +31,19 @@ export interface PageResponse<T> {
   totalPages: number;
 }
 
-export type Rating = 'AGAIN' | 'HARD' | 'GOOD';
 export type QuizMode = 'MEANING' | 'FILL_BLANK';
 
-export interface ReviewSummary {
-  fresh: number;
-  learning: number;
-  mastered: number;
-  dueNow: number;
+export interface FlashCardItem {
+  word: VocabWord;
+  /** False for a word the user has not learned yet. */
+  learned: boolean;
 }
-export interface NewWords {
-  words: VocabWord[];
+export interface FlashCards {
+  cards: FlashCardItem[];
   remainingToday: number;
 }
-export interface Learned {
-  wordId: number;
-  box: number;
-  nextReviewAt: string;
-  xpGained: number;
-}
-export interface DueCard {
-  word: VocabWord;
-  box: number;
-  nextReviewAt: string;
-}
-export interface ReviewResult {
-  wordId: number;
-  box: number;
-  nextReviewAt: string;
-  xpGained: number;
+export interface CardAnswered {
+  newlyLearned: boolean;
 }
 
 /** Sent before submission: never contains the correct option. */
@@ -92,7 +75,6 @@ export interface PracticeResult {
   sessionId: number;
   correct: number;
   total: number;
-  xpGained: number;
   results: QuestionResult[];
 }
 
@@ -139,7 +121,6 @@ export interface Leaderboard {
 }
 
 export interface VocabStats {
-  masteredWords: number;
   learnedWords: number;
   answered: number;
   correct: number;
@@ -171,12 +152,8 @@ export const vocabApi = {
     return topicsCache;
   },
   topicWords: (topicId: number, page = 0, size = 50) => get<PageResponse<VocabWord>>(`/topics/${topicId}/words?page=${page}&size=${size}`),
-  newWords: (topicId: number, limit = 10) => get<NewWords>(`/learn/new?topicId=${topicId}&limit=${limit}`),
-  learn: (wordId: number) => post<Learned>(`/learn/${wordId}`),
-  restartTopic: (topicId: number) => post<{ reset: number }>(`/learn/topics/${topicId}/restart`),
-  dueCards: (limit = 20) => get<DueCard[]>(`/review/due?limit=${limit}`),
-  reviewSummary: () => get<ReviewSummary>('/review/summary'),
-  review: (wordId: number, rating: Rating) => post<ReviewResult>('/review', { wordId, rating }),
+  flashCards: (topicId: number, limit = 20) => get<FlashCards>(`/learn/cards?topicId=${topicId}&limit=${limit}`),
+  answerCard: (wordId: number, known: boolean) => post<CardAnswered>(`/learn/${wordId}`, { known }),
   savedWords: (page = 0, size = 50) => get<PageResponse<VocabWord>>(`/saved-words?page=${page}&size=${size}`),
   saveWord: (wordId: number) => post<void>('/saved-words', { wordId }),
   removeSavedWord: (wordId: number) => fetchApi<void>(`${BASE}/saved-words/${wordId}`, { method: 'DELETE' }),

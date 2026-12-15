@@ -1,6 +1,6 @@
 # TOEIC Pro — Nền tảng Luyện thi & Học TOEIC Trực tuyến
 
-Hệ thống luyện thi TOEIC theo kiến trúc microservices: thi thử và chấm điểm, từ vựng, gói VIP và thanh toán VNPay.
+Hệ thống luyện thi TOEIC theo kiến trúc microservices: thi thử và chấm điểm, từ vựng, gói VIP và thanh toán VNPay, MoMo.
 
 ---
 
@@ -21,7 +21,7 @@ flowchart TB
         direction LR
         ES["examservice :8084<br/>đề thi, chấm điểm"]
         VS["vocabservice :8087<br/>từ vựng, XP"]
-        PS["paymentservice :8083<br/>đơn hàng, VNPay"]
+        PS["paymentservice :8083<br/>đơn hàng, VNPay, MoMo"]
         SS["subscriptionservice :8082<br/>gói VIP"]
         US["userservice :8081<br/>hồ sơ"]
         NS["notificationservice :8086<br/>thông báo, email"]
@@ -39,6 +39,7 @@ flowchart TB
     subgraph External["Dịch vụ ngoài"]
         direction LR
         VNPay["VNPay"]
+        MoMo["MoMo"]
         R2["Cloudflare R2"]
         SMTP["SMTP"]
     end
@@ -57,6 +58,7 @@ flowchart TB
     Services --> Data
 
     PS <--> VNPay
+    PS <--> MoMo
     ES -->|"upload"| R2
     NS --> SMTP
     Browser -.->|"tải audio, ảnh"| R2
@@ -94,6 +96,7 @@ Consumer lỗi được retry rồi chuyển sang `<topic>.DLT`.
 | Dịch vụ | Dùng ở | Mục đích |
 | :--- | :--- | :--- |
 | VNPay | paymentservice | Thanh toán, IPN và trang trả về |
+| MoMo | paymentservice | Thanh toán ví MoMo (captureWallet), IPN có chữ ký HMAC-SHA256 |
 | Cloudflare R2 | examservice | Upload audio/ảnh đề thi; trình duyệt tải thẳng từ CDN |
 | SMTP | notificationservice | Gửi email (chỉ khi cấu hình `spring.mail.host`) |
 
@@ -115,7 +118,7 @@ flowchart TB
 
     subgraph Vocab["Từ vựng (vocabservice)"]
         direction LR
-        V1["Học từ mới"] --> V2["Ôn flashcard"] --> V3["Luyện tập, thử thách ngày"] --> V4["XP, bảng xếp hạng"]
+        V1["Flashcard: học từ mới"] --> V2["Luyện tập các dạng bài"] --> V3["Thi đấu, bảng xếp hạng"]
     end
 
     Learner --> Exam
@@ -179,21 +182,15 @@ Nộp lại một lượt đã nộp trả về kết quả cũ, không chấm l
 
 ```mermaid
 flowchart TD
-    A["Chọn chủ đề"] --> B["Học từ mới<br/>giới hạn số từ mỗi ngày"]
-    B --> C["Từ vào hộp Leitner 1"]
-    C --> D["Đến hạn: ôn flashcard"]
-    D -->|"nhớ: lên hộp, giãn lịch ôn"| D
-    D -->|"quên: ôn lại sớm"| D
+    A["Chọn chủ đề"] --> B["Flashcard<br/>từ mới trước, rồi từ đã học"]
+    B -->|"Đã nhớ (từ mới)"| C["Từ được tính là đã học<br/>giới hạn từ mới mỗi ngày, VIP không giới hạn"]
+    B -->|"Chưa nhớ"| B
     C --> E["Luyện tập trắc nghiệm<br/>ưu tiên từ hay sai"]
-    F["Thử thách hằng ngày<br/>10 câu, mỗi người 1 lần"]
-    B --> X["Cộng XP"]
-    D --> X
-    E --> X
-    F --> X
+    F["Thi đấu: thử thách hằng ngày<br/>10 câu, mỗi người 1 lần"] --> X["Cộng XP"]
     X --> R["Bảng xếp hạng tuần và toàn thời gian"]
 ```
 
-XP từ học, ôn và luyện tập có trần mỗi ngày; thử thách không tính trần.
+Mỗi phần chỉ làm một việc: flashcard để học, luyện tập để củng cố, thi đấu để xếp hạng. Không có lịch ôn theo ngày. Chỉ thử thách hằng ngày cộng XP; học và luyện tập không cộng XP.
 
 ### 3.5. Mua gói VIP
 
@@ -201,10 +198,11 @@ XP từ học, ôn và luyện tập có trần mỗi ngày; thử thách không
 sequenceDiagram
     participant B as Trình duyệt
     participant P as paymentservice
-    participant V as VNPay
+    participant V as VNPay / MoMo
     participant K as Kafka
     participant C as subscription / notification
-    B->>P: POST /api/payment-transactions/checkout
+    B->>P: POST /api/payment-transactions/checkout (gateway: VNPAY hoặc MOMO)
+    P->>V: MoMo: xin link thanh toán (VNPay: tự ký URL)
     P-->>B: URL thanh toán (đơn PENDING)
     B->>V: thanh toán
     V->>P: IPN (kiểm tra chữ ký, số tiền)
@@ -214,6 +212,8 @@ sequenceDiagram
 ```
 
 Sự kiện chưa được Kafka xác nhận sẽ được gửi lại mỗi 5 phút; consumer chống xử lý trùng theo mã đơn.
+
+**MoMo:** đơn được lưu trước khi gọi MoMo, nên thanh toán nào MoMo nhận cũng có đơn để IPN tìm. Chỉ `resultCode = 0` mới tính là đã trả tiền; mã khác giữ đơn ở `PENDING` vì MoMo cũng gửi mã chưa kết thúc. MoMo không gọi được `localhost`: đặt `MOMO_IPN_URL` thành URL HTTPS công khai trỏ tới `POST /api/payment-transactions/momo-ipn` (gateway). Cấu hình qua `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT` (mặc định sandbox), `MOMO_REDIRECT_URL`; profile dev dùng sẵn khoá sandbox công khai của MoMo.
 
 ---
 

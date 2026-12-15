@@ -1,4 +1,4 @@
-package com.toeic.vocab.review;
+package com.toeic.vocab.learn;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +10,10 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * A word the user has learned. The table's box and next_review_at columns are legacy (spaced review was removed);
+ * they stay NOT NULL in the schema, so inserts still fill them (see WordProgressRepository).
+ */
 @Entity
 @Table(name = "user_word_progress")
 @IdClass(WordProgress.Key.class)
@@ -31,12 +35,6 @@ public class WordProgress {
     @Column(name = "word_id")
     private Long wordId;
 
-    @Column(nullable = false)
-    private short box;
-
-    @Column(name = "next_review_at", nullable = false)
-    private Instant nextReviewAt;
-
     @Column(name = "correct_count", nullable = false)
     private int correctCount;
 
@@ -45,15 +43,4 @@ public class WordProgress {
 
     @Column(name = "last_reviewed_at")
     private Instant lastReviewedAt;
-
-    void apply(LeitnerScheduler.Schedule schedule, boolean correct, Instant now) {
-        this.box = (short) schedule.box();
-        this.nextReviewAt = schedule.nextReviewAt();
-        this.lastReviewedAt = now;
-        if (correct) {
-            correctCount++;
-        } else {
-            wrongCount++;
-        }
-    }
 }

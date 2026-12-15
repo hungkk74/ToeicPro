@@ -8,9 +8,7 @@ import { ErrorState, LoadingBlock, Skeleton, StatCard, numberVi } from '@/compon
 import { useVocabQuery } from '@/hooks/useVocabQuery';
 import { vocabApi } from '@/services/vocabApi';
 
-const DUE_PEEK = 100;
-
-const loadSummary = () => Promise.all([vocabApi.stats(), vocabApi.xp(), vocabApi.dueCards(DUE_PEEK)]);
+const loadSummary = () => Promise.all([vocabApi.stats(), vocabApi.xp()]);
 const loadTopics = () => vocabApi.topics();
 const loadChallenge = () => vocabApi.challengeToday();
 const loadBoard = () => vocabApi.leaderboard('week');
@@ -21,7 +19,6 @@ export default function VocabOverviewPage() {
   const challenge = useVocabQuery(loadChallenge);
   const board = useVocabQuery(loadBoard);
 
-  const due = summary.state.status === 'ready' ? summary.state.data[2].length : null;
   const firstTopicId = topics.state.status === 'ready' ? topics.state.data[0]?.id : undefined;
 
   return (
@@ -30,14 +27,14 @@ export default function VocabOverviewPage() {
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Từ vựng TOEIC</h1>
           <p className="mt-2 text-slate-600">
-            {due == null ? 'Đang kiểm tra thẻ cần ôn...' : due > 0 ? `Hôm nay bạn có ${numberVi.format(due)}${due >= DUE_PEEK ? '+' : ''} thẻ cần ôn.` : 'Không còn thẻ cần ôn hôm nay. Học thêm từ mới nhé.'}
+            Học từ mới bằng flashcard, luyện tập các dạng bài và thi đấu để lên bảng xếp hạng.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/vocab/review" className="btn-primary">
-              Ôn tập ngay{due ? ` (${numberVi.format(due)}${due >= DUE_PEEK ? '+' : ''} thẻ)` : ''}
+            <Link href={firstTopicId ? `/vocab/learn/${firstTopicId}` : '/vocab/learn'} className="btn-primary">
+              Học flashcard
             </Link>
-            <Link href={firstTopicId ? `/vocab/learn/${firstTopicId}` : '/vocab/learn'} className="btn-secondary">
-              Học từ mới
+            <Link href="/vocab/practice" className="btn-secondary">
+              Luyện tập
             </Link>
           </div>
         </div>
@@ -55,9 +52,9 @@ export default function VocabOverviewPage() {
         {summary.state.status === 'error' && <ErrorState onRetry={summary.reload} />}
         {summary.state.status === 'ready' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <StatCard label="Từ đã thuộc" value={numberVi.format(summary.state.data[0].masteredWords)} hint={`Đã học ${numberVi.format(summary.state.data[0].learnedWords)} từ`} />
+            <StatCard label="Từ đã học" value={numberVi.format(summary.state.data[0].learnedWords)} />
             <StatCard label="Độ chính xác" value={summary.state.data[0].accuracy == null ? '—' : `${numberVi.format(summary.state.data[0].accuracy)}%`} />
-            <StatCard label="XP hôm nay" value={numberVi.format(summary.state.data[1].today)} hint={`Tuần này ${numberVi.format(summary.state.data[1].week)} XP`} />
+            <StatCard label="XP thi đấu hôm nay" value={numberVi.format(summary.state.data[1].today)} hint={`Tuần này ${numberVi.format(summary.state.data[1].week)} XP`} />
           </div>
         )}
       </section>

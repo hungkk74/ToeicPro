@@ -1,13 +1,6 @@
 package com.toeic.vocab.xp;
 
+/** Only the daily challenge earns XP: the leaderboard ranks competition, not study volume. */
 public enum XpSource {
-    LEARN,
-    REVIEW,
-    PRACTICE,
-    CHALLENGE;
-
-    /** The daily study cap covers everything except the once-a-day challenge. */
-    public boolean capped() {
-        return this != CHALLENGE;
-    }
+    CHALLENGE,
 }

@@ -63,7 +63,7 @@ export default function OrderHistory() {
                   {order.couponCode && <span className="ml-2 text-xs font-medium text-slate-500">mã {order.couponCode}</span>}
                 </div>
                 <div className="text-xs text-slate-500">
-                  {order.orderCode} · {order.createdAt ? new Date(order.createdAt).toLocaleString('vi-VN') : ''}
+                  {order.gateway === 'MOMO' ? 'MoMo' : 'VNPay'} · {order.orderCode} · {order.createdAt ? new Date(order.createdAt).toLocaleString('vi-VN') : ''}
                 </div>
               </div>
               <div className="text-right">

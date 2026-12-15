@@ -13,16 +13,14 @@ public interface TopicRepository extends JpaRepository<Topic, Long> {
         Short getLevel();
         long getWordCount();
         long getLearnedCount();
-        long getMasteredCount();
     }
 
-    /** One aggregate query for all topics plus the user progress; box >= 4 counts as mastered. */
+    /** One aggregate query for all topics plus how many words the user has learned. */
     @Query(
         value = """
         select t.id as id, t.name as name, t.level as level,
                count(w.id) as wordCount,
-               count(p.word_id) as learnedCount,
-               coalesce(sum(case when p.box >= 4 then 1 else 0 end), 0) as masteredCount
+               count(p.word_id) as learnedCount
         from vocab_topic t
         left join vocab_word w on w.topic_id = t.id
         left join user_word_progress p on p.word_id = w.id and p.user_id = :userId

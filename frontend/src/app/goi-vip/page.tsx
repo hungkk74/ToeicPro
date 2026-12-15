@@ -7,7 +7,12 @@ import Footer from '@/components/layout/Footer';
 import LoginModal from '@/components/account/LoginModal';
 import { getStoredToken } from '@/lib/api-client';
 import { checkCoupon, fetchMySubscription, fetchPlans, paymentErrorMessage, startCheckout, startTrial } from '@/services/paymentService';
-import type { MySubscriptionDTO, PlanDTO } from '@/types/backend';
+import type { MySubscriptionDTO, PaymentMethod, PlanDTO } from '@/types/backend';
+
+const PAYMENT_METHODS: { method: PaymentMethod; label: string }[] = [
+  { method: 'VNPAY', label: 'Thanh toán VNPay' },
+  { method: 'MOMO', label: 'Thanh toán MoMo' },
+];
 
 const VND = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
 
@@ -15,8 +20,8 @@ export default function VipPlansPage() {
   const [plans, setPlans] = useState<PlanDTO[] | null>(null);
   const [subscription, setSubscription] = useState<MySubscriptionDTO | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [buyingId, setBuyingId] = useState<number | null>(null);
-  const [loginForPlan, setLoginForPlan] = useState<number | null>(null);
+  const [buying, setBuying] = useState<{ planId: number; method: PaymentMethod } | null>(null);
+  const [loginFor, setLoginFor] = useState<{ planId: number; method: PaymentMethod } | null>(null);
   const [couponInput, setCouponInput] = useState('');
   const [coupon, setCoupon] = useState<{ code: string; percentOff: number } | null>(null);
   const [trialStarting, setTrialStarting] = useState(false);
@@ -65,19 +70,19 @@ export default function VipPlansPage() {
     }
   }, []);
 
-  const buy = async (planId: number) => {
+  const buy = async (planId: number, method: PaymentMethod) => {
     setError(null);
     if (!getStoredToken()) {
-      setLoginForPlan(planId);
+      setLoginFor({ planId, method });
       return;
     }
-    setBuyingId(planId);
+    setBuying({ planId, method });
     try {
-      const { paymentUrl } = await startCheckout(planId, coupon?.code);
+      const { paymentUrl } = await startCheckout(planId, coupon?.code, method);
       window.location.assign(paymentUrl);
     } catch (err) {
       setError(paymentErrorMessage(err));
-      setBuyingId(null);
+      setBuying(null);
     }
   };
 
@@ -87,7 +92,7 @@ export default function VipPlansPage() {
       <main className="w-full flex-1 max-w-4xl mx-auto px-6 py-16">
         <h1 className="text-3xl font-bold tracking-tight">Gói VIP</h1>
         <p className="mt-3 max-w-prose text-base leading-relaxed text-slate-600">
-          Làm đề, chấm điểm và xem đáp án luôn miễn phí. VIP mở thêm lời giải chi tiết và lời thoại khi xem lại bài thi.
+          Làm đề, chấm điểm và xem đáp án luôn miễn phí. VIP mở thêm lời giải chi tiết, lời thoại khi xem lại bài thi và học từ vựng không giới hạn số từ mới mỗi ngày.
         </p>
 
         {subscription?.active && subscription.expiresAt && (
@@ -155,15 +160,20 @@ export default function VipPlansPage() {
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => buy(plan.id)}
-                  disabled={buyingId !== null}
-                  className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                >
-                  {buyingId === plan.id && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
-                  Thanh toán qua VNPay
-                </button>
+                <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                  {PAYMENT_METHODS.map(({ method, label }) => (
+                    <button
+                      key={method}
+                      type="button"
+                      onClick={() => buy(plan.id, method)}
+                      disabled={buying !== null}
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                    >
+                      {buying?.planId === plan.id && buying.method === method && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </li>
             ))}
           </ul>
@@ -172,12 +182,12 @@ export default function VipPlansPage() {
       <Footer />
 
       <LoginModal
-        isOpen={loginForPlan !== null}
-        onClose={() => setLoginForPlan(null)}
+        isOpen={loginFor !== null}
+        onClose={() => setLoginFor(null)}
         onLoginSuccess={() => {
-          const planId = loginForPlan;
-          setLoginForPlan(null);
-          if (planId !== null) buy(planId);
+          const pending = loginFor;
+          setLoginFor(null);
+          if (pending) buy(pending.planId, pending.method);
         }}
       />
     </div>

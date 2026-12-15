@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class DailyStatRepository {
 
-    public record DailyStat(LocalDate date, int newWords, int reviewed, int correct, int practiceXp) {}
+    public record DailyStat(LocalDate date, int newWords, int reviewed, int correct) {}
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -47,27 +47,10 @@ public class DailyStatRepository {
         );
     }
 
-    /** Locks the day row so concurrent requests cannot both spend the same remaining XP allowance. */
-    public int lockPracticeXp(String userId, LocalDate date) {
-        ensureRow(userId, date);
-        return jdbc.queryForObject(
-            "select practice_xp from user_daily_stat where user_id = :u and stat_date = :d for update",
-            Map.of("u", userId, "d", date),
-            Integer.class
-        );
-    }
-
-    public void addPracticeXp(String userId, LocalDate date, int xp) {
-        jdbc.update(
-            "update user_daily_stat set practice_xp = practice_xp + :xp where user_id = :u and stat_date = :d",
-            Map.of("u", userId, "d", date, "xp", xp)
-        );
-    }
-
     public List<DailyStat> between(String userId, LocalDate from, LocalDate to) {
         return jdbc.query(
             """
-            select stat_date, new_words, reviewed, correct, practice_xp from user_daily_stat
+            select stat_date, new_words, reviewed, correct from user_daily_stat
             where user_id = :u and stat_date between :from and :to order by stat_date
             """,
             Map.of("u", userId, "from", from, "to", to),
@@ -76,8 +59,7 @@ public class DailyStatRepository {
                     rs.getObject("stat_date", LocalDate.class),
                     rs.getInt("new_words"),
                     rs.getInt("reviewed"),
-                    rs.getInt("correct"),
-                    rs.getInt("practice_xp")
+                    rs.getInt("correct")
                 )
         );
     }

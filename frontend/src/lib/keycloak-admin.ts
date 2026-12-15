@@ -121,7 +121,7 @@ export async function verifyAdminCaller(
         ...(payload.roles || []),
         ...(payload.realm_access?.roles || []),
       ];
-      const isAdmin = roles.some((r) => r === 'ROLE_ADMIN' || r === 'ROLE_STAFF');
+      const isAdmin = roles.includes('ROLE_ADMIN');
       if (!isAdmin) {
         return {
           success: false,

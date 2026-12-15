@@ -45,6 +45,8 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/auth-info").permitAll()
                     // Called by VNPay / the redirected browser without a JWT; protected by the VNPay checksum.
                     .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/payment-transactions/vnpay-ipn", "/api/payment-transactions/vnpay-return").permitAll()
+                    // MoMo posts its callback without a JWT; the signature is checked in PaymentCheckoutService.
+                    .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/payment-transactions/momo-ipn").permitAll()
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/api/**").authenticated()
                     .requestMatchers("/v3/api-docs/**").hasAuthority(AuthoritiesConstants.ADMIN)

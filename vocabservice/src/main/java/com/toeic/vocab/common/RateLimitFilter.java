@@ -22,7 +22,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Pattern SUBMIT = Pattern.compile("^/api/vocab/(practice|challenges)/[^/]+/submit$");
-    private static final String REVIEW = "/api/vocab/review";
+    private static final Pattern FLASHCARD = Pattern.compile("^/api/vocab/learn/[^/]+$");
+    private static final String FLASHCARD_GROUP = "flashcard";
     private static final int MAX_TRACKED_KEYS = 10_000;
 
     private record Window(long minute, AtomicInteger count) {}
@@ -57,7 +58,7 @@ class RateLimitFilter extends OncePerRequestFilter {
         Window window = windows.compute(group + ':' + token.getToken().getSubject(), (key, old) ->
             old == null || old.minute() != minute ? new Window(minute, new AtomicInteger()) : old
         );
-        int limit = REVIEW.equals(group) ? limits.reviewPerMinute() : limits.submitPerMinute();
+        int limit = FLASHCARD_GROUP.equals(group) ? limits.flashcardPerMinute() : limits.submitPerMinute();
         if (window.count().incrementAndGet() > limit) {
             response.setStatus(429);
             response.setContentType("application/problem+json");
@@ -69,7 +70,7 @@ class RateLimitFilter extends OncePerRequestFilter {
     }
 
     private static String group(String path) {
-        if (REVIEW.equals(path)) return REVIEW;
+        if (FLASHCARD.matcher(path).matches()) return FLASHCARD_GROUP;
         return SUBMIT.matcher(path).matches() ? "submit" : null;
     }
 }

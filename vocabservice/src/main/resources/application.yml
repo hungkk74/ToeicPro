@@ -66,7 +66,6 @@ springdoc:
 
 vocab:
   new-words-per-day: ${VOCAB_NEW_WORDS_PER_DAY:20}
-  practice-xp-daily-cap: ${VOCAB_PRACTICE_XP_DAILY_CAP:300}
   jwt:
     # Keycloak realm that issues the platform's tokens, e.g. http://localhost:9080/realms/jhipster
     issuer-uri: ${VOCAB_JWT_ISSUER_URI:}
@@ -77,5 +76,5 @@ vocab:
     question-count: 10
     max-duration: ${VOCAB_CHALLENGE_MAX_DURATION:10m}
   rate-limit:
-    review-per-minute: 120
+    flashcard-per-minute: 120
     submit-per-minute: 10

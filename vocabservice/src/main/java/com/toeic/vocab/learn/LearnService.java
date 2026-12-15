@@ -4,37 +4,37 @@ import com.toeic.vocab.common.ApiException;
 import com.toeic.vocab.common.CurrentUser;
 import com.toeic.vocab.common.VnTime;
 import com.toeic.vocab.common.VocabProperties;
-import com.toeic.vocab.review.LeitnerScheduler;
-import com.toeic.vocab.review.WordProgressRepository;
 import com.toeic.vocab.stats.DailyStatRepository;
 import com.toeic.vocab.word.WordDto;
 import com.toeic.vocab.word.WordRepository;
 import com.toeic.vocab.word.WordService;
-import com.toeic.vocab.xp.XpService;
-import com.toeic.vocab.xp.XpSource;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Flashcards: the one place words are studied. A session shows new words first (limited per day unless the user is
+ * VIP or admin) and then words already learned. Answering "known" on a new word learns it; every answer on a learned
+ * word only feeds the mistake counters that practice uses.
+ */
 @Service
 public class LearnService {
 
-    public record NewWords(List<WordDto> words, int remainingToday) {}
+    public record Card(WordDto word, boolean learned) {}
 
-    public record Restarted(int reset) {}
+    public record Cards(List<Card> cards, int remainingToday) {}
 
-    public record Learned(long wordId, int box, Instant nextReviewAt, int xpGained) {}
+    public record Answered(boolean newlyLearned) {}
 
     private final WordRepository wordRepository;
     private final WordService wordService;
     private final WordProgressRepository progressRepository;
     private final DailyStatRepository dailyStatRepository;
-    private final XpService xpService;
     private final VocabProperties properties;
-    private final LeitnerScheduler scheduler = new LeitnerScheduler();
     private final Clock clock;
 
     LearnService(
@@ -42,7 +42,6 @@ public class LearnService {
         WordService wordService,
         WordProgressRepository progressRepository,
         DailyStatRepository dailyStatRepository,
-        XpService xpService,
         VocabProperties properties,
         Clock clock
     ) {
@@ -50,42 +49,49 @@ public class LearnService {
         this.wordService = wordService;
         this.progressRepository = progressRepository;
         this.dailyStatRepository = dailyStatRepository;
-        this.xpService = xpService;
         this.properties = properties;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
-    public NewWords newWords(CurrentUser user, Long topicId, int limit) {
+    public Cards cards(CurrentUser user, boolean vip, Long topicId, int limit) {
         String userId = user.id();
-        int remaining = user.admin()
+        int remaining = unlimited(user, vip)
             ? Integer.MAX_VALUE
             : Math.max(0, properties.newWordsPerDay() - dailyStatRepository.newWordsOn(userId, VnTime.today(clock)));
-        int take = Math.min(limit, remaining);
-        List<WordDto> words = take == 0 ? List.of() : wordRepository.findNewWords(userId, topicId, take).stream().map(WordDto::from).toList();
-        return new NewWords(words, remaining);
-    }
-
-    @Transactional
-    public Restarted restart(String userId, long topicId) {
-        return new Restarted(progressRepository.resetTopic(userId, topicId, clock.instant()));
-    }
-
-    @Transactional
-    public Learned learn(CurrentUser user, long wordId) {
-        wordService.require(wordId);
-        Instant now = clock.instant();
-        LeitnerScheduler.Schedule schedule = scheduler.firstLearn(now);
-        if (progressRepository.insertIfAbsent(user.id(), wordId, schedule.box(), schedule.nextReviewAt()) == 0) {
-            throw ApiException.conflict("Bạn đã học từ này rồi");
+        int newCount = Math.min(limit, remaining);
+        List<Card> cards = new ArrayList<>(limit);
+        if (newCount > 0) {
+            wordRepository.findNewWords(userId, topicId, newCount).forEach(w -> cards.add(new Card(WordDto.from(w), false)));
         }
+        if (cards.size() < limit) {
+            wordRepository.findLearnedWords(userId, topicId, limit - cards.size()).forEach(w -> cards.add(new Card(WordDto.from(w), true)));
+        }
+        return new Cards(cards, remaining);
+    }
+
+    @Transactional
+    public Answered answer(CurrentUser user, boolean vip, long wordId, boolean known) {
+        wordService.require(wordId);
+        String userId = user.id();
+        Instant now = clock.instant();
         LocalDate today = VnTime.today(clock);
+        if (progressRepository.recordAnswer(userId, wordId, known ? 1 : 0, known ? 0 : 1, now) > 0) {
+            dailyStatRepository.addAnswers(userId, today, 1, known ? 1 : 0);
+            return new Answered(false);
+        }
+        if (!known || progressRepository.insertIfAbsent(userId, wordId, now) == 0) {
+            return new Answered(false);
+        }
         // Counted after the insert: hitting the limit throws and rolls the new progress row back.
-        int dailyLimit = user.admin() ? Integer.MAX_VALUE : properties.newWordsPerDay();
-        if (!dailyStatRepository.tryCountNewWord(user.id(), today, dailyLimit)) {
+        int dailyLimit = unlimited(user, vip) ? Integer.MAX_VALUE : properties.newWordsPerDay();
+        if (!dailyStatRepository.tryCountNewWord(userId, today, dailyLimit)) {
             throw ApiException.conflict("Đã đạt giới hạn " + properties.newWordsPerDay() + " từ mới hôm nay");
         }
-        int xp = xpService.award(user, XpSource.LEARN, String.valueOf(wordId), XpService.LEARN_XP);
-        return new Learned(wordId, schedule.box(), schedule.nextReviewAt(), xp);
+        return new Answered(true);
+    }
+
+    private static boolean unlimited(CurrentUser user, boolean vip) {
+        return user.admin() || vip;
     }
 }

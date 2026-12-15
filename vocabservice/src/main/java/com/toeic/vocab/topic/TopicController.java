@@ -32,7 +32,7 @@ class TopicController {
         return topicRepository
             .findAllWithProgress(CurrentUser.from(jwt).id())
             .stream()
-            .map(t -> new TopicDto(t.getId(), t.getName(), t.getLevel(), t.getWordCount(), t.getLearnedCount(), t.getMasteredCount()))
+            .map(t -> new TopicDto(t.getId(), t.getName(), t.getLevel(), t.getWordCount(), t.getLearnedCount()))
             .toList();
     }
 

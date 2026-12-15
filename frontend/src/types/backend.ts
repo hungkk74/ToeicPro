@@ -149,12 +149,15 @@ export interface MySubscriptionDTO {
   expiresAt?: string | null;
 }
 
+export type PaymentMethod = 'VNPAY' | 'MOMO';
+
 export interface OrderHistoryDTO {
   orderCode: string;
   status: PaymentStatus;
   amount: number;
   planId?: number | null;
   couponCode?: string | null;
+  gateway?: string | null;
   createdAt?: string | null;
   paymentTime?: string | null;
 }
